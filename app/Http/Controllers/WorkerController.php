@@ -15,6 +15,7 @@ use App\Enums\ServerRole;
 use App\Exceptions\AppError;
 use App\Helpers\EnvParser;
 use App\Helpers\QueryBuilder;
+use App\Http\Resources\SiteResource;
 use App\Http\Resources\WorkerLogResource;
 use App\Http\Resources\WorkerResource;
 use App\Models\Server;
@@ -221,8 +222,11 @@ class WorkerController extends Controller
     {
         $this->authorize('view', [$worker, $server]);
 
+        $worker->loadMissing(['site', 'creator']);
+
         return Inertia::render('workers/log', [
-            'worker' => new WorkerResource($worker->loadMissing(['site', 'creator'])),
+            'worker' => new WorkerResource($worker),
+            'site' => $worker->site ? SiteResource::make($worker->site->setRelation('server', $server)->loadForResource()) : null,
             'history' => WorkerLogResource::collection(
                 $worker->logs()->with('user:id,name,email')->latest()->take(100)->get()
             ),
