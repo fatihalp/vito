@@ -155,6 +155,7 @@ class SSH
         ?callable $streamCallback = null,
         int $timeout = 0,
         int $outputLimit = 0,
+        ?string $doneMarker = null,
     ): string
     {
         $this->ensureLog($log, $siteId);
@@ -198,15 +199,18 @@ class SSH
                 return '';
             }
             $output = '';
-            $this->connection->exec($command, function (string $out) use (&$output, $outputLimit): bool {
+            $markedExitStatus = null;
+            $this->connection->exec($command, function (string $out) use (&$output, &$markedExitStatus, $outputLimit, $doneMarker): bool {
                 $this->abortWhenOutputExceeds(strlen($output) + strlen($out), $outputLimit);
                 $this->writeOutput($out);
 
                 $output .= $out;
+                $markedExitStatus = $doneMarker === null ? null : $this->exitStatusFromDoneMarker($output, $doneMarker);
 
-                return false;
+                return $markedExitStatus !== null;
             });
-            if ($this->connection->getExitStatus() !== 0 || Str::contains($output, 'VITO_SSH_ERROR')) {
+            $exitStatus = $markedExitStatus ?? $this->connection->getExitStatus();
+            if ($exitStatus !== 0 || Str::contains($output, 'VITO_SSH_ERROR')) {
                 throw new SSHCommandError(
                     message: 'SSH command failed with an error',
                     log: $this->log
@@ -225,6 +229,15 @@ class SSH
                 log: $this->log
             );
         }
+    }
+
+    private function exitStatusFromDoneMarker(string $output, string $doneMarker): ?int
+    {
+        if (preg_match('/::vito-done::'.preg_quote($doneMarker, '/').'::(\d+)/', substr($output, -512), $matches) !== 1) {
+            return null;
+        }
+
+        return (int) $matches[1];
     }
 
     public function upload(string $local, string $remote, ?string $owner = null, ?string $log = null, ?int $siteId = null, string $permission = '644'): void

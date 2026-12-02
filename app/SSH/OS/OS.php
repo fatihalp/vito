@@ -6,6 +6,7 @@ use App\Exceptions\SSHCommandError;
 use App\Models\Server;
 use App\Models\ServerLog;
 use App\Models\Site;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class OS
@@ -267,6 +268,7 @@ class OS
         if ($serverLog instanceof ServerLog) {
             $ssh->setLog($serverLog);
         }
+        $doneMarker = Str::random(16);
         $command = "set -e\n";
         $command .= "set -o pipefail\n";
         $command .= "shopt -s expand_aliases\n";
@@ -287,9 +289,10 @@ class OS
             'script' => $script,
             'stepGroup' => $stepGroup,
             'pidFile' => $pidFile,
+            'doneMarker' => $doneMarker,
         ]);
 
-        $ssh->exec($command, 'run-script');
+        $ssh->exec($command, 'run-script', doneMarker: $doneMarker);
 
         
         $log = $ssh->log;
