@@ -39,7 +39,7 @@ function buildItems(server: Server, site: Site): SiteNavItem[] {
     { title: 'Topology', href: `${base}/topology`, primary: resources > 0 },
     { title: 'CronJobs', href: `${base}/cronjobs`, count: cronJobs, primary: cronJobs > 0 },
     ...(logErrorsToday > 0
-      ? [{ title: 'Error Logs', href: `/servers/${server.id}/logs/services?key=${encodeURIComponent(`site:${site.id}:laravel`)}&level=error`, count: logErrorsToday, primary: true }]
+      ? [{ title: 'Error Logs', href: `/servers/${server.id}/logs/services?site=${site.id}&level=error`, count: logErrorsToday, primary: true }]
       : []),
     { title: 'Settings', href: `${base}/settings`, primary: true },
     { title: 'Resources', href: `${base}/resources`, count: resources, primary: false },

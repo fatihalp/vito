@@ -45,6 +45,7 @@ class GetServiceLogs
                 label: $site->domain,
                 source: ServiceLog::SOURCE_FILE,
                 target: rtrim($site->path, '/').'/storage/logs/laravel.log',
+                siteId: $site->id,
             );
         }
 

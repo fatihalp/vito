@@ -24,6 +24,7 @@ type CatalogueItem = {
   label: string;
   display_target: string;
   source: 'file' | 'journal';
+  site_id: number | null;
 };
 
 const LINE_OPTIONS = ['100', '200', '500', '1000', '2000'] as const;
@@ -43,6 +44,11 @@ export default function ServiceLogs() {
 
   const initialSelection = useMemo(() => {
     const params = new URLSearchParams(page.url.split('?')[1] ?? '');
+    const siteLog = catalogue.find((c) => c.site_id !== null && String(c.site_id) === params.get('site'));
+    if (siteLog) {
+      return { service: siteLog.service_label, key: siteLog.key };
+    }
+
     const keyParam = params.get('key');
     if (keyParam && itemsByKey[keyParam]) {
       return { service: itemsByKey[keyParam].service_label, key: keyParam };
@@ -77,8 +83,14 @@ export default function ServiceLogs() {
   const selected = selectedKey ? itemsByKey[selectedKey] : undefined;
 
   useEffect(() => {
-    replaceQueryParams({ service: selectedService || null, key: selectedKey || null, lines: lines === '500' ? null : lines, refresh: autoRefresh ? '1' : null });
-  }, [selectedService, selectedKey, lines, autoRefresh]);
+    replaceQueryParams({
+      service: selectedService || null,
+      site: selected?.site_id ? String(selected.site_id) : null,
+      key: selected?.site_id ? null : selectedKey || null,
+      lines: lines === '500' ? null : lines,
+      refresh: autoRefresh ? '1' : null,
+    });
+  }, [selectedService, selected, selectedKey, lines, autoRefresh]);
 
   const fetchLog = useCallback(() => {
     abortRef.current?.abort();

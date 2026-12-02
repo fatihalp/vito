@@ -34,7 +34,7 @@ export default function ShowSite() {
           {page.props.site.php_version && (
             <Button variant="outline" asChild>
               <Link
-                href={withQuery(`/servers/${page.props.server.id}/logs/services`, { key: `site:${page.props.site.id}:laravel` })}
+                href={withQuery(`/servers/${page.props.server.id}/logs/services`, { site: page.props.site.id })}
               >
                 Laravel Log
               </Link>
