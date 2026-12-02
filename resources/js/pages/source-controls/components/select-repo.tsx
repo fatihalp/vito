@@ -34,7 +34,9 @@ export default function SelectRepo({ sourceControlId, value, onValueChange, plac
 
 
     try {
-      const response = await fetch(`/settings/source-controls/${sourceControlId}/repos${useCache ? '' : '/nocache'}`);
+      const response = await fetch(`/settings/source-controls/${sourceControlId}/repos${useCache ? '' : '/nocache'}`, {
+        headers: { Accept: 'application/json' },
+      });
       const data = await response.json();
 
       if (!response.ok) {
