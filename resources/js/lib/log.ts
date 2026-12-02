@@ -22,11 +22,12 @@ export function appendLogContent(previous: string, chunk: string): string {
 }
 
 const STEP_MARKER = /::vito-step::([\w-]+)::(\d+)(?:::(\d+(?:\.\d+)?))?\r?\n?/g;
+const DONE_MARKER = /::vito-done::\w+::\d+\r?\n?/g;
 
 export type LogStep = { group: string; line: number };
 
 export function stripStepMarkers(content: string): string {
-  return content.replace(STEP_MARKER, '');
+  return content.replace(STEP_MARKER, '').replace(DONE_MARKER, '');
 }
 
 export function lastStepMarker(content: string): LogStep | null {
@@ -47,7 +48,7 @@ export function logSegments(content: string): LogSegment[] {
       line: Number(match[2]),
       startedAt: match[3] ? Number(match[3]) * 1000 : null,
       endedAt: next?.[3] ? Number(next[3]) * 1000 : null,
-      output: content.slice(match.index! + match[0].length, next?.index ?? content.length),
+      output: content.slice(match.index! + match[0].length, next?.index ?? content.length).replace(DONE_MARKER, ''),
     };
   });
 }
