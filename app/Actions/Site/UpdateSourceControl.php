@@ -89,7 +89,11 @@ class UpdateSourceControl
                 $this->deleteDeployKey($site, $newSourceControl, (string) $newDeployKeyId, $newRepository);
             }
 
-            throw $e;
+            Log::error('Failed to switch site source control', ['site_id' => $site->id, 'error' => $e->getMessage()]);
+
+            throw ValidationException::withMessages([
+                'source_control' => 'Failed to switch the Git connection: '.$e->getMessage(),
+            ]);
         }
 
         if ($oldDeployKeyId && $oldSourceControl && $oldRepository) {

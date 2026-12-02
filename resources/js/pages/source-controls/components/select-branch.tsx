@@ -36,6 +36,7 @@ export default function SelectBranch({ sourceControlId, repository, value, onVal
     try {
       const response = await fetch(
         `/settings/source-controls/${sourceControlId}/branches${useCache ? '' : '/nocache'}/${encodeURIComponent(repository)}`,
+        { headers: { Accept: 'application/json' } },
       );
       const data = await response.json();
 
