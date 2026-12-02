@@ -12,6 +12,7 @@ use App\Actions\ServerLog\UpdateLog;
 use App\DTOs\ServiceLog;
 use App\Helpers\QueryBuilder;
 use App\Http\Resources\ServerLogResource;
+use App\Http\Resources\SiteResource;
 use App\Models\Server;
 use App\Models\ServerLog;
 use App\Models\Site;
@@ -78,9 +79,12 @@ class ServerLogController extends Controller
     }
 
     #[Get('/services', name: 'logs.services')]
-    public function services(Server $server): Response
+    public function services(Request $request, Server $server): Response
     {
         $this->authorize('viewAny', [ServerLog::class, $server]);
+
+        $logs = app(GetServiceLogs::class)->handle($server);
+        $selectedSite = $server->sites->firstWhere('id', $request->integer('site'));
 
         $catalogue = array_map(
             fn (ServiceLog $log): array => [
@@ -89,13 +93,15 @@ class ServerLogController extends Controller
                 'label' => $log->label,
                 'display_target' => $log->displayTarget(),
                 'source' => $log->source,
+                'site_id' => $log->siteId,
             ],
-            app(GetServiceLogs::class)->handle($server),
+            $logs,
         );
 
         return Inertia::render('server-logs/services', [
             'title' => 'Service logs',
             'catalogue' => $catalogue,
+            'site' => $selectedSite ? SiteResource::make($selectedSite->setRelation('server', $server)->loadForResource()) : null,
         ]);
     }
 
