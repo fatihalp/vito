@@ -14,8 +14,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   ActivityIcon,
+  AlertCircleIcon,
   CheckCircle2Icon,
   CheckIcon,
   CodeIcon,
@@ -37,7 +39,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   database: 'Database',
   memory_database: 'Cache / In-Memory',
   php: 'PHP',
-  node: 'Node.js',
+  nodejs: 'Node.js',
   firewall: 'Firewall',
   fail2ban: 'Security',
   process_manager: 'Process Manager',
@@ -54,7 +56,7 @@ function getServiceIcon(type: string) {
     case 'memory_database':
       return HardDriveIcon;
     case 'php':
-    case 'node':
+    case 'nodejs':
       return CodeIcon;
     case 'firewall':
       return FlameIcon;
@@ -109,10 +111,20 @@ export default function InstallService({ name, children }: { name?: string; chil
     });
   }, [allServices, search]);
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      form.reset();
+      form.clearErrors();
+      setSearch('');
+    }
+  };
+
   const handleSelectService = (serviceKey: string) => {
     const service = configs.service.services[serviceKey];
     if (!service) return;
 
+    form.clearErrors();
     form.setData({
       type: service.type,
       name: serviceKey,
@@ -121,6 +133,7 @@ export default function InstallService({ name, children }: { name?: string; chil
   };
 
   const handleSelectVersion = (version: string) => {
+    form.clearErrors();
     form.setData('version', version);
   };
 
@@ -132,15 +145,17 @@ export default function InstallService({ name, children }: { name?: string; chil
       onSuccess: () => {
         setOpen(false);
         form.reset();
+        form.clearErrors();
         setSearch('');
       },
     });
   };
 
   const selectedService = form.data.name ? configs?.service?.services?.[form.data.name] : null;
+  const errorMessages = Object.values(form.errors).filter((message): message is string => Boolean(message));
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-2xl max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-4 py-3 border-b">
@@ -247,6 +262,19 @@ export default function InstallService({ name, children }: { name?: string; chil
             </div>
           )}
         </div>
+
+        {errorMessages.length > 0 && (
+          <div className="px-4 py-2 border-t bg-destructive/5">
+            <Alert variant="destructive" className="py-2">
+              <AlertCircleIcon className="size-4" />
+              <AlertDescription className="text-xs">
+                {errorMessages.map((message, index) => (
+                  <p key={index}>{message}</p>
+                ))}
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
 
         <DialogFooter className="px-4 py-2.5 border-t flex flex-row items-center justify-between bg-muted/20 sm:justify-between">
           <div className="text-xs text-muted-foreground truncate max-w-[55%]">
