@@ -19,6 +19,7 @@ import { cn, formatBytes } from '@/lib/utils';
 type Page = {
   server: Server;
   databases: InertiaTableData;
+  databaseSites: Record<string, string[]>;
   databaseSizes: {
     sizes: Record<string, number>;
     checked_at: string | null;
@@ -91,7 +92,7 @@ export default function Databases() {
               Sync
             </Button>
             {!page.props.replicaOf && (
-              <CreateDatabase server={page.props.server.id} defaultCharset={defaultCharset} defaultCollation={defaultCollation}>
+              <CreateDatabase server={page.props.server.id} withUser defaultCharset={defaultCharset} defaultCollation={defaultCollation}>
                 <Button>
                   <PlusIcon />
                   <span className="hidden lg:block">Create</span>
@@ -125,7 +126,12 @@ export default function Databases() {
             columns: page.props.databases.columns.filter((column) => column.name !== 'size' || showSizes),
             data: page.props.databases.data.map((row) => {
               const size = databaseSizes.sizes[String(row.name)];
-              return { ...row, size: size === undefined ? 'Not measured' : `~${formatBytes(size)}` };
+              const sites = page.props.databaseSites[String(row.id)] ?? [];
+              return {
+                ...row,
+                size: size === undefined ? 'Not measured' : `~${formatBytes(size)}`,
+                sites: sites.length > 0 ? sites.join(', ') : '-',
+              };
             }),
           }}
           toolbar={

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Database\BrowsePostgresDatabase;
 use App\Actions\SiteResource\ConnectSiteResource;
 use App\Actions\SiteResource\DisconnectSiteResource;
+use App\Actions\SiteResource\ReplaceSiteDatabase;
 use App\Actions\SiteResource\ResolveSiteResourceDatabaseName;
 use App\Enums\ServerRole;
 use App\Enums\SiteResourceStatus;
@@ -123,6 +124,16 @@ class SiteResourceController extends Controller
         return $resource->status === SiteResourceStatus::READY
             ? back()->with('success', 'Resource connected and environment configured successfully.')
             : back()->with('info', 'Resource connection started. Environment settings activate after networking is ready.');
+    }
+
+    #[Post('/{resource}/replace-database', name: 'site-resources.replace-database')]
+    public function replaceDatabase(Request $request, Server $server, Site $site, SiteResource $resource): RedirectResponse
+    {
+        $this->authorize('update', [$resource, $site, $server]);
+
+        $database = app(ReplaceSiteDatabase::class)->replace($resource, $request->all());
+
+        return back()->with('success', "The site now uses the new database {$database->name}. The previous database and its data were kept.");
     }
 
     #[Delete('/{resource}', name: 'site-resources.destroy')]
