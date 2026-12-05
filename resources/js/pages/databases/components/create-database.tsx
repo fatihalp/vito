@@ -19,15 +19,24 @@ import InputError from '@/components/ui/input-error';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Combobox } from '@/components/ui/combobox';
 import axios from 'axios';
-import { Checkbox } from '@/components/ui/checkbox';
 import DatabaseUserSelect from '@/pages/database-users/components/database-user-select';
+
+type UserMode = 'none' | 'new' | 'existing';
 
 type CreateForm = {
   name: string;
   charset: string;
   collation: string;
-  user: boolean;
+  user_mode: UserMode;
+  username: string;
+  password: string;
   existing_user_id: string;
+};
+
+const generatePassword = (): string => {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
 };
 
 export default function CreateDatabase({
@@ -55,9 +64,28 @@ export default function CreateDatabase({
     name: '',
     charset: defaultCharset || '',
     collation: defaultCollation || '',
-    user: withUser,
+    user_mode: withUser ? 'new' : 'none',
+    username: '',
+    password: '',
     existing_user_id: '',
   });
+
+  const handleUserModeChange = (mode: UserMode) => {
+    form.setData((data) => ({
+      ...data,
+      user_mode: mode,
+      username: mode === 'new' && !data.username ? data.name : data.username,
+      password: mode === 'new' && !data.password ? generatePassword() : data.password,
+    }));
+  };
+
+  const handleNameChange = (name: string) => {
+    form.setData((data) => ({
+      ...data,
+      name,
+      username: data.username === data.name ? name : data.username,
+    }));
+  };
 
   const resolveCollation = (list: string[], defaultCollation: string | null, current: string): string => {
     if (current && list.includes(current)) {
@@ -100,6 +128,15 @@ export default function CreateDatabase({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    form.transform((data) => ({
+      name: data.name,
+      charset: data.charset,
+      collation: data.collation,
+      user: data.user_mode === 'existing',
+      existing_user_id: data.user_mode === 'existing' ? data.existing_user_id : '',
+      username: data.user_mode === 'new' ? data.username : '',
+      password: data.user_mode === 'new' ? data.password : '',
+    }));
     form.post(`/servers/${server}/database`, {
       onSuccess: () => {
         form.reset();
@@ -108,14 +145,14 @@ export default function CreateDatabase({
           onDatabaseCreated();
         }
       },
-      onError: () => {
-        
-      },
     });
   };
 
   const handleOpenChange = (open: boolean) => {
     setOpen(open);
+    if (open && form.data.user_mode === 'new' && !form.data.password) {
+      form.setData('password', generatePassword());
+    }
     if (open && fetchedServer.current !== server) {
       fetchCharsets();
     }
@@ -138,7 +175,7 @@ export default function CreateDatabase({
           <FormFields>
             <FormField>
               <Label htmlFor="name">Name</Label>
-              <Input type="text" id="name" name="name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+              <Input type="text" id="name" name="name" value={form.data.name} onChange={(e) => handleNameChange(e.target.value)} />
               <InputError message={form.errors.name} />
             </FormField>
             <FormField>
@@ -171,13 +208,38 @@ export default function CreateDatabase({
               <InputError message={form.errors.collation} />
             </FormField>
             <FormField>
-              <div className="flex items-center space-x-3">
-                <Checkbox id="user" name="user" checked={form.data.user} onClick={() => form.setData('user', !form.data.user)} />
-                <Label htmlFor="user">Link user to database</Label>
-              </div>
-              <InputError message={form.errors.user} />
+              <Label htmlFor="user_mode">Database user</Label>
+              <Select onValueChange={(value) => handleUserModeChange(value as UserMode)} value={form.data.user_mode}>
+                <SelectTrigger id="user_mode">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No user</SelectItem>
+                  <SelectItem value="new">Create a new user</SelectItem>
+                  <SelectItem value="existing">Link an existing user</SelectItem>
+                </SelectContent>
+              </Select>
             </FormField>
-            {form.data.user && (
+            {form.data.user_mode === 'new' && (
+              <>
+                <FormField>
+                  <Label htmlFor="username">Username</Label>
+                  <Input type="text" id="username" name="username" value={form.data.username} onChange={(e) => form.setData('username', e.target.value)} />
+                  <InputError message={form.errors.username} />
+                </FormField>
+                <FormField>
+                  <Label htmlFor="password">Password</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="text" id="password" name="password" autoComplete="new-password" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />
+                    <Button type="button" variant="outline" onClick={() => form.setData('password', generatePassword())}>
+                      Generate
+                    </Button>
+                  </div>
+                  <InputError message={form.errors.password} />
+                </FormField>
+              </>
+            )}
+            {form.data.user_mode === 'existing' && (
               <FormField>
                 <Label htmlFor="existing_user_id">Database User</Label>
                 <DatabaseUserSelect

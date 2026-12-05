@@ -29,6 +29,13 @@ class SiteResourcePolicy
             $this->hasReadAccess($user, $server->project);
     }
 
+    public function update(User $user, SiteResource $resource, Site $site, Server $server): bool
+    {
+        return $resource->site_id === $site->id &&
+            $site->server_id === $server->id &&
+            $this->hasServerWriteAccess($user, $server) && $server->isReady() && $site->isReady();
+    }
+
     public function delete(User $user, SiteResource $resource, Site $site, Server $server): bool
     {
         return $resource->site_id === $site->id &&

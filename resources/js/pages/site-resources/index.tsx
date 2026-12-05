@@ -25,6 +25,7 @@ import {
   LayersIcon,
   LoaderCircleIcon,
   PlusIcon,
+  RefreshCcwIcon,
   UnlinkIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -357,6 +358,18 @@ export default function SiteResources() {
                     )}
                   </Button>
                   <Button variant="outline" size="sm" asChild><Link href={`/servers/${page.props.server.id}/sites/${page.props.site.id}/resources/${dbResource.id}/browse`}>Browse tables</Link></Button>
+                  {dbResource.status === 'ready' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 text-xs gap-1.5"
+                      onClick={() => dialog.siteResourceReplaceDatabase.open({ serverId: page.props.server.id, siteId: page.props.site.id, resource: dbResource })}
+                      title="Keep the current database and switch this site to a new one"
+                    >
+                      <RefreshCcwIcon className="size-3.5" />
+                      <span>New database</span>
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon"

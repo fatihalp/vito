@@ -53,6 +53,7 @@ const AddNetworkPeer = lazy(() => import('@/pages/networks/components/add-peer')
 const PeerConfigDialog = lazy(() => import('@/pages/networks/components/peer-config'));
 const NetworkServerConfigDialog = lazy(() => import('@/pages/networks/components/server-config'));
 const RevealSiteResourceDialog = lazy(() => import('@/pages/site-resources/components/reveal-site-resource-dialog'));
+const ReplaceSiteDatabaseDialog = lazy(() => import('@/pages/site-resources/components/replace-database-dialog'));
 const InviteProjectUser = lazy(() => import('@/pages/projects/components/invite'));
 const ProjectForm = lazy(() => import('@/pages/projects/components/project-form'));
 const ProjectUsers = lazy(() => import('@/pages/projects/components/users'));
@@ -123,6 +124,7 @@ export const dialogs = {
   projectUsers: ProjectUsers,
   projectForm: ProjectForm,
   siteResourceReveal: RevealSiteResourceDialog,
+  siteResourceReplaceDatabase: ReplaceSiteDatabaseDialog,
   
 } as const satisfies Record<string, ComponentType<never>>;
 

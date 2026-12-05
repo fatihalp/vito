@@ -4,6 +4,7 @@ namespace App\Actions\SiteResource;
 
 use App\Actions\Database\CreateDatabase;
 use App\Actions\Database\CreateDatabaseUser;
+use App\Actions\Database\ResolveDefaultCharset;
 use App\Actions\FirewallRule\ManageRule;
 use App\Actions\Service\ToggleNetworking;
 use App\Enums\SiteResourceStatus;
@@ -126,13 +127,7 @@ class ConnectSiteResource
             throw ValidationException::withMessages(['server_id' => 'The selected server has no network-capable database service.']);
         }
 
-        $charsetData = $handler->getCharsets();
-        $charset = (string) ($charsetData['defaultCharset'] ?? array_key_first($charsetData['charsets']));
-        $collation = (string) ($charsetData['charsets'][$charset]['default'] ?? $charsetData['charsets'][$charset]['list'][0] ?? '');
-
-        if ($charset === '' || $collation === '') {
-            throw ValidationException::withMessages(['server_id' => 'Could not determine database charset settings.']);
-        }
+        $defaults = app(ResolveDefaultCharset::class)->resolve($handler);
 
         $name = ! empty($options['database_name']) ? $options['database_name'] : 'site_'.$site->id;
         $existingDb = ! empty($options['database_id'])
@@ -151,8 +146,7 @@ class ConnectSiteResource
             if (! $database) {
                 $database = app(CreateDatabase::class)->create($server, [
                     'name' => $name,
-                    'charset' => $charset,
-                    'collation' => $collation,
+                    ...$defaults,
                 ]);
             }
             $databaseUser = $isLocal

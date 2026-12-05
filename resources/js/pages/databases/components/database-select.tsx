@@ -10,7 +10,6 @@ import { PlusIcon } from 'lucide-react';
 export default function DatabaseSelect({
   serverId,
   value,
-  createWithUser,
   defaultCharset,
   defaultCollation,
   onValueChange,
@@ -18,7 +17,6 @@ export default function DatabaseSelect({
 }: {
   serverId: number;
   value: string;
-  createWithUser?: boolean;
   defaultCharset?: string;
   defaultCollation?: string;
   onValueChange: (value: string) => void;
@@ -49,7 +47,6 @@ export default function DatabaseSelect({
       </Select>
       <CreateDatabase
         server={serverId}
-        withUser={createWithUser}
         defaultCharset={defaultCharset}
         defaultCollation={defaultCollation}
         onDatabaseCreated={() => query.refetch()}
