@@ -139,15 +139,14 @@ export default function ServicesIndex() {
           tableData={services}
           actions={(row: Row) => {
             const service = asRow<{ resource: Service }>(row, ['resource']).resource;
+            const failedNode = service.name === 'nodejs' && service.status === 'installation_failed';
             return (
               <div className="flex items-center gap-3">
+                {(!isOffline || failedNode) && <ServiceActions service={service} offline={isOffline} />}
                 {isOffline ? (
                   <span className="text-muted-foreground text-xs">Live status unavailable</span>
                 ) : (
-                  <>
-                    <ServiceActions service={service} />
-                    <LiveStatusBadge serviceId={service.id} liveStatuses={liveStatuses} />
-                  </>
+                  <LiveStatusBadge serviceId={service.id} liveStatuses={liveStatuses} />
                 )}
               </div>
             );

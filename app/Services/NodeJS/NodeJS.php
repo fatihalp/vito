@@ -28,19 +28,20 @@ class NodeJS extends AbstractService
         return [
             'type' => [
                 function (string $attribute, mixed $value, Closure $fail): void {
-                    $exists = $this->service->server->nodejs();
-                    if ($exists) {
-                        $fail('You already have nodejs installed on the server.');
+                    $services = $this->service->server->services()->where('type', self::type());
+
+                    if ($this->service->exists) {
+                        $services->whereKeyNot($this->service->id);
+                    }
+
+                    if ($services->exists()) {
+                        $fail('This server already has a Node.js service record. Remove that record before installing another version.');
                     }
                 },
             ],
             'version' => [
                 'required',
                 Rule::in(config('service.services.nodejs.versions')),
-                Rule::unique('services', 'version')
-                    ->withoutTrashed()
-                    ->where('type', 'nodejs')
-                    ->where('server_id', $this->service->server_id),
             ],
         ];
     }

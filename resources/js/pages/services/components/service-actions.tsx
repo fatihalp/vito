@@ -10,8 +10,9 @@ import { Service } from '@/types/service';
 import { useDialog } from '@/hooks/use-dialog';
 import { Link } from '@inertiajs/react';
 
-export default function ServiceActions({ service }: { service: Service }) {
+export default function ServiceActions({ service, offline }: { service: Service; offline: boolean }) {
   const dialog = useDialog();
+  const failedNode = service.name === 'nodejs' && service.status === 'installation_failed';
   return (
     <div className="flex items-center gap-2">
       <DropdownMenu modal={false}>
@@ -19,12 +20,29 @@ export default function ServiceActions({ service }: { service: Service }) {
           <TableActionTrigger />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <Action type="start" service={service} />
-          <Action type="stop" service={service} />
-          <Action type="restart" service={service} />
-          <Action type="reload" service={service} />
-          <Action type="enable" service={service} />
-          <Action type="disable" service={service} />
+          {!failedNode && (
+            <>
+              <Action type="start" service={service} />
+              <Action type="stop" service={service} />
+              <Action type="restart" service={service} />
+              <Action type="reload" service={service} />
+              <Action type="enable" service={service} />
+              <Action type="disable" service={service} />
+            </>
+          )}
+          {failedNode && !offline && (
+            <DropdownMenuItem
+              onSelect={() => dialog.confirm.open({
+                title: 'Retry Node.js installation',
+                confirmLabel: 'Retry Installation',
+                method: 'post',
+                url: `/servers/${service.server_id}/services`,
+                data: { name: service.name, version: service.version, retry_service_id: service.id },
+              })}
+            >
+              Retry Installation
+            </DropdownMenuItem>
+          )}
           {service.supports_networking && (
             <>
               <DropdownMenuSeparator />

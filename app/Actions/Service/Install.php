@@ -6,7 +6,10 @@ use App\Enums\ServiceStatus;
 use App\Jobs\Service\InstallJob;
 use App\Models\Server;
 use App\Models\Service;
+use App\Services\NodeJS\NodeJS;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 
 class Install
@@ -16,6 +19,19 @@ class Install
     {
         $this->validate($input);
 
+        return DB::transaction(function () use ($server, $input): Service {
+            $server = Server::query()->lockForUpdate()->findOrFail($server->id);
+
+            if (! $server->isReady()) {
+                throw ValidationException::withMessages(['service' => 'The server is unavailable.']);
+            }
+
+            return $this->queueInstallation($server, $input);
+        });
+    }
+
+    private function queueInstallation(Server $server, array $input): Service
+    {
         $name = $input['name'];
         $input['type'] = config("service.services.$name.type");
 
@@ -23,22 +39,32 @@ class Install
             throw new \InvalidArgumentException("Service type is not defined for $name");
         }
 
-        $service = new Service([
+        $service = $name === NodeJS::id()
+            ? $server->services()->where('name', $name)->where('type', $input['type'])
+                ->where('version', $input['version'])->where('status', ServiceStatus::INSTALLATION_FAILED)
+                ->lockForUpdate()->first()
+            : null;
+
+        if (isset($input['retry_service_id']) && $service?->id !== (int) $input['retry_service_id']) {
+            throw ValidationException::withMessages(['service' => 'This installation is no longer available to retry.']);
+        }
+
+        $service ??= new Service([
             'server_id' => $server->id,
             'name' => $input['name'],
             'type' => $input['type'],
             'version' => $input['version'],
-            'status' => ServiceStatus::INSTALLING,
         ]);
+        $service->setRelation('server', $server);
         $service->is_default = ! $server->defaultService($input['type']);
 
         Validator::make($input, $service->handler()->creationRules($input))->validate();
 
         $service->type_data = $service->handler()->creationData($input);
-
+        $service->status = ServiceStatus::INSTALLING;
         $service->save();
 
-        dispatch(new InstallJob($service))->onQueue('ssh');
+        InstallJob::dispatch($service)->onQueue('ssh')->afterCommit();
 
         return $service;
     }
@@ -53,13 +79,15 @@ class Install
         $rules = [
             'name' => [
                 'required',
+                'string',
                 Rule::in($installable),
             ],
             'version' => [
                 'required',
             ],
+            'retry_service_id' => ['sometimes', 'required', 'integer', 'min:1'],
         ];
-        if (isset($input['name'])) {
+        if (is_string($input['name'] ?? null)) {
             $rules['version'][] = Rule::in(config("service.services.{$input['name']}.versions", []));
         }
 
