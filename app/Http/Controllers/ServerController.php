@@ -14,8 +14,6 @@ use App\Actions\Server\StartServer;
 use App\Actions\Server\StopServer;
 use App\Actions\Server\TransferServer;
 use App\Actions\Server\Update;
-use App\Actions\Server\UpdateKernel;
-use App\Enums\ServerStatus;
 use App\Http\Resources\ServerLogResource;
 use App\Http\Resources\ServerProviderResource;
 use App\Http\Resources\ServerResource;
@@ -232,10 +230,7 @@ class ServerController extends Controller
     {
         $this->authorize('view', $server);
 
-        $latestLog = $server->logs()
-            ->whereIn('type', ['upgrade', 'upgrade-kernel'])
-            ->latest('id')
-            ->first();
+        $latestLog = app(Update::class)->latestLog($server);
 
         return Inertia::render('servers/update', [
             'server' => new ServerResource($server),
@@ -248,30 +243,13 @@ class ServerController extends Controller
     {
         $this->authorize('update', $server);
 
-        if ($server->status === ServerStatus::UPDATING) {
-            $latestLog = $server->logs()
-                ->whereIn('type', ['upgrade', 'upgrade-kernel'])
-                ->latest('id')
-                ->first();
-
-            return response()->json([
-                'success' => true,
-                'already_running' => true,
-                'log' => $latestLog ? new ServerLogResource($latestLog) : null,
-            ]);
-        }
-
-        $type = $request->input('type', 'os');
-
-        if ($type === 'kernel') {
-            $log = app(UpdateKernel::class)->updateKernel($server);
-        } else {
-            $log = app(Update::class)->update($server);
-        }
+        $result = app(Update::class)->trigger($server, $request->only('type'));
+        $log = $result['log'];
 
         return response()->json([
+            ...$result,
             'success' => true,
-            'log' => new ServerLogResource($log),
+            'log' => $log ? new ServerLogResource($log) : null,
         ]);
     }
 

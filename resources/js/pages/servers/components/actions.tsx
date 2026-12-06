@@ -140,6 +140,11 @@ export default function ServerActions({
             Update kernel
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={`/servers/${server.id}/update#composer-update`} className="flex items-center w-full cursor-pointer">
+            Composer updates
+          </Link>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
