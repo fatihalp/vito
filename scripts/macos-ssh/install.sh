@@ -1,13 +1,50 @@
 #!/bin/bash
 set -eu
 
+if [[ "$(uname -s)" != Darwin ]]; then
+    echo 'Vito SSH can only be installed on macOS.' >&2
+    exit 1
+fi
+
 source_directory=$(cd "$(dirname "$0")" && pwd)
 applications_directory="$HOME/Applications"
 destination="$applications_directory/Vito SSH.app"
+
+register_handler() {
+    codesign --verify -R='identifier "com.vitodeploy.ssh"' "$destination"
+    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$destination"
+    swift - "$destination" <<'SWIFT'
+import AppKit
+
+let application = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+let scheme = "vito-ssh"
+let link = URL(string: "vito-ssh://connect")!
+
+NSWorkspace.shared.setDefaultApplication(at: application, toOpenURLsWithScheme: scheme) { error in
+    if let error {
+        FileHandle.standardError.write(Data("Could not register Vito SSH: \(error.localizedDescription)\n".utf8))
+        exit(1)
+    }
+
+    guard NSWorkspace.shared.urlForApplication(toOpen: link)?.path == application.path else {
+        FileHandle.standardError.write(Data("macOS did not select Vito SSH as the URL handler.\n".utf8))
+        exit(1)
+    }
+
+    print("Registered Vito SSH for vito-ssh:// links.")
+    exit(0)
+}
+RunLoop.main.run()
+SWIFT
+}
+
 mkdir -p "$applications_directory"
-if [[ -e "$destination" || -L "$destination" ]]; then
-    echo "Vito SSH is already installed at $destination."
+if [[ -L "$destination" ]]; then
+    echo "Vito SSH cannot register a symbolic link at $destination." >&2
     exit 1
+elif [[ -e "$destination" ]]; then
+    register_handler
+    exit 0
 fi
 
 staging_directory=$(mktemp -d "$applications_directory/.vito-ssh.XXXXXX")
@@ -62,5 +99,5 @@ if [[ -d "$bundle" ]]; then
     echo "Vito SSH could not be installed because the destination already exists." >&2
     exit 1
 fi
-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$destination"
+register_handler
 echo "Installed Vito SSH at $destination."

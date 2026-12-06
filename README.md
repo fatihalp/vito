@@ -50,9 +50,11 @@ discards local changes in the Vito directory, so preserve any intentional custom
 
 ## Open site SSH in macOS Terminal
 
-From this checkout on your Mac, install the local SSH launcher with `bash scripts/macos-ssh/install.sh`. The installer uses the Swift compiler from Xcode or the Xcode Command Line Tools.
+Open **SSH** next to the site selector. The first-use guide lets you copy the SSH command or download the macOS launcher installer. The installer uses the Swift compiler from Xcode or the Xcode Command Line Tools.
 
-Click **SSH** in the site navigation. On first use, allow Vito SSH to open Terminal and confirm the SSH destination. Terminal uses your local SSH keys and starts the session in the site directory.
+After installation, choose **Open Terminal**. Allow Vito SSH to open Terminal and confirm the SSH destination on first use. Terminal uses your local SSH keys and starts the session in the site directory. You can also choose to open Terminal directly from this browser on future visits.
+
+If Chrome reports that `vito-ssh` has no registered handler, rerun the installer on the Mac where Chrome is running. You can also run `bash scripts/macos-ssh/install.sh` from a Vito checkout on that Mac.
 
 ## Modern Deployment Default Scripts
 
