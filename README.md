@@ -48,6 +48,12 @@ discards local changes in the Vito directory, so preserve any intentional custom
 - Export and Import
 - Domains and DNS Management
 
+## Open site SSH in macOS Terminal
+
+From this checkout on your Mac, install the local SSH launcher with `bash scripts/macos-ssh/install.sh`. The installer uses the Swift compiler from Xcode or the Xcode Command Line Tools.
+
+Click **SSH** in the site navigation. On first use, allow Vito SSH to open Terminal and confirm the SSH destination. Terminal uses your local SSH keys and starts the session in the site directory.
+
 ## Modern Deployment Default Scripts
 
 When [Modern Deployment](https://vitodeploy.com/docs/sites/modern-deployment) (zero-downtime deployments with
