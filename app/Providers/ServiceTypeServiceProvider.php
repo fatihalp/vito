@@ -288,10 +288,9 @@ class ServiceTypeServiceProvider extends ServiceProvider
             ->label('Node.js')
             ->handler(NodeJS::class)
             ->versions([
+                '26',
+                '24',
                 '22',
-                '20',
-                '18',
-                '16',
             ])
             ->register();
     }

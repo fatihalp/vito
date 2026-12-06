@@ -1,10 +1,15 @@
 NODE_VERSION={{ $version }}
 REPLACE_SYSTEM_NODE={{ $replaceSystemNode ? 'yes' : 'no' }}
+UPGRADE_FROM={{ $upgradeFrom ?? 0 }}
 set -o pipefail
 
 installed_package=$(dpkg-query -W -f='${Version}' nodejs 2>/dev/null || true)
 installed_version=${installed_package#*:}
-if [[ -n "$installed_version" && "$installed_version" != "$NODE_VERSION".* && "$REPLACE_SYSTEM_NODE" != yes ]]; then
+if [[ "$UPGRADE_FROM" != 0 && "$installed_version" != "$UPGRADE_FROM".* && "$installed_version" != "$NODE_VERSION".* ]]; then
+  echo "System Node.js is ${installed_package:-not installed}. Expected Node.js $UPGRADE_FROM before upgrading to $NODE_VERSION." >&2
+  exit 1
+fi
+if [[ -n "$installed_version" && "$installed_version" != "$NODE_VERSION".* && "$UPGRADE_FROM" == 0 && "$REPLACE_SYSTEM_NODE" != yes ]]; then
   echo "System Node.js $installed_package is installed. Confirm replacement before installing Node.js $NODE_VERSION." >&2
   exit 1
 fi

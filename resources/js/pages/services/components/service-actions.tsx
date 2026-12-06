@@ -8,11 +8,17 @@ import ConfigFile from '@/pages/services/components/config-file';
 import InstallationLog from '@/pages/services/components/installation-log';
 import { Service } from '@/types/service';
 import { useDialog } from '@/hooks/use-dialog';
+import { useConfigs } from '@/stores/bootstrap-store';
 import { Link } from '@inertiajs/react';
 
 export default function ServiceActions({ service, offline }: { service: Service; offline: boolean }) {
   const dialog = useDialog();
-  const failedNode = service.name === 'nodejs' && service.status === 'installation_failed';
+  const configs = useConfigs();
+  const isNode = service.name === 'nodejs';
+  const failedNode = isNode && service.status === 'installation_failed';
+  const latestNodeVersion = configs?.service.services.nodejs?.versions[0];
+  const canUpgradeNode = !offline && isNode && (service.status === 'ready' || failedNode)
+    && latestNodeVersion && Number(latestNodeVersion) > Number(service.version);
   return (
     <div className="flex items-center gap-2">
       <DropdownMenu modal={false}>
@@ -29,6 +35,20 @@ export default function ServiceActions({ service, offline }: { service: Service;
               <Action type="enable" service={service} />
               <Action type="disable" service={service} />
             </>
+          )}
+          {canUpgradeNode && (
+            <DropdownMenuItem
+              onSelect={() => dialog.confirm.open({
+                title: `Upgrade to Node.js ${latestNodeVersion}`,
+                description: `Replace the system Node.js package on this server with Node.js ${latestNodeVersion}. Applications using the system package may be affected.`,
+                confirmLabel: 'Upgrade Node.js',
+                method: 'post',
+                url: `/servers/${service.server_id}/services`,
+                data: { name: service.name, version: latestNodeVersion, upgrade_service_id: service.id },
+              })}
+            >
+              Upgrade to Node.js {latestNodeVersion}
+            </DropdownMenuItem>
           )}
           {failedNode && !offline && [
             { label: 'Retry Installation', replaceSystemNode: false },
