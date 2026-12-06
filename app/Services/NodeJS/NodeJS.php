@@ -65,12 +65,14 @@ class NodeJS extends AbstractService
     public function install(): void
     {
         $server = $this->service->server;
-        $server->ssh()->exec(
-            view('ssh.services.nodejs.install-nodejs', [
-                'version' => $this->service->version,
-            ]),
-            'install-nodejs-'.$this->service->version
-        );
+        $server->ssh()
+            ->setLog($this->service->log)
+            ->exec(
+                view('ssh.services.nodejs.install-nodejs', [
+                    'version' => $this->service->version,
+                ]),
+                'install-nodejs-'.$this->service->version
+            );
         event('service.installed', $this->service);
         $this->service->server->os()->cleanup();
     }

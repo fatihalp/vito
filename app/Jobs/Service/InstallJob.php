@@ -6,7 +6,6 @@ use App\DTOs\SocketEventDTO;
 use App\Enums\ServiceStatus;
 use App\Events\SocketEvent;
 use App\Http\Resources\ServiceResource;
-use App\Models\ServerLog;
 use App\Models\Service;
 use App\Traits\UniqueQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -50,13 +49,13 @@ class InstallJob implements ShouldQueue
         $this->service->status = ServiceStatus::INSTALLATION_FAILED;
         $this->service->is_default = false;
         $this->service->save();
-        $this->broadcastServiceUpdate('service.updated');
 
-        ServerLog::log(
-            $this->service->server,
-            'service-installation-failed',
-            $e->getMessage()
-        );
+        try {
+            $log = $this->service->log ?? $this->service->newLog();
+            $log->write("\nService installation failed (".class_basename($e).").\n");
+        } finally {
+            $this->broadcastServiceUpdate('service.updated');
+        }
     }
 
     private function broadcastServiceUpdate(string $type): void
