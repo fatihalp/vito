@@ -15,6 +15,7 @@ export interface Server {
   stage: 'prod' | 'beta' | 'alfa';
   ssh_user: string;
   ssh_users: string[];
+  ssh_key_users?: string[];
   ip: string;
   local_ip?: string;
   port: number;

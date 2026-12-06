@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { StatusRipple } from '@/components/status-ripple';
+import { useDialog } from '@/hooks/use-dialog';
 import { useRealtimeRecord } from '@/hooks/use-socket-events';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import type { Server } from '@/types/server';
 import type { Site } from '@/types/site';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronDownIcon, ChevronLeftIcon, ExternalLinkIcon, ServerIcon } from 'lucide-react';
+import { ChevronDownIcon, ChevronLeftIcon, ExternalLinkIcon, ServerIcon, TerminalIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import siteHelper from '@/lib/site-helper';
 
@@ -62,6 +63,7 @@ function isActive(currentPath: string, item: SiteNavItem): boolean {
 
 export function SiteHeaderNav() {
   const page = usePage<SharedData>();
+  const dialog = useDialog();
   const initialSite = page.props.site;
   const initialServer = page.props.server;
   const site = useRealtimeRecord<Site>(initialSite, 'site');
@@ -115,6 +117,21 @@ export function SiteHeaderNav() {
           Back to server · {server.ip} · {server.status}
         </TooltipContent>
       </Tooltip>
+
+      {site.server_id === server.id && site.path?.startsWith('/') && site.path !== '/' && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8 shrink-0 gap-1.5 px-2 text-xs"
+          aria-label="Connect to site via SSH"
+          aria-haspopup="dialog"
+          onClick={() => dialog.connectSsh.open({ server, site })}
+        >
+          <TerminalIcon className="size-3.5" />
+          SSH
+        </Button>
+      )}
 
       <div className="bg-border mx-1 h-5 w-px shrink-0" />
 

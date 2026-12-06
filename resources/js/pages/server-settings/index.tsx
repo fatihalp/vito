@@ -32,7 +32,6 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import DeleteServer from '@/pages/servers/components/delete-server';
 import TransferServer from '@/pages/servers/components/transfer-server';
-import ConnectSshDialog from '@/pages/servers/components/connect-ssh-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { ServerRole } from '@/lib/server-roles';
 import InputError from '@/components/ui/input-error';
@@ -40,6 +39,7 @@ import { useConfigs } from '@/stores/bootstrap-store';
 import { FormEvent, useEffect } from 'react';
 import { useRealtimeRecord } from '@/hooks/use-socket-events';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useDialog } from '@/hooks/use-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
@@ -75,6 +75,7 @@ const ROLE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 
 export default function ServerSettings() {
   const configs = useConfigs()!;
+  const dialog = useDialog();
   const page = usePage<{
     server: Server;
   }>();
@@ -494,12 +495,10 @@ export default function ServerSettings() {
                       <CardDescription className="text-xs">Terminal connection and keys</CardDescription>
                     </div>
                   </div>
-                  <ConnectSshDialog server={server}>
-                    <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs cursor-pointer">
-                      <KeyRoundIcon className="size-3.5" />
-                      <span>Connect</span>
-                    </Button>
-                  </ConnectSshDialog>
+                  <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs cursor-pointer" aria-haspopup="dialog" onClick={() => dialog.connectSsh.open({ server })}>
+                    <KeyRoundIcon className="size-3.5" />
+                    <span>Connect</span>
+                  </Button>
                 </div>
               </CardHeader>
 

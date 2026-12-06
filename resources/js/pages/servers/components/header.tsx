@@ -8,12 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useDialog } from '@/hooks/use-dialog';
 import { useRealtimeRecord } from '@/hooks/use-socket-events';
-import ConnectSshDialog from './connect-ssh-dialog';
 import ServerActions from './actions';
 
 export default function ServerHeader({ server: initialServer }: { server: Server }) {
   const server = useRealtimeRecord<Server>(initialServer, 'server')!;
+  const dialog = useDialog();
 
   useEffect(() => {
     if (initialServer.status === 'installing' && (server.status === 'ready' || server.status === 'installation_failed')) {
@@ -124,12 +125,10 @@ export default function ServerHeader({ server: initialServer }: { server: Server
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <ConnectSshDialog server={server}>
-          <Button aria-label="Connect via SSH" variant="ghost" size="sm" className="h-6 text-[11px] gap-1 px-2 text-muted-foreground hover:text-foreground cursor-pointer">
-            <KeyRoundIcon className="size-3" />
-            <span className="hidden sm:inline">Connect</span>
-          </Button>
-        </ConnectSshDialog>
+        <Button aria-label="Connect via SSH" aria-haspopup="dialog" variant="ghost" size="sm" className="h-6 text-[11px] gap-1 px-2 text-muted-foreground hover:text-foreground cursor-pointer" onClick={() => dialog.connectSsh.open({ server })}>
+          <KeyRoundIcon className="size-3" />
+          <span className="hidden sm:inline">Connect</span>
+        </Button>
       </div>
     </div>
   );
