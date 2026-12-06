@@ -12,6 +12,7 @@ fi
 echo "Host {{ $host }}-{{ $key }}
         Hostname {{ $host }}
         Port {{ $port }}
+        IdentitiesOnly yes
         IdentityFile=~/.ssh/{{ $key }}" >> ~/.ssh/config
 
 chmod 600 ~/.ssh/config

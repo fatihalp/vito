@@ -193,6 +193,20 @@ class OS
         );
     }
 
+    public function deleteSSHKeyPair(string $name, Site $site): void
+    {
+        $this->assertShellIdentifier($name);
+        if ($name !== $site->getSshKeyName() && ! preg_match('/\Asite_'.$site->id.'_[a-z0-9]{16}\z/', $name)) {
+            throw new RuntimeException('The SSH key does not belong to this site');
+        }
+
+        $this->server->ssh($site->user)->exec(
+            view('ssh.os.delete-ssh-key-pair', ['name' => escapeshellarg($name)]),
+            'delete-ssh-key-pair',
+            $site->id,
+        );
+    }
+
     
     public function readSSHKey(string $name, ?Site $site = null): string
     {

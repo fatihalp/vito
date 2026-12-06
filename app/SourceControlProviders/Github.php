@@ -201,7 +201,7 @@ class Github extends AbstractSourceControlProvider
             Log::error('Failed to deploy GitHub key', [
                 'repo' => $repo,
                 'title' => $title,
-                'error' => $e->getMessage(),
+                'exception_type' => $e::class,
             ]);
 
             throw new FailedToDeployGitKey($e->getMessage());

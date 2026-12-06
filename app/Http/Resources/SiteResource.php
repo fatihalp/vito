@@ -86,7 +86,7 @@ class SiteResource extends JsonResource
     {
         $typeData = $this->type_data ?? [];
 
-        unset($typeData['php'], $typeData['password'], $typeData['database_password']);
+        unset($typeData['php'], $typeData['password'], $typeData['database_password'], $typeData['deploy_key_name']);
 
         if (isset($typeData['basic_auth']['users']) && is_array($typeData['basic_auth']['users'])) {
             $typeData['basic_auth']['users'] = array_map(
