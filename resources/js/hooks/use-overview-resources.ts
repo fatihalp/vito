@@ -10,7 +10,7 @@ export type OverviewServer = Pick<Server, 'id' | 'project_id' | 'name' | 'ip' | 
   warnings: ServerWarning[];
 };
 
-export type OverviewSite = Pick<Site, 'id' | 'server_id' | 'domain' | 'status' | 'status_color'> & {
+export type OverviewSite = Pick<Site, 'id' | 'server_id' | 'name' | 'domain' | 'status' | 'status_color'> & {
   server_name: string;
   warnings: SiteWarning[];
 };
