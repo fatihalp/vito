@@ -13,6 +13,7 @@ export interface Site {
     composer_install_command?: string;
     [key: string]: unknown;
   };
+  name: string | null;
   domain: string;
   web_directory: string;
   webserver: string;

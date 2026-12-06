@@ -15,6 +15,7 @@ export function SiteSwitch() {
   const { setOpenTransient: setPrimaryNavOpen } = useSidebar();
   const [open, setOpen] = useState(false);
   const currentSite = page.props.site || null;
+  const currentSiteName = currentSite?.name ?? currentSite?.domain;
   const form = useForm();
 
   useEffect(() => {
@@ -77,12 +78,12 @@ export function SiteSwitch() {
       className="px-1!"
       role="combobox"
       aria-expanded={open}
-      aria-label={`Search all sites. Current site: ${(currentSite?.domain ?? 'none')}`}
+      aria-label={`Search all sites. Current site: ${currentSiteName ?? 'none'}`}
     >
       {currentSite ? (
         <>
           <GlobeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="hidden max-w-48 truncate sm:flex">{currentSite?.domain}</span>
+          <span className="hidden max-w-48 truncate sm:block">{currentSiteName}</span>
         </>
       ) : (
         <>

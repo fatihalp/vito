@@ -11,6 +11,7 @@ use App\Actions\Site\UpdateForceSsl;
 use App\Actions\Site\UpdatePHPSettings;
 use App\Actions\Site\UpdatePHPVersion;
 use App\Actions\Site\UpdatePort;
+use App\Actions\Site\UpdateSiteName;
 use App\Actions\Site\UpdateSiteStats;
 use App\Actions\Site\UpdateSiteSuspension;
 use App\Actions\Site\UpdateSiteWorkerEnvironment;
@@ -46,7 +47,7 @@ class SiteSettingController extends Controller
 {
 
     #[Get('/', name: 'site-settings')]
-    public function index(Server $server, Site $site): Response|RedirectResponse
+    public function index(Request $request, Server $server, Site $site): Response|RedirectResponse
     {
         $this->authorize('view', [$site, $server]);
 
@@ -59,7 +60,18 @@ class SiteSettingController extends Controller
 
         return Inertia::render('site-settings/index', [
             'sourceControl' => $site->sourceControl ? SourceControlResource::make($site->sourceControl) : null,
+            'canUpdateName' => $request->user()->can('update', [$site, $server]),
         ]);
+    }
+
+    #[Patch('/name', name: 'site-settings.update-name')]
+    public function updateName(Request $request, Server $server, Site $site): RedirectResponse
+    {
+        $this->authorize('update', [$site, $server]);
+
+        app(UpdateSiteName::class)->update($site, $request->input());
+
+        return back()->with('success', 'Site name updated successfully.');
     }
 
     

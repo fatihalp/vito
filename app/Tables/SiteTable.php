@@ -88,7 +88,7 @@ class SiteTable extends Table
 
         return [
             ...$columns,
-            LinkColumn::make('domain', $this->server ? 'Domain' : 'Site')
+            LinkColumn::make('domain', 'Site')
                 ->sortable()
                 ->route('application', ['server' => ':server_id', 'site' => ':id']),
             BadgeColumn::make('user', 'User')->variant('outline')->sortable(),
@@ -98,6 +98,7 @@ class SiteTable extends Table
             DateTimeColumn::make('created_at', 'Created at')->sortable(),
             EnumColumn::make('status', 'Status')->sortable(),
             Column::make('id', 'ID')->sortable(),
+            Column::data('name'),
             Column::data('server_id'),
             Column::data('server_name', fn (Site $site) => $site->server->name),
             Column::data('project_id', fn (Site $site) => $site->server->project_id),
@@ -127,7 +128,7 @@ class SiteTable extends Table
 
     protected function searchable(): array
     {
-        return ['domain', 'user'];
+        return ['name', 'domain', 'user'];
     }
 
     protected function applySearch(): void
@@ -139,7 +140,7 @@ class SiteTable extends Table
         }
 
         $this->query->where(function (Builder $sites) use ($search): void {
-            $sites->where('domain', 'LIKE', "%{$search}%");
+            $sites->matchingNameOrDomain($search);
 
             if ($this->server) {
                 $sites->orWhere('user', 'LIKE', "%{$search}%");
@@ -159,7 +160,10 @@ class SiteTable extends Table
         $base = $this->query->getQuery();
         $orders = $base->orders ?? [];
         $base->orders = $this->groupBy === 'none' ? [] : array_splice($orders, 0, 1);
-        $this->query->orderByRaw('CASE WHEN domain = ? THEN 0 WHEN domain LIKE ? THEN 1 WHEN domain LIKE ? THEN 2 ELSE 3 END', [$search, $search.'%', '%'.$search.'%']);
+        $this->query->orderByRaw(
+            'CASE WHEN domain = ? OR name = ? THEN 0 WHEN domain LIKE ? OR name LIKE ? THEN 1 WHEN domain LIKE ? OR name LIKE ? THEN 2 ELSE 3 END',
+            [$search, $search, $search.'%', $search.'%', '%'.$search.'%', '%'.$search.'%'],
+        );
         $base->orders = [...$base->orders, ...$orders];
     }
 }
