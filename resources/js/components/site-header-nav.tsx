@@ -3,14 +3,12 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { StatusRipple } from '@/components/status-ripple';
-import { useRealtimeRecord } from '@/hooks/use-socket-events';
-import { getDefaultSshUser } from '@/lib/ssh';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import type { Server } from '@/types/server';
 import type { Site } from '@/types/site';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronDownIcon, ChevronLeftIcon, ExternalLinkIcon, ServerIcon, TerminalIcon } from 'lucide-react';
+import { ChevronDownIcon, ChevronLeftIcon, ExternalLinkIcon, ServerIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import siteHelper from '@/lib/site-helper';
 
@@ -61,12 +59,9 @@ function isActive(currentPath: string, item: SiteNavItem): boolean {
   return item.exact ? currentPath === path : currentPath === path || currentPath.startsWith(`${path}/`);
 }
 
-export function SiteHeaderNav() {
+export function SiteHeaderNav({ site, server }: { site: Site | null; server: Server | null }) {
   const page = usePage<SharedData>();
   const initialSite = page.props.site;
-  const initialServer = page.props.server;
-  const site = useRealtimeRecord<Site>(initialSite, 'site');
-  const server = useRealtimeRecord<Server>(initialServer, 'server');
   const userId = page.props.auth?.user?.id;
 
   useEffect(() => {
@@ -97,14 +92,6 @@ export function SiteHeaderNav() {
   const primaryItems = items.filter((item) => item.primary);
   const otherItems = items.filter((item) => !item.primary);
   const otherActive = otherItems.some((item) => isActive(currentPath, item));
-  const sshUrl = site.server_id === server.id && initialServer?.id === server.id && server.ip && site.path?.startsWith('/') && site.path !== '/'
-    ? `vito-ssh://connect?${new URLSearchParams({
-      host: server.ip,
-      port: String(server.port || 22),
-      user: getDefaultSshUser(server, initialServer.ssh_key_users ?? [], site.user),
-      directory: site.path,
-    }).toString().replaceAll('+', '%20')}`
-    : null;
 
   return (
     <nav aria-label="Site navigation" className="bg-muted/30 flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-b px-2">
@@ -124,15 +111,6 @@ export function SiteHeaderNav() {
           Back to server · {server.ip} · {server.status}
         </TooltipContent>
       </Tooltip>
-
-      {sshUrl && (
-        <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1.5 px-2 text-xs" asChild>
-          <a href={sshUrl} aria-label="Open site in local SSH terminal">
-            <TerminalIcon className="size-3.5" />
-            SSH
-          </a>
-        </Button>
-      )}
 
       <div className="bg-border mx-1 h-5 w-px shrink-0" />
 
