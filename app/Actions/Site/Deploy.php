@@ -15,6 +15,7 @@ use App\Models\ServerLog;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -51,8 +52,8 @@ class Deploy
             ->forSite($site);
         $log->save();
 
-        $lastCommit = $site->sourceControl?->provider()?->getLastCommit($site->repository, $site->branch);
         $isModern = $modern && ($site->type_data['modern_deployment'] ?? false);
+        $lastCommit = $isModern ? null : $site->sourceControl?->provider()?->getLastCommit($site->repository, $site->branch);
 
         $deployment = new Deployment([
             'site_id' => $site->id,
@@ -63,7 +64,7 @@ class Deploy
             'trigger' => $trigger,
             'commit_id' => $lastCommit['commit_id'] ?? null,
             'commit_data' => $lastCommit['commit_data'] ?? null,
-            'release' => $isModern ? now()->format('YmdHis') : null,
+            'release' => $isModern ? now()->format('YmdHis').'-'.strtolower((string) Str::ulid()) : null,
         ]);
         $deployment->setRelation('site', $site);
         $deployment->setRelation('log', $log);

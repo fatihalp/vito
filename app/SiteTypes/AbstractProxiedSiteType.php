@@ -136,7 +136,7 @@ abstract class AbstractProxiedSiteType extends AbstractSiteType
     public function defaultDeploymentScript(): string
     {
         return implode("\n\n", array_merge(
-            ['git pull origin $BRANCH'],
+            ['git pull --ff-only origin "$BRANCH"'],
             $this->deployCommands(),
         ))."\n";
     }

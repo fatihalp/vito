@@ -1,3 +1,10 @@
-ln -sfn {{ $releasePath }} {{ $site->basePath() }}/current
+current={!! escapeshellarg($site->basePath().'/current') !!}
+release={!! escapeshellarg($releasePath) !!}
+@if (isset($replacesRelease))
+if [ "$(readlink -- "$current")" != {!! escapeshellarg($replacesRelease) !!} ]; then
+    exit 0
+fi
+@endif
 
-echo "Version {{ basename($releasePath) }} activated! 🎉"
+ln -sfnT -- "$release" "$current"
+echo "Version $(basename -- "$release") activated!"

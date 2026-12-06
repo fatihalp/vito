@@ -20,6 +20,7 @@ use App\Traits\UniqueQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
+use RuntimeException;
 use Throwable;
 
 class DeployJob implements ShouldQueue
@@ -191,14 +192,13 @@ class DeployJob implements ShouldQueue
                 view('ssh.modern-deployment.release', [
                     'site' => $site,
                     'releasePath' => $current->path(),
+                    'replacesRelease' => $this->deployment->path(),
                 ]),
                 'release',
                 $site->id
             );
         } catch (Throwable) {
         }
-
-        $current->activate();
     }
 
     private function broadcastDeploymentUpdate(): void
@@ -219,6 +219,10 @@ class DeployJob implements ShouldQueue
             $this->abortIfCancelled();
         }
 
+        if ($site->sourceControl && $site->repository && $site->branch) {
+            app(Git::class)->assertDeploymentBranch($site);
+        }
+
         $site->server->os()->runScript(
             path: $site->path,
             script: $site->deploymentScript->content,
@@ -235,8 +239,8 @@ class DeployJob implements ShouldQueue
 
         $this->abortIfCancelled();
 
-        if (! $this->deployment->commit_id && $site->repository && ($lastCommit = app(Git::class)->lastCommit($site))) {
-            $this->deployment->fill($lastCommit)->save();
+        if ($site->repository) {
+            $this->recordCheckedOutCommit(app(Git::class)->lastCommit($site));
         }
 
         if ($site->deploymentScriptFor(false)?->shouldRestartWorkers()) {
@@ -245,10 +249,25 @@ class DeployJob implements ShouldQueue
         }
     }
 
+    private function recordCheckedOutCommit(?array $commit): void
+    {
+        if ($commit !== null && $commit['commit_id'] !== $this->deployment->commit_id) {
+            $this->deployment->fill($commit)->save();
+        }
+    }
+
     private function handleModernDeployment(Site $site, ?ServerLog $log): void
     {
-        app(Git::class)->clone($site, $this->deployment->path());
+        $git = app(Git::class);
+        $path = $this->deployment->path();
+        $git->clone($site, $path);
         $this->abortIfCancelled();
+
+        $commit = $git->lastCommit($site, $path);
+        if ($commit === null) {
+            throw new RuntimeException('The release commit could not be verified.');
+        }
+        $this->recordCheckedOutCommit($commit);
 
         $site->server->os()->runScript(
             path: $this->deployment->path(),
@@ -266,16 +285,14 @@ class DeployJob implements ShouldQueue
 
         $this->abortIfCancelled();
 
-        $site->server->ssh($site->user)
-            ->variables($site->environmentVariables($this->deployment))
-            ->exec(
-                view('ssh.modern-deployment.link-resources', [
-                    'site' => $site,
-                    'releasePath' => $this->deployment->path(),
-                ]),
-                'link-resources',
-                $site->id
-            );
+        $site->server->ssh($site->user)->exec(
+            view('ssh.modern-deployment.link-resources', [
+                'site' => $site,
+                'releasePath' => $path,
+            ]),
+            'link-resources',
+            $site->id
+        );
 
         $this->abortIfCancelled();
 
@@ -294,6 +311,10 @@ class DeployJob implements ShouldQueue
         );
 
         $this->abortIfCancelled();
+
+        if (($git->lastCommit($site, $path)['commit_id'] ?? null) !== $commit['commit_id']) {
+            throw new RuntimeException('The release commit changed during deployment.');
+        }
 
         $this->released = true;
 

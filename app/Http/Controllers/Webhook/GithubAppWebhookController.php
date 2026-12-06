@@ -49,6 +49,8 @@ class GithubAppWebhookController extends Controller
                 'action' => $action,
                 'error' => $e->getMessage(),
             ]);
+
+            return response()->json(['ok' => false], 500);
         }
 
         return response()->json(['ok' => true]);

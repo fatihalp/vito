@@ -116,6 +116,18 @@ class Git
         );
     }
 
+    public function assertDeploymentBranch(Site $site): void
+    {
+        $site->server->ssh($site->user)->exec(
+            view('ssh.git.assert-branch', [
+                'path' => escapeshellarg($site->path),
+                'branch' => escapeshellarg($site->branch),
+            ]),
+            'verify-deployment-branch',
+            $site->id
+        );
+    }
+
     public function lastCommit(Site $site, ?string $path = null): ?array
     {
         $targetPath = $path ?? $site->path;

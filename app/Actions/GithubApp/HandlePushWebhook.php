@@ -13,9 +13,15 @@ class HandlePushWebhook
     {
         $installationId = (int) ($payload['installation']['id'] ?? 0);
         $repository = (string) ($payload['repository']['full_name'] ?? '');
-        $branch = str((string) ($payload['ref'] ?? ''))->after('refs/heads/')->toString();
+        $ref = (string) ($payload['ref'] ?? '');
+        $head = (string) ($payload['after'] ?? '');
 
-        if ($installationId === 0 || $repository === '' || $branch === '') {
+        if ($installationId <= 0 || $repository === '' || ! str_starts_with($ref, 'refs/heads/')
+            || ! empty($payload['deleted']) || preg_match('/^(?!0{40}$)[0-9a-f]{40}$/D', $head) !== 1) {
+            return;
+        }
+        $branch = substr($ref, strlen('refs/heads/'));
+        if ($branch === '') {
             return;
         }
 
@@ -31,20 +37,20 @@ class HandlePushWebhook
         $sites = Site::query()
             ->with('gitHook')
             ->where('source_control_id', $sourceControl->id)
-            ->where('repository', $repository)
+            ->whereRaw('LOWER(repository) = ?', [strtolower($repository)])
             ->where('branch', $branch)
             ->get();
 
         foreach ($sites as $site) {
             $gitHook = $site->gitHook;
-            if (! $gitHook) {
+            if (! $gitHook || $site->branch !== $branch) {
                 continue;
             }
             if (! in_array('deploy', (array) $gitHook->actions, true)) {
                 continue;
             }
 
-            TriggerDeployFromWebhookJob::dispatch($site->id);
+            TriggerDeployFromWebhookJob::dispatch($site->id, $sourceControl->id, $site->repository, $branch);
         }
     }
 }

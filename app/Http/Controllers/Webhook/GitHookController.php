@@ -38,8 +38,8 @@ class GitHookController extends Controller
         foreach ($gitHook->actions as $action) {
             
             $sourceControl = $gitHook->site->sourceControl;
-            $webhookBranch = $sourceControl->provider()->getWebhookBranch($request->array());
-            if ($action == 'deploy' && $gitHook->site->branch === $webhookBranch) {
+            $webhookBranch = $sourceControl?->provider()?->getWebhookBranch($request->array());
+            if ($action === 'deploy' && $webhookBranch && $gitHook->site->branch === $webhookBranch) {
                 try {
                     app(Deploy::class)->run($gitHook->site, trigger: DeploymentTrigger::WEBHOOK);
                 } catch (Throwable $e) {

@@ -66,7 +66,11 @@ abstract class AbstractSourceControlProvider implements SourceControlProvider
 
     public function getWebhookBranch(array $payload): string
     {
-        return str($payload['ref'] ?? '')->after('refs/heads/')->toString();
+        $ref = (string) ($payload['ref'] ?? '');
+
+        return str_starts_with($ref, 'refs/heads/') && empty($payload['deleted']) && ($payload['after'] ?? '') !== str_repeat('0', 40)
+            ? substr($ref, strlen('refs/heads/'))
+            : '';
     }
 
     public function getSshPort(): int

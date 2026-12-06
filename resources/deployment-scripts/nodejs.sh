@@ -1,6 +1,6 @@
-cd $SITE_PATH
+cd "$SITE_PATH"
 
-git pull origin $BRANCH
+git pull --ff-only origin "$BRANCH"
 
 npm ci
 
