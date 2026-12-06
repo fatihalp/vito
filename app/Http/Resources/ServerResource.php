@@ -2,6 +2,9 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\SshKeyStatus;
+use App\Models\SshKey;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -10,6 +13,8 @@ class ServerResource extends JsonResource
     
     public function toArray(Request $request): array
     {
+        $user = $request->user();
+
         return [
             'id' => $this->id,
             'project_id' => $this->project_id,
@@ -23,6 +28,7 @@ class ServerResource extends JsonResource
             'stage' => $this->stage,
             'ssh_user' => $this->ssh_user,
             'ssh_users' => $this->getSshUsers(),
+            ...($user ? ['ssh_key_users' => $this->sshKeyUsers($user)] : []),
             'ip' => $this->ip,
             'local_ip' => $this->local_ip,
             'port' => $this->port,
@@ -66,5 +72,17 @@ class ServerResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
+    }
+
+    private function sshKeyUsers(User $user): array
+    {
+        return $this->sshKeys
+            ->whereStrict('user_id', $user->id)
+            ->whereStrict('pivot.status', SshKeyStatus::ADDED->getText())
+            ->map(fn (SshKey $key): string => $key->pivot->user ?: $this->getSshUser())
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
     }
 }

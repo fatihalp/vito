@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useDialog } from '@/hooks/use-dialog';
 import ServerLayout from '@/layouts/server/layout';
-import ConnectSshDialog from '@/pages/servers/components/connect-ssh-dialog';
 import DeployKey from '@/pages/server-ssh-keys/components/deploy-key';
 import { Server } from '@/types/server';
 import type { InertiaTableData } from '@forjedio/inertia-table-react';
@@ -68,7 +67,10 @@ export default function SshKeys() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <ConnectSshDialog server={server} />
+            <Button variant="outline" size="sm" className="gap-1.5" aria-haspopup="dialog" onClick={() => dialog.connectSsh.open({ server })}>
+              <KeyRoundIcon className="size-4" />
+              Connect
+            </Button>
             <DeployKey>
               <Button size="sm" className="gap-1.5">
                 <PlusIcon className="size-3.5" />
