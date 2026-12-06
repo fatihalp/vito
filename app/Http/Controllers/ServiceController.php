@@ -157,13 +157,22 @@ class ServiceController extends Controller
     }
 
     #[Delete('/{service}', name: 'services.destroy')]
-    public function destroy(Server $server, Service $service): RedirectResponse
+    public function destroy(Server $server, Service $service, Uninstall $action): RedirectResponse
     {
-        $this->authorize('delete', $service);
-
-        app(Uninstall::class)->uninstall($service);
+        $this->authorize('delete', [$service, $server]);
+        $action->uninstall($service);
 
         return back()->with('warning', $service->name.' is being uninstalled.');
+    }
+
+    #[Delete('/{service}/failed-node-record', name: 'services.failed-node-record.destroy')]
+    #[WhereNumber('service')]
+    public function destroyFailedNodeRecord(Server $server, Service $service, Uninstall $action): RedirectResponse
+    {
+        $this->authorize('removeFailedNodeRecord', [$service, $server]);
+        $action->removeFailedNodeRecord($server, $service->id);
+
+        return back()->with('success', 'Failed Node.js installation record removed.');
     }
 
     #[Get('/{service}/config', name: 'services.config')]

@@ -37,11 +37,14 @@ class ServicePolicy
         return $service->server_id === $server->id && $this->hasServerWriteAccess($user, $server) && $server->isReady();
     }
 
-    public function delete(User $user, Service $service): bool
+    public function delete(User $user, Service $service, ?Server $server = null): bool
     {
-        $server = $service->server;
+        return $this->update($user, $service, $server);
+    }
 
-        return $this->hasServerWriteAccess($user, $server) && $server->isReady();
+    public function removeFailedNodeRecord(User $user, Service $service, Server $server): bool
+    {
+        return $service->server_id === $server->id && $this->hasServerWriteAccess($user, $server);
     }
 
     public function start(User $user, Service $service): bool
