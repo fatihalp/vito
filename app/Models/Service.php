@@ -129,7 +129,7 @@ class Service extends AbstractModel
             'install-'.$this->name.'-'.$this->version
         );
         $serverLog->save();
-        $this->log_id = $serverLog->id;
+        $this->log()->associate($serverLog);
         $this->save();
 
         return $serverLog;

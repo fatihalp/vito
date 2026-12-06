@@ -90,7 +90,7 @@ export default function ServiceActions({ service }: { service: Service }) {
               )}
             </>
           )}
-          {service.log && (
+          {(service.log || service.status === 'installation_failed') && (
             <>
               <DropdownMenuSeparator />
               <InstallationLog service={service} />
