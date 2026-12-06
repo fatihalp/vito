@@ -19,7 +19,7 @@ class Git
         $repoUrl = (string) $site->getFullRepositoryUrl();
         $ssh->exec(
             view('ssh.git.clone', [
-                'host' => $this->sshHost($repoUrl, $usesToken),
+                'host' => $this->sshHost($site, $repoUrl, $usesToken),
                 'repo' => escapeshellarg($repoUrl),
                 'path' => escapeshellarg((string) ($path ?? $site->path)),
                 'branch' => escapeshellarg((string) $site->branch),
@@ -71,10 +71,11 @@ class Git
         );
     }
 
-    public function setRemote(Site $site, string $newRepoUrl): void
+    public function setRemote(Site $site, ?Server $server = null): void
     {
         $usesToken = $site->sourceControl?->isGithubApp() ?? false;
-        $ssh = $site->server->ssh($site->user);
+        $newRepoUrl = $site->getFullRepositoryUrl();
+        $ssh = ($server ?? $site->server)->ssh($site->user);
 
         if ($site->isSelf()) {
             $this->prepareSelf($site);
@@ -89,18 +90,19 @@ class Git
                 'path' => escapeshellarg((string) $site->path),
                 'newRepoUrl' => escapeshellarg($newRepoUrl),
                 'usesToken' => $usesToken,
-                'host' => $this->sshHost($newRepoUrl, $usesToken),
+                'host' => $this->sshHost($site, $newRepoUrl, $usesToken),
                 'key' => $site->getSshKeyName(),
                 'port' => $site->sourceControl?->provider()?->getSshPort() ?? 22,
+                'skipUnchanged' => $server !== null,
             ]),
             'set-remote',
             $site->id
         );
     }
 
-    private function sshHost(string $repoUrl, bool $usesToken): string
+    private function sshHost(Site $site, string $repoUrl, bool $usesToken): string
     {
-        return $usesToken ? '' : str($repoUrl)->after('@')->before('-')->toString();
+        return $usesToken ? '' : str($repoUrl)->after('@')->before('-'.$site->getSshKeyName().':')->toString();
     }
 
     public function prepareSelf(Site $site): void

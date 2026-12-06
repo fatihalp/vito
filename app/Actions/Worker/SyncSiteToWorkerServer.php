@@ -9,6 +9,7 @@ use App\Models\Site;
 use App\SSH\OS\Composer;
 use App\SSH\OS\Git;
 use Illuminate\Support\Str;
+use Throwable;
 
 class SyncSiteToWorkerServer
 {
@@ -18,6 +19,9 @@ class SyncSiteToWorkerServer
         $this->ensureDeployKey($site, $server);
 
         if ($this->repositoryCloned($site, $server)) {
+            if ($site->sourceControl && $site->repository) {
+                app(Git::class)->setRemote($site, $server);
+            }
             app(Git::class)->fetchOrigin($site, $server);
             app(Git::class)->checkout($site, $server);
         } else {
@@ -62,14 +66,20 @@ class SyncSiteToWorkerServer
         } catch (SSHCommandError) {
         }
 
-        $server->os()->generateSSHKey($keyName, $site);
-        $publicKey = $server->os()->readSSHKey($keyName, $site);
+        $os = $server->os();
+        $os->generateSSHKey($keyName, $site);
 
-        $site->sourceControl->provider()?->deployKey(
-            $site->getDeployKeyName().'-worker-'.$server->id,
-            $site->repository,
-            $publicKey
-        );
+        try {
+            $site->sourceControl->provider()->deployKey(
+                $site->getDeployKeyName().'-worker-'.$server->id,
+                $site->repository,
+                $os->readSSHKey($keyName, $site),
+            );
+        } catch (Throwable $e) {
+            $os->deleteSSHKeyPair($keyName, $site);
+
+            throw $e;
+        }
     }
 
     private function repositoryCloned(Site $site, Server $server): bool

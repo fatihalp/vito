@@ -497,6 +497,11 @@ class Site extends AbstractModel
 
     public function getSshKeyName(): string
     {
+        $keyName = $this->type_data['deploy_key_name'] ?? null;
+        if (is_string($keyName) && preg_match('/\Asite_'.$this->id.'_[a-z0-9]{16}\z/', $keyName)) {
+            return $keyName;
+        }
+
         return $this->isolated_user_id
             ? 'iuser_'.$this->isolated_user_id
             : 'site_'.$this->id;
