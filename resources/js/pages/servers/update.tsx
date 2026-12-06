@@ -30,6 +30,20 @@ type PageProps = {
   initialLog: ServerLog | null;
 };
 
+type UpdateType = 'os' | 'kernel' | 'composer';
+
+const updateLabels: Record<UpdateType, string> = {
+  os: 'packages',
+  kernel: 'kernel',
+  composer: 'Composer',
+};
+
+function logUpdateType(log: ServerLog | null): UpdateType {
+  if (log?.type === 'upgrade-composer') return 'composer';
+  if (log?.type === 'upgrade-kernel') return 'kernel';
+  return 'os';
+}
+
 export default function ServerUpdate() {
   const { server: initialServer, initialLog, csrf_token } = usePage<PageProps & SharedData>().props;
   const server = useRealtimeRecord<Server>(initialServer, 'server') ?? initialServer;
@@ -37,7 +51,7 @@ export default function ServerUpdate() {
   const [activeLogId, setActiveLogId] = useState<number>(() => {
     return server.status === 'updating' && initialLog?.id ? initialLog.id : initialLog?.id ?? 0;
   });
-  const [updateType, setUpdateType] = useState<'os' | 'kernel'>('os');
+  const [updateType, setUpdateType] = useState<UpdateType>(() => logUpdateType(initialLog));
   const [isTriggering, setIsTriggering] = useState<boolean>(false);
   const [triggerError, setTriggerError] = useState<string | null>(null);
   const [isCleared, setIsCleared] = useState<boolean>(false);
@@ -59,13 +73,12 @@ export default function ServerUpdate() {
   }, [content, isUpdating]);
 
   const triggerUpdate = useCallback(
-    async (type: 'os' | 'kernel' = 'os') => {
+    async (type: UpdateType) => {
       if (server.status === 'updating' || isTriggering) return;
 
       setIsTriggering(true);
       setTriggerError(null);
       setIsCleared(false);
-      setUpdateType(type);
 
       try {
         const response = await fetch(`/servers/${server.id}/update/trigger`, {
@@ -79,6 +92,11 @@ export default function ServerUpdate() {
           body: JSON.stringify({ type }),
         });
 
+        if (response.status === 422) {
+          const data = await response.json();
+          throw new Error(data.errors?.type?.[0] ?? 'The update could not be started.');
+        }
+
         if (!response.ok) {
           throw new Error(`Failed to initiate update (HTTP ${response.status})`);
         }
@@ -86,6 +104,7 @@ export default function ServerUpdate() {
         const data = await response.json();
         if (data.log?.id) {
           setActiveLogId(data.log.id);
+          setUpdateType(logUpdateType(data.log));
         }
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Failed to trigger package update';
@@ -122,7 +141,7 @@ export default function ServerUpdate() {
             {isUpdating ? (
               <Badge variant="warning" className="gap-1.5 px-2.5 py-1 text-xs">
                 <LoaderCircleIcon className="size-3.5 animate-spin" />
-                <span>Updating {updateType === 'kernel' ? 'kernel' : "packages"}...</span>
+                <span>{isTriggering ? 'Starting update...' : `Updating ${updateLabels[updateType]}...`}</span>
               </Badge>
             ) : server.updates > 0 ? (
               <Badge variant="warning" className="gap-1.5 px-2.5 py-1 text-xs">
@@ -152,7 +171,7 @@ export default function ServerUpdate() {
         )}
 
         {triggerError && (
-          <div className="rounded-lg border border-neutral-500/30 bg-neutral-500/10 p-3 text-xs text-neutral-600 dark:text-neutral-400 flex items-center gap-2">
+          <div role="alert" className="rounded-lg border border-neutral-500/30 bg-neutral-500/10 p-3 text-xs text-neutral-600 dark:text-neutral-400 flex items-center gap-2">
             <XCircleIcon className="size-4 shrink-0 text-neutral-500" />
             <p className="font-medium">{triggerError}</p>
           </div>
@@ -194,6 +213,18 @@ export default function ServerUpdate() {
                 <span>{"Update kernel & restart"}</span>
               </Button>
             )}
+
+            <Button
+              id="composer-update"
+              variant="outline"
+              size="sm"
+              disabled={isUpdating || server.status !== 'ready'}
+              onClick={() => triggerUpdate('composer')}
+              className="h-7.5 text-xs gap-1.5 cursor-pointer"
+            >
+              <RefreshCwIcon className="size-3" />
+              <span>Update Composer</span>
+            </Button>
 
             <Button
               variant="outline"
@@ -263,7 +294,7 @@ export default function ServerUpdate() {
                 {server.ssh_user || 'root'}@{server.ip}
               </span>
             </div>
-            <span className="text-[11px] font-mono text-neutral-500">apt</span>
+            <span className="text-[11px] font-mono text-neutral-500">{updateType === 'composer' ? 'composer' : 'apt'}</span>
           </div>
 
           <div className="h-[480px] overflow-y-auto p-4 font-mono text-xs leading-relaxed select-text">
