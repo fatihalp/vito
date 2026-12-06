@@ -30,7 +30,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      'decimal.js-light': resolve(__dirname, 'node_modules/decimal.js-light/decimal.mjs'),
+      'decimal.js-light': resolve(import.meta.dirname, 'node_modules/decimal.js-light/decimal.mjs'),
     },
   },
 });
