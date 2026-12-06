@@ -209,7 +209,7 @@ export default function Overview() {
   const recentServers = prioritize(data?.servers ?? [], recentServerIds)
     .filter((server) => `${server.name} ${server.ip} ${server.status}`.toLowerCase().includes(query)).slice(0, 6);
   const recentSites = prioritize(data?.sites ?? [], recentSiteIds)
-    .filter((site) => `${site.domain} ${site.server_name} ${site.status}`.toLowerCase().includes(query)).slice(0, 6);
+    .filter((site) => `${site.name ?? ''} ${site.domain} ${site.server_name} ${site.status}`.toLowerCase().includes(query)).slice(0, 6);
 
   return (
     <Layout>
@@ -262,8 +262,14 @@ export default function Overview() {
                   <ResourceRow
                     key={site.id}
                     href={`/servers/${site.server_id}/sites/${site.id}`}
-                    title={site.domain}
-                    subtitle={<>{site.server_name}{site.status !== 'ready' && site.status !== 'disconnected' && <span className="block text-muted-foreground">{site.status}</span>}</>}
+                    title={site.name || site.domain}
+                    subtitle={
+                      <>
+                        {site.name && <>{site.domain} · </>}
+                        {site.server_name}
+                        {site.status !== 'ready' && site.status !== 'disconnected' && <span className="block text-muted-foreground">{site.status}</span>}
+                      </>
+                    }
                     quickLinks={siteQuickLinks(site, userId)}
                     right={
                       <>

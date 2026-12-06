@@ -13,6 +13,7 @@ class ProjectOverviewSiteResource extends JsonResource
         return [
             'id' => $this->id,
             'server_id' => $this->server_id,
+            'name' => $this->name,
             'domain' => $this->domain,
             'server_name' => $this->server->name,
             'status' => $this->status->getText(),
