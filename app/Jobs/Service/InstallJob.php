@@ -20,9 +20,12 @@ class InstallJob implements ShouldQueue
 
     protected bool $replaceSystemNode = false;
 
-    public function __construct(protected Service $service, bool $replaceSystemNode = false)
+    protected ?int $nodeUpgradeFrom = null;
+
+    public function __construct(protected Service $service, bool $replaceSystemNode = false, ?int $nodeUpgradeFrom = null)
     {
         $this->replaceSystemNode = $replaceSystemNode;
+        $this->nodeUpgradeFrom = $nodeUpgradeFrom;
     }
 
     public function handle(): void
@@ -36,7 +39,7 @@ class InstallJob implements ShouldQueue
             $handler = $this->service->handler();
 
             if ($handler instanceof NodeJS) {
-                $handler->install($this->replaceSystemNode);
+                $handler->install($this->replaceSystemNode, $this->nodeUpgradeFrom);
             } else {
                 $handler->install();
             }

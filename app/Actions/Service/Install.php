@@ -39,11 +39,24 @@ class Install
             throw new \InvalidArgumentException("Service type is not defined for $name");
         }
 
-        $service = $name === NodeJS::id()
-            ? $server->services()->where('name', $name)->where('type', $input['type'])
+        $service = null;
+        $upgradeFrom = null;
+
+        if (isset($input['upgrade_service_id'])) {
+            $service = $server->services()->where('name', NodeJS::id())->where('type', NodeJS::type())
+                ->whereIn('status', [ServiceStatus::READY, ServiceStatus::INSTALLATION_FAILED])
+                ->lockForUpdate()->find($input['upgrade_service_id']);
+
+            if (! $service || ! ctype_digit($service->version) || (int) $service->version >= (int) $input['version']) {
+                throw ValidationException::withMessages(['service' => 'This Node.js service is no longer available to upgrade.']);
+            }
+
+            $upgradeFrom = (int) $service->version;
+        } elseif ($name === NodeJS::id()) {
+            $service = $server->services()->where('name', $name)->where('type', $input['type'])
                 ->where('version', $input['version'])->where('status', ServiceStatus::INSTALLATION_FAILED)
-                ->lockForUpdate()->first()
-            : null;
+                ->lockForUpdate()->first();
+        }
 
         if (isset($input['retry_service_id']) && $service?->id !== (int) $input['retry_service_id']) {
             throw ValidationException::withMessages(['service' => 'This installation is no longer available to retry.']);
@@ -56,15 +69,16 @@ class Install
             'version' => $input['version'],
         ]);
         $service->setRelation('server', $server);
-        $service->is_default = ! $server->defaultService($input['type']);
+        $service->is_default = $service->is_default || ! $server->defaultService($input['type']);
 
         Validator::make($input, $service->handler()->creationRules($input))->validate();
 
         $service->type_data = $service->handler()->creationData($input);
+        $service->version = $input['version'];
         $service->status = ServiceStatus::INSTALLING;
         $service->save();
 
-        InstallJob::dispatch($service, (bool) ($input['replace_system_node'] ?? false))->onQueue('ssh')->afterCommit();
+        InstallJob::dispatch($service, (bool) ($input['replace_system_node'] ?? false), $upgradeFrom)->onQueue('ssh')->afterCommit();
 
         return $service;
     }
@@ -87,12 +101,17 @@ class Install
             ],
             'retry_service_id' => ['sometimes', 'required', 'integer', 'min:1'],
             'replace_system_node' => ['sometimes', 'boolean'],
+            'upgrade_service_id' => ['sometimes', 'required', 'integer', 'min:1', 'prohibits:retry_service_id,replace_system_node'],
         ];
         if (is_string($input['name'] ?? null)) {
             $rules['version'][] = Rule::in(config("service.services.{$input['name']}.versions", []));
         }
 
         Validator::make($input, $rules)->validate();
+
+        if (isset($input['upgrade_service_id']) && $input['name'] !== NodeJS::id()) {
+            throw ValidationException::withMessages(['service' => 'Only Node.js services can use this upgrade.']);
+        }
 
         if (! empty($input['replace_system_node']) && ($input['name'] !== NodeJS::id() || ! isset($input['retry_service_id']))) {
             throw ValidationException::withMessages(['service' => 'Replacing system Node.js requires an explicit retry of a failed Node.js installation.']);
