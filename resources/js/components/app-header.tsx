@@ -1,6 +1,6 @@
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { ProjectSwitch } from '@/components/project-switch';
-import { MailIcon, SlashIcon, TerminalIcon, WifiIcon, WifiOffIcon } from 'lucide-react';
+import { MailIcon, SlashIcon, WifiIcon, WifiOffIcon } from 'lucide-react';
 import { ServerSwitch } from '@/components/server-switch';
 import { SiteSwitch } from '@/components/site-switch';
 import { Link, usePage } from '@inertiajs/react';
@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRealtimeRecord, type SocketStatus } from '@/hooks/use-socket-events';
 import { SiteHeaderNav } from '@/components/site-header-nav';
-import { getDefaultSshUser } from '@/lib/ssh';
+import { SiteSshButton } from '@/components/site-ssh-button';
+import { getDefaultSshUser, getSiteSshConnection } from '@/lib/ssh';
 
 export function AppHeader({
   socketStatus,
@@ -23,14 +24,9 @@ export function AppHeader({
   const initialServer = page.props.server;
   const site = useRealtimeRecord(initialSite, 'site');
   const server = useRealtimeRecord(initialServer, 'server');
-  const sshUrl = site && server && initialSite?.id === site.id && initialServer?.id === server.id && site.server_id === server.id
+  const sshConnection = site && server && initialSite?.id === site.id && initialServer?.id === server.id && site.server_id === server.id
     && server.ip && site.path?.startsWith('/') && site.path !== '/'
-    ? `vito-ssh://connect?${new URLSearchParams({
-      host: server.ip,
-      port: String(server.port || 22),
-      user: getDefaultSshUser(server, initialServer.ssh_key_users ?? [], site.user),
-      directory: site.path,
-    }).toString().replaceAll('+', '%20')}`
+    ? getSiteSshConnection(server.ip, server.port || 22, getDefaultSshUser(server, initialServer.ssh_key_users ?? [], site.user), site.path)
     : null;
 
   return (
@@ -44,14 +40,7 @@ export function AppHeader({
             <ServerSwitch />
             <SlashIcon className="text-muted-foreground size-3 shrink-0" />
             <SiteSwitch />
-            {sshUrl && (
-              <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1.5 px-2 text-xs" asChild>
-                <a href={sshUrl} aria-label="Open site in local SSH terminal">
-                  <TerminalIcon className="size-3.5" />
-                  SSH
-                </a>
-              </Button>
-            )}
+            {sshConnection && <SiteSshButton {...sshConnection} />}
           </div>
         </div>
         <div className="flex items-center gap-2">
