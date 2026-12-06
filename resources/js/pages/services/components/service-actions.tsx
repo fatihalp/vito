@@ -30,19 +30,26 @@ export default function ServiceActions({ service, offline }: { service: Service;
               <Action type="disable" service={service} />
             </>
           )}
-          {failedNode && !offline && (
+          {failedNode && !offline && [
+            { label: 'Retry Installation', replaceSystemNode: false },
+            { label: 'Replace System Node.js', replaceSystemNode: true },
+          ].map(({ label, replaceSystemNode }) => (
             <DropdownMenuItem
+              key={label}
               onSelect={() => dialog.confirm.open({
-                title: 'Retry Node.js installation',
-                confirmLabel: 'Retry Installation',
+                title: label,
+                description: replaceSystemNode
+                  ? `Install Node.js ${service.version} over the system package. Applications using the system Node.js may be affected.`
+                  : undefined,
+                confirmLabel: label,
                 method: 'post',
                 url: `/servers/${service.server_id}/services`,
-                data: { name: service.name, version: service.version, retry_service_id: service.id },
+                data: { name: service.name, version: service.version, retry_service_id: service.id, replace_system_node: replaceSystemNode },
               })}
             >
-              Retry Installation
+              {label}
             </DropdownMenuItem>
-          )}
+          ))}
           {service.supports_networking && (
             <>
               <DropdownMenuSeparator />

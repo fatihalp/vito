@@ -64,7 +64,7 @@ class Install
         $service->status = ServiceStatus::INSTALLING;
         $service->save();
 
-        InstallJob::dispatch($service)->onQueue('ssh')->afterCommit();
+        InstallJob::dispatch($service, (bool) ($input['replace_system_node'] ?? false))->onQueue('ssh')->afterCommit();
 
         return $service;
     }
@@ -86,11 +86,16 @@ class Install
                 'required',
             ],
             'retry_service_id' => ['sometimes', 'required', 'integer', 'min:1'],
+            'replace_system_node' => ['sometimes', 'boolean'],
         ];
         if (is_string($input['name'] ?? null)) {
             $rules['version'][] = Rule::in(config("service.services.{$input['name']}.versions", []));
         }
 
         Validator::make($input, $rules)->validate();
+
+        if (! empty($input['replace_system_node']) && ($input['name'] !== NodeJS::id() || ! isset($input['retry_service_id']))) {
+            throw ValidationException::withMessages(['service' => 'Replacing system Node.js requires an explicit retry of a failed Node.js installation.']);
+        }
     }
 }

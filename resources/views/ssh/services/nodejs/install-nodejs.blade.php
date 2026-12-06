@@ -1,7 +1,13 @@
 NODE_VERSION={{ $version }}
+REPLACE_SYSTEM_NODE={{ $replaceSystemNode ? 'yes' : 'no' }}
 set -o pipefail
 
-sudo apt-get update
+installed_package=$(dpkg-query -W -f='${Version}' nodejs 2>/dev/null || true)
+installed_version=${installed_package#*:}
+if [[ -n "$installed_version" && "$installed_version" != "$NODE_VERSION".* && "$REPLACE_SYSTEM_NODE" != yes ]]; then
+  echo "System Node.js $installed_package is installed. Confirm replacement before installing Node.js $NODE_VERSION." >&2
+  exit 1
+fi
 
 NODESOURCE_KEY=$(mktemp)
 trap 'rm -f "$NODESOURCE_KEY"' EXIT
@@ -11,7 +17,30 @@ sudo install -m 0644 "$NODESOURCE_KEY" /usr/share/keyrings/nodesource.gpg
 echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_VERSION.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list
 
 sudo apt-get update
-sudo apt-get install -y nodejs
+package_version=$(apt-cache madison nodejs | awk -F '|' -v major="$NODE_VERSION" '
+  $3 ~ "^[[:space:]]*https://deb[.]nodesource[.]com/node_" major "[.]x/?[[:space:]]" {
+    gsub(/[[:space:]]/, "", $2)
+    version = $2
+    sub(/^[0-9]+:/, "", version)
+    if (index(version, major ".") == 1 && !selected) selected = $2
+  }
+  END { print selected }
+')
+if [[ -z "$package_version" ]]; then
+  echo "No NodeSource package for Node.js $NODE_VERSION is available for $(dpkg --print-architecture)." >&2
+  exit 1
+fi
 
-node -v
-npm -v
+apt_options=(--no-remove)
+if [[ "$REPLACE_SYSTEM_NODE" == yes && -n "$installed_package" ]] && dpkg --compare-versions "$installed_package" gt "$package_version"; then
+  apt_options+=(--allow-downgrades)
+fi
+sudo apt-get install -y "${apt_options[@]}" "nodejs=$package_version"
+
+node_version=$(/usr/bin/node -p process.versions.node)
+if [[ "$node_version" != "$NODE_VERSION".* ]]; then
+  echo "Expected Node.js $NODE_VERSION, found $node_version at /usr/bin/node." >&2
+  exit 1
+fi
+echo "Node.js $node_version"
+/usr/bin/node /usr/bin/npm --version

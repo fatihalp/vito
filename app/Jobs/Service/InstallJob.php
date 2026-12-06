@@ -7,6 +7,7 @@ use App\Enums\ServiceStatus;
 use App\Events\SocketEvent;
 use App\Http\Resources\ServiceResource;
 use App\Models\Service;
+use App\Services\NodeJS\NodeJS;
 use App\Traits\UniqueQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -17,7 +18,12 @@ class InstallJob implements ShouldQueue
     use Queueable;
     use UniqueQueue;
 
-    public function __construct(protected Service $service) {}
+    protected bool $replaceSystemNode = false;
+
+    public function __construct(protected Service $service, bool $replaceSystemNode = false)
+    {
+        $this->replaceSystemNode = $replaceSystemNode;
+    }
 
     public function handle(): void
     {
@@ -29,7 +35,11 @@ class InstallJob implements ShouldQueue
 
             $handler = $this->service->handler();
 
-            $handler->install();
+            if ($handler instanceof NodeJS) {
+                $handler->install($this->replaceSystemNode);
+            } else {
+                $handler->install();
+            }
             $this->service->status = ServiceStatus::READY;
             $this->service->installed_version = $handler->version();
 

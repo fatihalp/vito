@@ -63,7 +63,7 @@ class NodeJS extends AbstractService
     }
 
     
-    public function install(): void
+    public function install(bool $replaceSystemNode = false): void
     {
         $server = $this->service->server;
         $server->ssh()
@@ -71,6 +71,7 @@ class NodeJS extends AbstractService
             ->exec(
                 view('ssh.services.nodejs.install-nodejs', [
                     'version' => $this->service->version,
+                    'replaceSystemNode' => $replaceSystemNode,
                 ]),
                 'install-nodejs-'.$this->service->version
             );
@@ -101,6 +102,6 @@ class NodeJS extends AbstractService
 
     public function versionCommand(): ?string
     {
-        return 'node -v | tr -d \'v\'';
+        return '/usr/bin/node -p process.versions.node';
     }
 }
