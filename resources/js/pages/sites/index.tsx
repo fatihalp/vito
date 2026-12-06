@@ -32,10 +32,11 @@ const siteCell = ({ row, value }: CellRenderProps) => (
   <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
     <Link
       href={`/servers/${row.server_id as number}/sites/${row.id as number}`}
-      className="text-foreground font-medium hover:underline"
+      className="text-foreground min-w-0 font-medium hover:underline"
       prefetch
     >
-      {String(value)}
+      <span className="block truncate">{String(row.name ?? value)}</span>
+      {typeof row.name === 'string' && <span className="text-muted-foreground block truncate text-xs font-normal">{String(value)}</span>}
     </Link>
     <Link
       href={`/servers/${row.server_id as number}`}

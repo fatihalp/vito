@@ -29,6 +29,7 @@ class SiteResource extends JsonResource
                     array_values(data_get($this->type_data, 'basic_auth.users', []))
                 ),
             ],
+            'name' => $this->name,
             'domain' => $this->domain,
             'web_directory' => $this->web_directory,
             'webserver' => $webserver->id(),

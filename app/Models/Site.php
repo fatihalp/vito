@@ -659,6 +659,13 @@ class Site extends AbstractModel
             ->exists();
     }
 
+    public function scopeMatchingNameOrDomain(Builder $query, string $search): void
+    {
+        $query->where(fn (Builder $sites): Builder => $sites
+            ->whereLike('sites.name', "%{$search}%")
+            ->orWhereLike('sites.domain', "%{$search}%"));
+    }
+
     public function scopeForResource(Builder $query): Builder
     {
         return $query

@@ -17,8 +17,8 @@ class GetSites
 
         $sitesQuery = $server->sites()->forResource();
 
-        if (! empty($validated['query'])) {
-            $sitesQuery->where('domain', 'like', "%{$validated['query']}%");
+        if (filled($validated['query'] ?? null)) {
+            $sitesQuery->matchingNameOrDomain($validated['query']);
         }
 
         return $sitesQuery
@@ -37,12 +37,12 @@ class GetSites
                 $servers->whereIn('project_id', $accessibleProjectIds);
             });
 
-        if (! empty($validated['query'])) {
+        if (filled($validated['query'] ?? null)) {
             $query = $validated['query'];
-            $sitesQuery->where(function (Builder $q) use ($query) {
-                $q->where('domain', 'like', "%{$query}%")
-                    ->orWhereHas('server', function (Builder $sq) use ($query) {
-                        $sq->where('name', 'like', "%{$query}%");
+            $sitesQuery->where(function (Builder $sites) use ($query): void {
+                $sites->matchingNameOrDomain($query)
+                    ->orWhereHas('server', function (Builder $servers) use ($query): void {
+                        $servers->where('name', 'like', "%{$query}%");
                     });
             });
         }

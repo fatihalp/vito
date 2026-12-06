@@ -22,6 +22,7 @@ import VHost from '@/pages/site-settings/components/vhost';
 import VHostPreview from '@/pages/site-settings/components/vhost-preview';
 import ChangeSourceControl from '@/pages/site-settings/components/source-control';
 import AttachSourceControl from '@/pages/site-settings/components/attach-source-control';
+import SiteName from '@/pages/site-settings/components/site-name';
 import BasicAuth from '@/pages/site-settings/components/basic-auth';
 import StatsToggle from '@/pages/site-settings/components/stats-toggle';
 import WebDirectory from './components/web-directory';
@@ -65,6 +66,7 @@ export default function SiteSettings() {
   const page = usePage<{
     server: Server;
     site: Site;
+    canUpdateName: boolean;
     sourceControl?: SourceControl;
   }>();
   const site = page.props.site;
@@ -83,6 +85,13 @@ export default function SiteSettings() {
 
         <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           <Section title="General">
+            <Field label={page.props.canUpdateName ? <label htmlFor="site-name">Site name</label> : 'Site name'}>
+              {page.props.canUpdateName ? (
+                <SiteName key={`${site.id}:${site.name ?? ''}`} site={site} />
+              ) : (
+                <Value>{site.name ?? site.domain}</Value>
+              )}
+            </Field>
             <Field label="Status">
               <Badge variant={site.status_color}>{site.status}</Badge>
               {site.suspended && <Badge variant="warning">suspended</Badge>}
