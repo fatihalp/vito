@@ -118,7 +118,8 @@ function ToolingRow({
 
   const installed = installedVersion !== null;
   const required = requiredBy !== null;
-  const primaryDisabled = submitting || busy || selected === '' || selected === installedVersion;
+  const updatingComposer = tool.id === 'composer' && installed && selected === installedVersion;
+  const primaryDisabled = submitting || busy || selected === '' || (selected === installedVersion && !updatingComposer);
   const uninstallDisabled = submitting || busy || !installed || required;
 
   const submitInstall = (e: FormEvent) => {
@@ -158,9 +159,9 @@ function ToolingRow({
             size="sm"
             disabled={primaryDisabled}
             aria-busy={installing}
-            aria-label={installing ? `Installing ${tool.label}` : undefined}
+            aria-label={installing ? `${updatingComposer ? 'Updating' : 'Installing'} ${tool.label}` : undefined}
           >
-            {installing || submittingInstall ? <LoaderCircleIcon className="size-4 animate-spin" /> : "Install"}
+            {installing || submittingInstall ? <LoaderCircleIcon className="size-4 animate-spin" /> : updatingComposer ? 'Update' : 'Install'}
           </Button>
           {required ? (
             <Tooltip>
