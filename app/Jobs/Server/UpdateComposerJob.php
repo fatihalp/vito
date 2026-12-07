@@ -4,6 +4,7 @@ namespace App\Jobs\Server;
 
 use App\Actions\Server\UpdateComposer;
 use App\Enums\ServerStatus;
+use App\Exceptions\SSHCommandError;
 use App\Models\Server;
 use App\Models\ServerLog;
 use App\Traits\UniqueQueue;
@@ -43,7 +44,7 @@ class UpdateComposerJob implements ShouldQueue
                 throw new RuntimeException('The server is no longer ready in the original project.');
             }
 
-            $ssh->setLog($this->log)->exec(view('ssh.composer.update'), timeout: 300);
+            $ssh->setLog($this->log)->exec(view('ssh.composer.update'), timeout: 600);
 
             $this->log->write("\nComposer update completed.\n");
             $lock->release();
@@ -54,6 +55,7 @@ class UpdateComposerJob implements ShouldQueue
     {
         Cache::restoreLock(UpdateComposer::lockKey($this->log->server_id), $this->lockOwner)->release();
 
-        $this->log->write("\n[ERROR] Composer update failed. {$e->getMessage()}\n");
+        $detail = $e instanceof SSHCommandError ? '' : ' '.$e->getMessage();
+        $this->log->write("\n[ERROR] Composer update failed.{$detail}\n");
     }
 }
