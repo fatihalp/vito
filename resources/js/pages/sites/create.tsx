@@ -111,7 +111,8 @@ export default function CreateSitePage({
   };
 
   const selectSiteType = (type: string) => {
-    form.setData('type', type);
+    const webDirectoryDefault = configs.site.types[type]?.form?.find((f) => f.name === 'web_directory')?.default;
+    form.setData((data) => ({ ...data, type, web_directory: typeof webDirectoryDefault === 'string' ? webDirectoryDefault : '' }));
     setStep(2);
   };
 
