@@ -194,6 +194,7 @@ abstract class AbstractGenerateConfig
             'primary_domain' => $primaryDomain,
             'root' => $site->getWebDirectoryPath(),
             'is_php' => $isPhp,
+            'is_static' => $siteTypeData['is_static'] ?? false,
             'is_reverse_proxy' => $siteTypeData['is_reverse_proxy'] ?? false,
             'is_load_balancer' => $siteTypeData['is_load_balancer'] ?? false,
             'php_socket' => $isPhp ? $this->buildPhpSocket($site) : '',
@@ -221,6 +222,7 @@ abstract class AbstractGenerateConfig
             $block['root'] = $data['root'];
             $block['primary_domain'] = $data['primary_domain'];
             $block['is_php'] = $data['is_php'];
+            $block['is_static'] = $data['is_static'];
             $block['is_reverse_proxy'] = $data['is_reverse_proxy'];
             $block['is_load_balancer'] = $data['is_load_balancer'];
             $block['php_socket'] = $data['php_socket'];

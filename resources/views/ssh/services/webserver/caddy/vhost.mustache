@@ -37,6 +37,13 @@
     file_server
     {{/is_php}}
 
+    {{#is_static}}
+    root * {{root}}
+    file_server {
+        hide .git .env
+    }
+    {{/is_static}}
+
     {{#is_reverse_proxy}}
     reverse_proxy localhost:{{port}}
     {{/is_reverse_proxy}}
