@@ -192,18 +192,15 @@ export default function DeploymentProgress({
   const remainingSeconds = deploying ? calculateRemainingSeconds(steps, current, elapsed, estimate) : 0;
   const percent = calculateProgressPercent(steps.length, current, elapsed, estimate);
 
-  const title = deploying ? 'Deploying…' : failed ? 'Failed' : cancelled ? 'Cancelled' : 'Completed';
+  const deployingTitle = steps.length > 0 ? `Step ${Math.max(1, current + 1)}/${steps.length}` : 'Starting';
+  const title = deploying ? deployingTitle : failed ? 'Failed' : cancelled ? 'Cancelled' : 'Completed';
   const activeStep = finished ? null : current >= 0 && steps[current] ? steps[current] : deploying ? (steps[0] ?? null) : null;
-
-  const stepLabel = deploying && steps.length > 0 ? `${Math.max(1, current + 1)}/${steps.length}` : null;
 
   return (
     <Card className={cn('p-3.5 flex flex-col gap-2.5 shadow-none', className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          {deploying ? (
-            <LoaderCircleIcon className="size-4 text-primary animate-spin shrink-0" />
-          ) : failed ? (
+          {deploying ? null : failed ? (
             <XCircleIcon className="size-4 text-destructive shrink-0" />
           ) : cancelled ? (
             <BanIcon className="size-4 text-muted-foreground shrink-0" />
@@ -211,11 +208,7 @@ export default function DeploymentProgress({
             <CheckCircle2Icon className="size-4 text-muted-foreground shrink-0" />
           )}
 
-          <span className="text-sm font-medium shrink-0">{title}</span>
-
-          {stepLabel && (
-            <span className="text-[13px] text-muted-foreground tabular-nums shrink-0">{stepLabel}</span>
-          )}
+          <span className="text-sm font-medium tabular-nums shrink-0">{title}</span>
 
           {!showSteps && activeStep && (
             <code className="hidden sm:inline text-xs text-muted-foreground font-mono truncate">
