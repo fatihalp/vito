@@ -14,7 +14,7 @@ class ServerSshKeyTable extends Table
     protected function query(): void
     {
         $this->perPage = config('web.pagination_size');
-        $this->query->with('user')->latest();
+        $this->query->with(['user' => fn ($query) => $query->withTrashed()])->latest();
     }
 
     protected function columns(): array
@@ -22,7 +22,7 @@ class ServerSshKeyTable extends Table
         return [
             TextColumn::make('name', 'Name')->sortable(),
             TextColumn::make('owner', 'Owner')
-                ->value(fn (SshKey $k) => $k->user->name)
+                ->value(fn (SshKey $k) => $k->user?->name)
                 ->fallback('-'),
             TextColumn::make('deployment_user', 'Deployed to User')
                 ->value(fn (SshKey $k) => $k->pivot->user ?? null)
@@ -30,7 +30,7 @@ class ServerSshKeyTable extends Table
             DateTimeColumn::make('created_at', 'Created at')->sortable()->toLocal(),
             Column::data('id'),
             Column::data('deployment_status', fn (SshKey $k) => $k->pivot->status),
-            Column::data('owner_email', fn (SshKey $k) => $k->user->email),
+            Column::data('owner_email', fn (SshKey $k) => $k->user?->email),
             ActionsColumn::make(),
         ];
     }
