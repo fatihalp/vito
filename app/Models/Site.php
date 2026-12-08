@@ -363,7 +363,6 @@ class Site extends AbstractModel
 
         if (! $handlerClass) {
             $handlerClass = match ($this->type) {
-                'wordpress' => config('site.types.php-blank.handler') ?? \App\SiteTypes\PHPBlank::class,
                 'nodejs' => config('site.types.node.handler') ?? \App\SiteTypes\NodeSite::class,
                 default => null,
             };

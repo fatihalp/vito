@@ -11,15 +11,10 @@ use App\Registries\RegisterSiteType;
 use App\SiteFeatures\ModernDeployment\Configuration;
 use App\SiteFeatures\ModernDeployment\Disable;
 use App\SiteFeatures\ModernDeployment\Enable;
-use App\SiteTypes\Blank;
 use App\SiteTypes\HtmlSite;
-use App\SiteTypes\BunSite;
 use App\SiteTypes\Laravel;
 use App\SiteTypes\LoadBalancer;
 use App\SiteTypes\NodeSite;
-use App\SiteTypes\PHPBlank;
-use App\SiteTypes\PHPMyAdmin;
-use App\SiteTypes\PHPSite;
 use App\SiteTypes\VitoSite;
 use App\Tooling\NodeTooling;
 use App\Tooling\PnpmTooling;
@@ -34,78 +29,9 @@ class SiteTypeServiceProvider extends ServiceProvider
     {
         $this->vito();
         $this->laravel();
-        $this->php();
-        $this->phpBlank();
         $this->html();
         $this->nodeSite();
-        $this->bunSite();
-        $this->blank();
         $this->loadBalancer();
-        $this->phpMyAdmin();
-    }
-
-    private function php(): void
-    {
-        RegisterSiteType::make(PHPSite::id())
-            ->label('PHP')
-            ->handler(PHPSite::class)
-            ->form(DynamicForm::make([
-                DynamicField::make('php_version')
-                    ->component()
-                    ->label('PHP Version'),
-                DynamicField::make('source_control')
-                    ->component()
-                    ->label('Source Control'),
-                DynamicField::make('repository')
-                    ->text()
-                    ->component()
-                    ->label('Repository'),
-                DynamicField::make('branch')
-                    ->component()
-                    ->label('Branch'),
-                DynamicField::make('web_directory')
-                    ->text()
-                    ->label('Web Directory')
-                    ->placeholder('e.g., public, www, dist (leave empty for root)')
-                    ->description('The relative path of your website from /home/vito/your-domain/'),
-                DynamicField::make('package_manager')
-                    ->toolingSelector(
-                        [NodeTooling::class, PnpmTooling::class, YarnTooling::class],
-                        [NodeTooling::class => 'npm'],
-                        null,
-                        true,
-                    )
-                    ->label('Package Manager')
-                    ->description('JavaScript package manager used to build front-end assets during deployment.'),
-            ]))
-            ->register();
-    }
-
-    private function phpBlank(): void
-    {
-        RegisterSiteType::make(PHPBlank::id())
-            ->label('PHP Blank')
-            ->handler(PHPBlank::class)
-            ->form(DynamicForm::make([
-                DynamicField::make('php_version')
-                    ->component()
-                    ->label('PHP Version'),
-                DynamicField::make('web_directory')
-                    ->text()
-                    ->label('Web Directory')
-                    ->placeholder('e.g., public, www, dist (leave empty for root)')
-                    ->description('The relative path of your website from /home/vito/your-domain/'),
-                DynamicField::make('package_manager')
-                    ->toolingSelector(
-                        [NodeTooling::class, PnpmTooling::class, YarnTooling::class],
-                        [NodeTooling::class => 'npm'],
-                        null,
-                        true,
-                    )
-                    ->label('Package Manager')
-                    ->description('JavaScript package manager used to build front-end assets during deployment.'),
-            ]))
-            ->register();
     }
 
     private function html(): void
@@ -196,24 +122,6 @@ class SiteTypeServiceProvider extends ServiceProvider
             ->register();
     }
 
-    private function bunSite(): void
-    {
-        RegisterSiteType::make(BunSite::id())
-            ->label('Bun')
-            ->handler(BunSite::class)
-            ->form(DynamicForm::make(BunSite::formFields()))
-            ->register();
-    }
-
-    private function blank(): void
-    {
-        RegisterSiteType::make(Blank::id())
-            ->label('Blank (Reverse Proxy)')
-            ->handler(Blank::class)
-            ->form(DynamicForm::make(Blank::formFields()))
-            ->register();
-    }
-
     public function loadBalancer(): void
     {
         RegisterSiteType::make(LoadBalancer::id())
@@ -228,19 +136,6 @@ class SiteTypeServiceProvider extends ServiceProvider
                         LoadBalancerMethod::ROUND_ROBIN->value,
                         LoadBalancerMethod::LEAST_CONNECTIONS->value,
                     ]),
-            ]))
-            ->register();
-    }
-
-    public function phpMyAdmin(): void
-    {
-        RegisterSiteType::make(PHPMyAdmin::id())
-            ->label('PHPMyAdmin')
-            ->handler(PHPMyAdmin::class)
-            ->form(DynamicForm::make([
-                DynamicField::make('php_version')
-                    ->component()
-                    ->label('PHP Version'),
             ]))
             ->register();
     }

@@ -79,56 +79,6 @@ export function StatamicIcon({ className, size = 24, ...props }: IconProps) {
   );
 }
 
-export function PhpMyAdminIcon({ className, size = 24, ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={cn('shrink-0 rounded-md', className)}
-      fill="none"
-      {...props}
-    >
-      <rect width="24" height="24" rx="5" fill="#F39C12" />
-      <path
-        d="M6.5 17.5L12 6.5l5.5 11H6.5zm5.5-8.2l-3.2 6.4h6.4L12 9.3z"
-        fill="#FFFFFF"
-      />
-      <path
-        d="M12 11l2.5 5h-5L12 11z"
-        fill="#E67E22"
-      />
-    </svg>
-  );
-}
-
-export function PhpIcon({ className, size = 24, ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={cn('shrink-0 rounded-md', className)}
-      fill="none"
-      {...props}
-    >
-      <rect width="24" height="24" rx="5" fill="#777BB4" />
-      <text
-        x="12"
-        y="16"
-        textAnchor="middle"
-        fill="#FFFFFF"
-        fontFamily="system-ui, sans-serif"
-        fontWeight="800"
-        fontSize="10"
-        letterSpacing="0.5"
-      >
-        php
-      </text>
-    </svg>
-  );
-}
-
 export function NextjsIcon({ className, size = 24, ...props }: IconProps) {
   return (
     <svg
@@ -182,26 +132,6 @@ export function NodejsIcon({ className, size = 24, ...props }: IconProps) {
         d="M12 5.5l6 3.5v7l-6 3.5-6-3.5V9l6-3.5zm0 1.8L7.5 9.7v4.6l4.5 2.6 4.5-2.6V9.7L12 7.3z"
         fill="#FFFFFF"
       />
-    </svg>
-  );
-}
-
-export function BunIcon({ className, size = 24, ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={cn('shrink-0 rounded-md', className)}
-      fill="none"
-      {...props}
-    >
-      <rect width="24" height="24" rx="5" fill="#FBF0DF" stroke="#E6D3B3" strokeWidth="1" />
-      <ellipse cx="12" cy="13" rx="6" ry="4.5" fill="#E8BA7B" />
-      <circle cx="10" cy="12.5" r="1" fill="#333333" />
-      <circle cx="14" cy="12.5" r="1" fill="#333333" />
-      <ellipse cx="8.5" cy="14" rx="1.2" ry="0.8" fill="#FF8A80" />
-      <ellipse cx="15.5" cy="14" rx="1.2" ry="0.8" fill="#FF8A80" />
     </svg>
   );
 }
@@ -294,13 +224,6 @@ export function getSiteTypeIcon(typeKey: string, size = 24, className?: string) 
       return <SymfonyIcon size={size} className={className} />;
     case 'statamic':
       return <StatamicIcon size={size} className={className} />;
-    case 'phpmyadmin':
-      return <PhpMyAdminIcon size={size} className={className} />;
-    case 'php':
-    case 'phpsite':
-    case 'phpblank':
-    case 'php-blank':
-      return <PhpIcon size={size} className={className} />;
     case 'nextjs':
     case 'next':
       return <NextjsIcon size={size} className={className} />;
@@ -311,16 +234,12 @@ export function getSiteTypeIcon(typeKey: string, size = 24, className?: string) 
     case 'nodejs':
     case 'nodesite':
       return <NodejsIcon size={size} className={className} />;
-    case 'bun':
-    case 'bunsite':
-      return <BunIcon size={size} className={className} />;
     case 'html':
     case 'static':
       return <Html5Icon size={size} className={className} />;
     case 'loadbalancer':
     case 'load-balancer':
       return <LoadBalancerIcon size={size} className={className} />;
-    case 'blank':
     default:
       return <OtherIcon size={size} className={className} />;
   }

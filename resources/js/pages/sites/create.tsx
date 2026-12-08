@@ -173,10 +173,7 @@ export default function CreateSitePage({
 
   const currentTypeForm = configs.site.types[form.data.type]?.form ?? [];
   const isPhpType = currentTypeForm.some((f) => f.name === 'php_version');
-  const usesSourceControlToggle = currentTypeForm.some((f) => f.name === 'use_source_control');
-  const supportsSourceControl =
-    currentTypeForm.some((f) => f.name === 'source_control' || f.name === 'repository') &&
-    (!usesSourceControlToggle || Boolean(form.data.use_source_control));
+  const supportsSourceControl = currentTypeForm.some((f) => f.name === 'source_control' || f.name === 'repository');
   const inheritedVersionTools = useMemo(
     () => currentTypeForm.filter((f) => f.type === 'tooling-picker').flatMap((f) => (Array.isArray(f.options) ? f.options : [])),
     [currentTypeForm],
@@ -268,14 +265,8 @@ export default function CreateSitePage({
 
   useEffect(() => {
     const typeConfig = configs.site.types[form.data.type];
-    const sourceControlFields = ['source_control', 'repository', 'branch'];
-    const sourceControlOff = typeConfig?.form?.some((f) => f.name === 'use_source_control') && !form.data.use_source_control;
-
     if (typeConfig?.form) {
       typeConfig.form.forEach((field: DynamicFieldConfig) => {
-        if (sourceControlOff && sourceControlFields.includes(field.name)) {
-          return;
-        }
         if (field.default !== undefined) {
           if (form.data[field.name] === '' || form.data[field.name] === undefined) {
             form.setData(field.name, field.default);
@@ -283,7 +274,7 @@ export default function CreateSitePage({
         }
       });
     }
-  }, [form.data.type, form.data.use_source_control, form.setData, configs]);
+  }, [form.data.type, form.setData, configs]);
 
   const selectedTypeLabel = configs.site.types[form.data.type]?.label || form.data.type;
 
