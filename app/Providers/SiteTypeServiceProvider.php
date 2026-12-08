@@ -12,6 +12,7 @@ use App\SiteFeatures\ModernDeployment\Configuration;
 use App\SiteFeatures\ModernDeployment\Disable;
 use App\SiteFeatures\ModernDeployment\Enable;
 use App\SiteTypes\Blank;
+use App\SiteTypes\HtmlSite;
 use App\SiteTypes\BunSite;
 use App\SiteTypes\Laravel;
 use App\SiteTypes\LoadBalancer;
@@ -35,6 +36,7 @@ class SiteTypeServiceProvider extends ServiceProvider
         $this->laravel();
         $this->php();
         $this->phpBlank();
+        $this->html();
         $this->nodeSite();
         $this->bunSite();
         $this->blank();
@@ -102,6 +104,31 @@ class SiteTypeServiceProvider extends ServiceProvider
                     )
                     ->label('Package Manager')
                     ->description('JavaScript package manager used to build front-end assets during deployment.'),
+            ]))
+            ->register();
+    }
+
+    private function html(): void
+    {
+        RegisterSiteType::make(HtmlSite::id())
+            ->label('HTML (index.html)')
+            ->handler(HtmlSite::class)
+            ->form(DynamicForm::make([
+                DynamicField::make('source_control')
+                    ->component()
+                    ->label('Source Control'),
+                DynamicField::make('repository')
+                    ->text()
+                    ->component()
+                    ->label('Repository'),
+                DynamicField::make('branch')
+                    ->component()
+                    ->label('Branch'),
+                DynamicField::make('web_directory')
+                    ->text()
+                    ->label('Web Directory')
+                    ->placeholder('e.g., public, dist (leave empty for root)')
+                    ->description('The relative path of your index.html from /home/vito/your-domain/'),
             ]))
             ->register();
     }
