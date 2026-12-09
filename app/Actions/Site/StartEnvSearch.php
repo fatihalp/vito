@@ -31,7 +31,7 @@ class StartEnvSearch
 
     public function status(User $user, string $searchId): array
     {
-        if (Cache::get("env-search-owner:{$searchId}") !== $user->id) {
+        if ((int) Cache::get("env-search-owner:{$searchId}") !== $user->id) {
             return ['status' => 'not_found'];
         }
 
