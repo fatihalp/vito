@@ -238,11 +238,12 @@ class OS
     }
 
     
-    public function readFile(string $path, int $timeout = 0): string
+    public function readFile(string $path, int $timeout = 0, ?string $within = null, ?string $user = null): string
     {
-        $content = $this->server->ssh()->exec(
+        $content = $this->server->ssh($user)->exec(
             command: view('ssh.os.read-file', [
                 'path' => $path,
+                'within' => $within,
                 'limit' => self::READ_LIMIT,
             ]),
             timeout: $timeout,
@@ -377,13 +378,14 @@ class OS
     }
 
     
-    public function write(string $path, string $content, ?string $user = null): void
+    public function write(string $path, string $content, ?string $user = null, ?string $within = null): void
     {
         $this->server->ssh()->write(
             $path,
             $content,
             $user,
-            'write-file'
+            'write-file',
+            within: $within,
         );
     }
 

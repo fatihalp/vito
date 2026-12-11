@@ -11,10 +11,14 @@ class GetEnv
     public function __construct(private SyncManagedEnvironment $managedEnvironment) {}
 
     
-    public function get(Site $site, ?string $path = null, bool $reveal = false): array
+    public function get(Site $site, ?string $path = null, bool $reveal = false, bool $withinSite = false): array
     {
         $resolvedPath = $site->resolveEnvPath($path);
-        $env = $site->server->os()->readFile($resolvedPath);
+        $env = $site->server->os()->readFile(
+            $resolvedPath,
+            within: $withinSite ? $site->path : null,
+            user: $withinSite ? $site->user : null,
+        );
 
         $parsed = EnvParser::parse($env);
         $variables = EnvParser::classify($parsed, $site->env_variables);

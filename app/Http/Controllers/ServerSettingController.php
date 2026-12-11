@@ -23,7 +23,12 @@ class ServerSettingController extends Controller
     {
         $this->authorize('view', $server);
 
-        return Inertia::render('server-settings/index');
+        $mcpAccess = request()->user()->can('manageMcp', $server) ? [
+            'url' => route('servers.mcp', $server),
+            'token_id' => $server->mcpToken()->value('id'),
+        ] : null;
+
+        return Inertia::render('server-settings/index', ['mcpAccess' => $mcpAccess]);
     }
 
     #[Patch('update', name: 'server-settings.update')]

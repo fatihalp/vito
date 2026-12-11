@@ -274,7 +274,7 @@ class SSH
         $sftp->get($remote, $local);
     }
 
-    public function write(string $remotePath, string|View $content, ?string $owner = null, ?string $log = null, ?int $siteId = null): void
+    public function write(string $remotePath, string|View $content, ?string $owner = null, ?string $log = null, ?int $siteId = null, ?string $within = null): void
     {
         $tmpName = Str::random(10).strtotime('now');
 
@@ -287,6 +287,7 @@ class SSH
                 view('ssh.os.write-file', [
                     'tmpPath' => $tmpRemotePath,
                     'path' => $remotePath,
+                    'within' => $within,
                     'size' => $storageDisk->size($tmpName),
                 ])
             );

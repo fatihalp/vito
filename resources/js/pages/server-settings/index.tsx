@@ -43,6 +43,7 @@ import { useDialog } from '@/hooks/use-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import McpAccess, { type McpAccessSettings } from './components/mcp-access';
 
 const STAGE_OPTIONS = [
   {
@@ -78,6 +79,7 @@ export default function ServerSettings() {
   const dialog = useDialog();
   const page = usePage<{
     server: Server;
+    mcpAccess: McpAccessSettings | null;
   }>();
 
   const server = useRealtimeRecord<Server>(page.props.server, 'server')!;
@@ -522,6 +524,8 @@ export default function ServerSettings() {
               </CardContent>
             </Card>
 
+            {page.props.mcpAccess && <McpAccess key={server.id} serverId={server.id} access={page.props.mcpAccess} />}
+
             <Card className="border-destructive/30 bg-destructive/[0.02]">
               <CardHeader className="p-6 pb-3">
                 <div className="flex items-center gap-2">
@@ -540,7 +544,7 @@ export default function ServerSettings() {
                   <div className="space-y-0.5">
                     <p className="font-medium text-foreground text-sm">Transfer to Project</p>
                     <p className="text-muted-foreground text-xs">
-                      Move this server and all its attached sites and resources to another project.
+                      Move this server and all its attached sites and resources to another project. This revokes any MCP token.
                     </p>
                   </div>
                   <TransferServer server={server}>

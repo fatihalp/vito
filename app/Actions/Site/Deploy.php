@@ -15,6 +15,7 @@ use App\Models\ServerLog;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -47,11 +48,11 @@ class Deploy
             $this->recoverSelfWorker($site);
         }
 
-        $log = ServerLog::newLog($site->server, 'deploy-'.strtotime('now'))
+        $lastCommit = $site->sourceControl?->provider()?->getLastCommit($site->repository, $site->branch);
+        $log = ServerLog::newLog($site->server, 'deploy-'.Str::ulid())
             ->forSite($site);
         $log->save();
 
-        $lastCommit = $site->sourceControl?->provider()?->getLastCommit($site->repository, $site->branch);
         $isModern = $modern && ($site->type_data['modern_deployment'] ?? false);
 
         $deployment = new Deployment([

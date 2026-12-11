@@ -46,6 +46,11 @@ class ServerPolicy
         return $this->hasServerWriteAccess($user, $server);
     }
 
+    public function manageMcp(User $user, Server $server): bool
+    {
+        return ! $server->is_self && ! $user->must_change_password && $this->hasServerOwnerAccess($user, $server);
+    }
+
     public function start(User $user, Server $server): bool
     {
         return $this->hasServerWriteAccess($user, $server);
