@@ -11,6 +11,17 @@ use Illuminate\Validation\ValidationException;
 
 class ManageMcpToken
 {
+    public function reveal(Server $server, int $tokenId): string
+    {
+        $token = $server->mcpToken()
+            ->where('project_id', $server->project_id)
+            ->findOrFail($tokenId);
+
+        return $token->encrypted_token ?? throw ValidationException::withMessages([
+            'token' => 'Rotate this legacy token to reveal its replacement.',
+        ]);
+    }
+
     public function update(Server $server, User $user, array $input, bool $revoke = false): array
     {
         $data = Validator::make($input, ['token_id' => ['present', 'nullable', 'integer', 'min:1']])->validate();
@@ -38,6 +49,7 @@ class ManageMcpToken
                 'project_id' => $currentServer->project_id,
                 'user_id' => $user->id,
                 'token_hash' => hash('sha256', $secret),
+                'encrypted_token' => $secret,
             ]);
 
             return ['token_id' => $token->id, 'token' => $secret];
