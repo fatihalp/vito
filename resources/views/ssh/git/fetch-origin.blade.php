@@ -1,7 +1,3 @@
-if ! cd {!! $path !!}; then
-    echo 'VITO_SSH_ERROR' && exit 1
-fi
-
-if ! git fetch origin; then
-    echo 'VITO_SSH_ERROR' && exit 1
-fi
+cd {!! $path !!}
+export GIT_TERMINAL_PROMPT=0
+git fetch --prune --no-tags -- origin

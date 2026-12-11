@@ -54,6 +54,7 @@ class Deploy
         $log->save();
 
         $isModern = $modern && ($site->type_data['modern_deployment'] ?? false);
+        $lastCommit = $isModern ? null : $site->sourceControl?->provider()?->getLastCommit($site->repository, $site->branch);
 
         $deployment = new Deployment([
             'site_id' => $site->id,
@@ -64,7 +65,7 @@ class Deploy
             'trigger' => $trigger,
             'commit_id' => $lastCommit['commit_id'] ?? null,
             'commit_data' => $lastCommit['commit_data'] ?? null,
-            'release' => $isModern ? now()->format('YmdHis') : null,
+            'release' => $isModern ? now()->format('YmdHis').'-'.strtolower((string) Str::ulid()) : null,
         ]);
         $deployment->setRelation('site', $site);
         $deployment->setRelation('log', $log);

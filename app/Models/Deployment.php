@@ -52,7 +52,7 @@ class Deployment extends AbstractModel
     {
         $site = $this->site;
         $keep = $site->type_data['modern_deployment_history'] ?? 10;
-        $lastDeploymentToKeep = $site->deployments()->whereNotNull('release')->orderByDesc('id')->skip($keep)->first();
+        $lastDeploymentToKeep = $site->deployments()->whereNotNull('release')->where('status', '!=', DeploymentStatus::DEPLOYING)->orderByDesc('id')->skip($keep)->first();
 
         if (! $lastDeploymentToKeep) {
             return;
@@ -61,6 +61,7 @@ class Deployment extends AbstractModel
         $site->deployments()
             ->whereNotNull('release')
             ->where('active', false)
+            ->where('status', '!=', DeploymentStatus::DEPLOYING)
             ->where('id', '<=', $lastDeploymentToKeep->id)
             ->get()
             ->each(fn (Deployment $deployment) => $deployment->removeRelease());

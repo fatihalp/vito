@@ -21,6 +21,9 @@ class TriggerDeployFromWebhookJob implements ShouldQueue
 
     public function __construct(
         protected int $siteId,
+        protected ?int $sourceControlId = null,
+        protected ?string $repository = null,
+        protected ?string $branch = null,
     ) {
         $this->onQueue('default');
     }
@@ -30,6 +33,16 @@ class TriggerDeployFromWebhookJob implements ShouldQueue
         $this->run("trigger-deploy-{$this->siteId}", function () {
             $site = Site::find($this->siteId);
             if (! $site instanceof Site) {
+                return;
+            }
+
+            if (isset($this->sourceControlId) && (
+                $site->source_control_id !== $this->sourceControlId
+                || $site->repository !== $this->repository
+                || $site->branch !== $this->branch
+                || $site->sourceControl?->trashed()
+                || ! in_array('deploy', (array) $site->gitHook?->actions, true)
+            )) {
                 return;
             }
 

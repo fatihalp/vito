@@ -180,7 +180,7 @@ class EnsureSelfServerExists
         $currentContent = trim((string) $script->content);
         $previousDefault = str_replace(
             'git pull --ff-only origin "$BRANCH"',
-            'git pull origin $BRANCH',
+            'git pull --ff-only origin "$BRANCH"',
             $defaultScriptContent,
         );
         $isOutdatedDefault = $currentContent === ''

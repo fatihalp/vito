@@ -1,4 +1,4 @@
-git pull origin $BRANCH
+git pull --ff-only origin "$BRANCH"
 
 composer install --no-interaction --prefer-dist --optimize-autoloader
 
