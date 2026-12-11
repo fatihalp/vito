@@ -113,8 +113,6 @@ class CreateSite
 
             $defaultSslMethod = $webserverHandler->defaultSslMethod();
 
-            app(CreateDnsARecordForServer::class)->createIfRequested($server, $site->domain, $input);
-
             $site->hostedDomains()->create([
                 'domain' => $site->domain,
                 'type' => HostedDomainType::PRIMARY,
@@ -133,6 +131,8 @@ class CreateSite
 
             
             $site->commands()->createMany($site->type()->baseCommands());
+
+            app(CreateDnsARecordForServer::class)->createIfRequested($server, $site->domain, $input);
 
             DB::commit();
 

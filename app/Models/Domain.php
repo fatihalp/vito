@@ -70,6 +70,14 @@ class Domain extends AbstractModel
         return $this->hasMany(DNSRecord::class);
     }
 
+    public function containsHostname(string $hostname): bool
+    {
+        $zone = strtolower(rtrim($this->domain, '.'));
+        $hostname = strtolower(rtrim($hostname, '.'));
+
+        return $hostname === $zone || str_ends_with($hostname, '.'.$zone);
+    }
+
     
     public function syncDnsRecords(): void
     {

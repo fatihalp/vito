@@ -97,15 +97,16 @@ class DigitalOcean extends AbstractDNSProvider
         return ['id' => $domainId, 'name' => $domainId];
     }
 
-    public function getRecords(string $domainId): array
+    public function getRecords(string $domainId, ?string $hostname = null): array
     {
         $path = $this->domainPath($domainId).'/records';
         $client = $this->http();
+        $filters = $hostname === null ? [] : ['name' => $hostname];
         $records = [];
         $page = 1;
 
         do {
-            $response = $this->checkResponse($client->get($path, ['page' => $page, 'per_page' => self::RECORDS_PER_PAGE]));
+            $response = $this->checkResponse($client->get($path, $filters + ['page' => $page, 'per_page' => self::RECORDS_PER_PAGE]));
             $pageRecords = $response->json('domain_records');
             if (! is_array($pageRecords)) {
                 throw new RuntimeException('DigitalOcean did not return a DNS record list.');

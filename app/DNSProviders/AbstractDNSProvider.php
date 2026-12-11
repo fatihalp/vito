@@ -55,7 +55,7 @@ abstract class AbstractDNSProvider implements DNSProvider
     }
 
     
-    public function getRecords(string $domainId): array
+    public function getRecords(string $domainId, ?string $hostname = null): array
     {
         return [];
     }

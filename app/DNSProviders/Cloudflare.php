@@ -139,20 +139,25 @@ class Cloudflare extends AbstractDNSProvider
         })->toArray();
     }
 
-    private function paginate(string $endpoint): array
+    private function paginate(string $endpoint, array $filters = []): array
     {
         $results = [];
         $page = 1;
 
         do {
-            $response = $this->getClient()->get($endpoint, ['per_page' => 100, 'page' => $page]);
+            $response = $this->getClient()->get($endpoint, $filters + ['per_page' => 100, 'page' => $page]);
 
             if (! $response->successful()) {
                 Log::error('Cloudflare API request failed', ['endpoint' => $endpoint, 'status' => $response->status()]);
                 throw new \RuntimeException('Cloudflare request failed: '.($response->json('errors')[0]['message'] ?? 'Unknown error'));
             }
 
-            $results = [...$results, ...$response->json('result', [])];
+            $records = $response->json('result');
+            if (! is_array($records)) {
+                throw new \RuntimeException('Cloudflare did not return the requested results.');
+            }
+
+            $results = [...$results, ...$records];
             $totalPages = (int) $response->json('result_info.total_pages', 1);
             $page++;
         } while ($page <= $totalPages);
@@ -187,9 +192,11 @@ class Cloudflare extends AbstractDNSProvider
         }
     }
 
-    public function getRecords(string $domainId): array
+    public function getRecords(string $domainId, ?string $hostname = null): array
     {
-        return collect($this->paginate("zones/{$domainId}/dns_records"))->map(function (array $record) {
+        $filters = $hostname === null ? [] : ['name' => $hostname];
+
+        return collect($this->paginate("zones/{$domainId}/dns_records", $filters))->map(function (array $record) {
             return [
                 'id' => $record['id'],
                 'type' => $record['type'],
@@ -232,7 +239,7 @@ class Cloudflare extends AbstractDNSProvider
     public function updateRecord(string $domainId, string $recordId, array $recordData): array
     {
         try {
-            $response = $this->getClient()->put("zones/{$domainId}/dns_records/{$recordId}", $this->buildPayload($recordData));
+            $response = $this->getClient()->patch("zones/{$domainId}/dns_records/{$recordId}", $this->buildPayload($recordData));
 
             if (! $response->successful()) {
                 Log::error('Failed to update Cloudflare DNS record', ['domainId' => $domainId, 'recordId' => $recordId, 'input' => $recordData, 'response' => $response->json()]);
@@ -240,6 +247,8 @@ class Cloudflare extends AbstractDNSProvider
             }
 
             return $response->json('result');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             Log::error('Cloudflare updateRecord exception', ['error' => $e->getMessage()]);
             throw ValidationException::withMessages(['record' => 'Failed to update DNS record: '.$e->getMessage()]);
