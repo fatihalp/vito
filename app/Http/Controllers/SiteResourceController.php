@@ -9,6 +9,7 @@ use App\Actions\SiteResource\ReplaceSiteDatabase;
 use App\Actions\SiteResource\ResolveSiteResourceDatabaseName;
 use App\Enums\ServerRole;
 use App\Enums\SiteResourceStatus;
+use App\Enums\SiteResourceType;
 use App\Http\Resources\SiteResourceResource;
 use App\Http\Resources\SiteResourceServerOptionResource;
 use App\Http\Resources\StorageProviderResource;
@@ -117,7 +118,8 @@ class SiteResourceController extends Controller
     #[Post('/', name: 'site-resources.store')]
     public function store(Request $request, Server $server, Site $site): RedirectResponse
     {
-        $this->authorize('create', [SiteResource::class, $site, $server]);
+        $type = $request->input('type');
+        $this->authorize('create', [SiteResource::class, $site, $server, is_string($type) ? SiteResourceType::tryFrom($type) : null]);
 
         $resource = app(ConnectSiteResource::class)->connect($site, $request->all());
 
