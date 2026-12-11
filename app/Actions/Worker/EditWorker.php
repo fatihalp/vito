@@ -41,7 +41,7 @@ class EditWorker
         $worker->error = null;
         $worker->save();
 
-        dispatch(new EditJob($worker))->onQueue('ssh');
+        dispatch(new EditJob($worker))->onQueue('ssh')->afterCommit();
 
         return $worker;
     }

@@ -28,6 +28,8 @@ class UpdateEnv
         ?User $user = null,
         EnvVersionSource $source = EnvVersionSource::EDITOR,
         ?EnvVersion $restoredFrom = null,
+        ?string $expectedRevision = null,
+        array $changes = [],
     ): void {
         Validator::make($input, [
             'env' => ['nullable', 'string', 'max:'.OS::READ_LIMIT],
@@ -47,7 +49,7 @@ class UpdateEnv
         $hasEnv = array_key_exists('env', $input)
             && ($input['env'] !== null || ! array_key_exists('variables', $input));
 
-        if (! $hasEnv && ! $hasVariables) {
+        if (! $hasEnv && ! $hasVariables && $changes === []) {
             throw ValidationException::withMessages([
                 'env' => 'Either raw content or variables must be provided.',
             ]);
@@ -60,7 +62,19 @@ class UpdateEnv
         }
 
         $path = $site->resolveEnvPath($input['path'] ?? null);
-        $existingRaw = $site->server->os()->readFile($path);
+        $within = $expectedRevision !== null ? $site->path : null;
+        $existingRaw = $site->server->os()->readFile($path, within: $within, user: $within !== null ? $site->user : null);
+        if ($expectedRevision !== null && ! hash_equals(self::revision($site, $existingRaw), $expectedRevision)) {
+            throw ValidationException::withMessages(['revision' => 'The .env file changed. Read it again before saving.']);
+        }
+
+        if ($changes !== []) {
+            if (! EnvParser::isRepresentable($existingRaw, EnvParser::parse($existingRaw))) {
+                throw ValidationException::withMessages(['changes' => 'This .env file requires a raw content update.']);
+            }
+
+            $input['env'] = EnvParser::patch($existingRaw, $changes);
+        }
 
         $variables = $this->resolveVariables($site, $input, $existingRaw, $hasVariables);
         $hasManagedVariables = $path === $site->resolveEnvPath()
@@ -98,7 +112,7 @@ class UpdateEnv
             ]);
         }
 
-        $site->server->os()->write($path, $content, $site->user);
+        $site->server->os()->write($path, $content, $site->user, within: $within);
         $this->recordEnvVersion->record($site, $path, $existingRaw, $content, $source, $user, $restoredFrom);
 
         $site->env_variables = $this->secretKeys($variables);
@@ -109,6 +123,15 @@ class UpdateEnv
             $this->appDebug->forget($site);
             dispatch(new CheckAppDebugJob($site));
         }
+    }
+
+    public static function revision(Site $site, string $content): string
+    {
+        return hash_hmac(
+            'sha256',
+            implode("\0", [$site->id, $site->resolveEnvPath(), $content]),
+            (string) config('app.key'),
+        );
     }
 
     

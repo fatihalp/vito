@@ -7,12 +7,13 @@ use App\Contracts\VitoEnum;
 enum DeploymentTrigger: string implements VitoEnum
 {
     case MANUAL = 'manual';
+    case MCP = 'mcp';
     case WEBHOOK = 'webhook';
 
     public function getColor(): string
     {
         return match ($this) {
-            self::MANUAL => 'info',
+            self::MANUAL, self::MCP => 'info',
             self::WEBHOOK => 'gray',
         };
     }
@@ -21,6 +22,7 @@ enum DeploymentTrigger: string implements VitoEnum
     {
         return match ($this) {
             self::MANUAL => 'manual',
+            self::MCP => 'MCP',
             self::WEBHOOK => 'git push',
         };
     }

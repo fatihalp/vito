@@ -6,6 +6,7 @@ use App\Models\NetworkServer;
 use App\Models\Project;
 use App\Models\Server;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -16,22 +17,30 @@ class TransferServer
     
     public function transfer(User $user, Server $server, array $input): Server
     {
-        $this->validate($user, $server, $input);
+        return DB::transaction(function () use ($user, $server, $input): Server {
+            $server = Server::query()->whereKey($server->id)->lockForUpdate()->firstOrFail();
+            Gate::forUser($user)->authorize('delete', $server);
+            $this->validate($user, $server, $input);
 
-        $project = Project::query()->findOrFail($input['project_id']);
-        Gate::forUser($user)->authorize('create', [Server::class, $project]);
+            $project = Project::query()->findOrFail($input['project_id']);
+            Gate::forUser($user)->authorize('create', [Server::class, $project]);
 
-        if ($server->project_id !== $project->id
-            && NetworkServer::query()->where('server_id', $server->id)->exists()) {
-            throw ValidationException::withMessages([
-                'project_id' => 'Remove the server from its networks and wait for removal to complete before transferring it.',
-            ]);
-        }
+            if ($server->project_id === $project->id) {
+                return $server;
+            }
 
-        $server->project_id = $project->id;
-        $server->save();
+            if (NetworkServer::query()->where('server_id', $server->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'project_id' => 'Remove the server from its networks and wait for removal to complete before transferring it.',
+                ]);
+            }
 
-        return $server;
+            $server->mcpToken()->delete();
+            $server->project_id = $project->id;
+            $server->save();
+
+            return $server;
+        });
     }
 
     private function validate(User $user, Server $server, array $input): void
