@@ -28,12 +28,12 @@ class CreateDNSRecord
 
         $dnsRecord = new DNSRecord;
         $dnsRecord->domain_id = $domain->id;
-        $dnsRecord->type = $input['type'];
-        $dnsRecord->name = $input['name'];
-        $dnsRecord->content = $input['content'];
-        $dnsRecord->ttl = $input['ttl'] ?? 1;
-        $dnsRecord->proxied = $input['proxied'] ?? false;
-        $dnsRecord->priority = $input['priority'] ?? null;
+        $dnsRecord->type = $recordData['type'] ?? $input['type'];
+        $dnsRecord->name = $recordData['name'] ?? $input['name'];
+        $dnsRecord->content = $recordData['content'] ?? $input['content'];
+        $dnsRecord->ttl = $recordData['ttl'] ?? $input['ttl'] ?? 1;
+        $dnsRecord->proxied = $recordData['proxied'] ?? $input['proxied'] ?? false;
+        $dnsRecord->priority = $recordData['priority'] ?? $input['priority'] ?? null;
         $dnsRecord->provider_record_id = $recordData['id'];
         $dnsRecord->metadata = $recordData;
         $dnsRecord->save();

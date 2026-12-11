@@ -18,7 +18,7 @@ class AddDomain
     {
         $this->validate($input);
 
-        $dnsProvider = DNSProvider::findOrFail($input['dns_provider_id']);
+        $dnsProvider = DNSProvider::getByProjectId($project->id, $user)->findOrFail($input['dns_provider_id']);
 
         $this->authorize($user, $dnsProvider);
 

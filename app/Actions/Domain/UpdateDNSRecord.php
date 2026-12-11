@@ -22,18 +22,20 @@ class UpdateDNSRecord
                 $dnsRecord->provider_record_id,
                 $input
             );
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Exception $e) {
             throw ValidationException::withMessages([
                 'record' => [$e->getMessage()],
             ]);
         }
 
-        $dnsRecord->type = $input['type'];
-        $dnsRecord->name = $input['name'];
-        $dnsRecord->content = $input['content'];
-        $dnsRecord->ttl = $input['ttl'] ?? 1;
-        $dnsRecord->proxied = $input['proxied'] ?? false;
-        $dnsRecord->priority = $input['priority'] ?? null;
+        $dnsRecord->type = $recordData['type'] ?? $input['type'];
+        $dnsRecord->name = $recordData['name'] ?? $input['name'];
+        $dnsRecord->content = $recordData['content'] ?? $input['content'];
+        $dnsRecord->ttl = $recordData['ttl'] ?? $input['ttl'] ?? 1;
+        $dnsRecord->proxied = $recordData['proxied'] ?? $input['proxied'] ?? false;
+        $dnsRecord->priority = $recordData['priority'] ?? $input['priority'] ?? null;
         $dnsRecord->metadata = $recordData;
         $dnsRecord->save();
 

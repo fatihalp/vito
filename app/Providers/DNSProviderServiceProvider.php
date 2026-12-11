@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\DNSProviders\Cloudflare;
+use App\DNSProviders\DigitalOcean;
 use App\DTOs\DynamicField;
 use App\DTOs\DynamicForm;
 use App\Registries\RegisterDNSProvider;
@@ -15,6 +16,7 @@ class DNSProviderServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->cloudflare();
+        $this->digitalOcean();
     }
 
     private function cloudflare(): void
@@ -46,6 +48,40 @@ class DNSProviderServiceProvider extends ServiceProvider
             )
             ->proxyTypes(['A', 'AAAA', 'CNAME'])
             ->supportsCreatedAt(true)
+            ->register();
+    }
+
+    private function digitalOcean(): void
+    {
+        RegisterDNSProvider::make(DigitalOcean::id())
+            ->label('DigitalOcean')
+            ->handler(DigitalOcean::class)
+            ->form(
+                DynamicForm::make([
+                    DynamicField::make('info')
+                        ->alert()
+                        ->label('Create a DigitalOcean API token')
+                        ->description('In the DigitalOcean team that owns this DNS zone, generate a personal access token with custom scopes domain:read and domain:update.')
+                        ->link('Open DigitalOcean API Tokens', 'https://cloud.digitalocean.com/account/api/tokens'),
+                    DynamicField::make('domain')
+                        ->text()
+                        ->label('DNS Zone')
+                        ->placeholder('example.com')
+                        ->description('This profile can access only this DNS zone.'),
+                    DynamicField::make('token')
+                        ->password()
+                        ->label('API Token'),
+                ])
+            )
+            ->editForm(
+                DynamicForm::make([
+                    DynamicField::make('token')
+                        ->passwordWithToggle()
+                        ->label('API Token')
+                        ->description('Leave empty to keep the current token'),
+                ])
+            )
+            ->supportsCreatedAt(false)
             ->register();
     }
 }
