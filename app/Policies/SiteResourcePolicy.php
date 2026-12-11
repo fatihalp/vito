@@ -25,7 +25,7 @@ class SiteResourcePolicy
             && $this->hasServerWriteAccess($user, $server)
             && $server->isReady()
             && ($site->isReady() || (
-                $type === SiteResourceType::DATABASE
+                in_array($type, [SiteResourceType::DATABASE, SiteResourceType::CACHE], true)
                 && $site->type === VitoSite::id()
                 && $site->isInstallationFailed()
                 && $site->progress_step === 'running-auto-install'
