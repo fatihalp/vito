@@ -31,7 +31,7 @@ interface DNSProvider
     public function getDomain(string $domainId): array;
 
     
-    public function getRecords(string $domainId): array;
+    public function getRecords(string $domainId, ?string $hostname = null): array;
 
     
     public function createRecord(string $domainId, array $recordData): array;

@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 class AddDomain
 {
     
-    public function add(User $user, Project $project, array $input): Domain
+    public function add(User $user, Project $project, array $input, ?string $hostname = null): Domain
     {
         $this->validate($input);
 
@@ -32,7 +32,7 @@ class AddDomain
         }
 
         try {
-            return DB::transaction(function () use ($user, $project, $dnsProvider, $domainData) {
+            return DB::transaction(function () use ($user, $project, $dnsProvider, $domainData, $hostname) {
                 $domain = new Domain;
                 $domain->dns_provider_id = $dnsProvider->id;
                 $domain->user_id = $user->id;
@@ -40,6 +40,13 @@ class AddDomain
                 $domain->domain = $domainData['name'];
                 $domain->provider_domain_id = $domainData['id'];
                 $domain->metadata = $domainData;
+
+                if ($hostname !== null && ! $domain->containsHostname($hostname)) {
+                    throw ValidationException::withMessages([
+                        'provider_domain_id' => 'The hostname does not belong to the selected DNS zone.',
+                    ]);
+                }
+
                 $domain->save();
 
                 $domain->syncDnsRecords();

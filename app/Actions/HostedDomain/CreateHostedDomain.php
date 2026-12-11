@@ -12,6 +12,7 @@ use App\Jobs\HostedDomain\CheckDomainJob;
 use App\Models\HostedDomain;
 use App\Models\Site;
 use App\Models\Ssl;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -22,8 +23,6 @@ class CreateHostedDomain
     {
         $validated = $this->validate($site, $input);
 
-        app(CreateDnsARecordForServer::class)->createIfRequested($site->server, $validated['domain'], $input);
-
         $hostedDomain = new HostedDomain;
         $hostedDomain->site_id = $site->id;
         $hostedDomain->domain = $validated['domain'];
@@ -32,7 +31,10 @@ class CreateHostedDomain
         $hostedDomain->ssl_method = SslMethod::from($validated['ssl_method']);
         $hostedDomain->ssl_id = $validated['ssl_method'] === SslMethod::CUSTOM->value ? (int) $validated['ssl_id'] : null;
 
-        $hostedDomain->save();
+        DB::transaction(function () use ($site, $hostedDomain, $input): void {
+            $hostedDomain->save();
+            app(CreateDnsARecordForServer::class)->createIfRequested($site->server, $hostedDomain->domain, $input);
+        });
 
         dispatch(new CheckDomainJob($hostedDomain))->onQueue('ssh');
 
