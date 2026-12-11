@@ -109,24 +109,15 @@ Short summaries of the former `docs/` files. Read the code for details.
 
 Open **Settings → MCP Access** on the managed server to generate a bearer token. **Setup** displays the active token and ready-to-copy configuration for Codex, Claude Code, and Antigravity. Keep copied configuration in private local files. Tokens issued before encrypted storage need a one-time rotation to enable reveal. Project owners and system administrators can manage one active token per server. Rotating or revoking a token invalidates it. Transferring a server revokes its token.
 
-Add the following entry to your local `~/.codex/config.toml` and replace the URL with the one copied from Pure. Keep token values out of chat and version control.
+Copy the Codex configuration from **Setup** into your local `~/.codex/config.toml`. It includes the URL and the active token. The example below uses placeholders. Keep token values out of chat and version control.
 
 ```toml
-[mcp_servers.pure]
+[mcp_servers.pure-42]
 url = "https://pure.example.com/servers/42/mcp"
-bearer_token_env_var = "PURE_MCP_TOKEN"
+http_headers = { Authorization = "Bearer YOUR_MCP_TOKEN" }
 ```
 
-In zsh, enter the raw token at the hidden prompt and start Codex from the same terminal.
-
-```zsh
-read -rs 'PURE_MCP_TOKEN?Pure MCP token: '
-printf '\n'
-export PURE_MCP_TOKEN
-codex
-```
-
-For the macOS desktop app, run `launchctl setenv PURE_MCP_TOKEN "$PURE_MCP_TOKEN"` from that terminal before restarting the app. Use `/mcp` in Codex to verify the connection.
+Reopen Codex and use `/mcp` to verify the connection.
 
 - Sites and environment files use `list-sites`, `read-environment`, and `update-environment`. Use the revision returned by `read-environment` and send `changes` for targeted edits. Secret values are masked unless explicitly requested.
 - Worker settings and output use `list-workers`, `update-worker`, and `worker-logs`. Editing a worker queues a restart.
@@ -134,7 +125,7 @@ For the macOS desktop app, run `launchctl setenv PURE_MCP_TOKEN "$PURE_MCP_TOKEN
 
 Example deploy prompt
 
-> Use the `pure` MCP server to find the exact domain `app.example.com` with `list-sites`. Stop if the domain does not resolve to exactly one site. Start one deployment with `start-deployment`. Use the returned deployment ID and the same site ID to call `deployment-logs` every 20 seconds for up to 10 minutes. Stop on `finished`, `failed`, or `cancelled`. Report the deployment ID, final status, and relevant log lines with any secrets redacted. If the wait expires, report the latest status.
+> Use the `pure-42` MCP server to find the exact domain `app.example.com` with `list-sites`. Stop if the domain does not resolve to exactly one site. Start one deployment with `start-deployment`. Use the returned deployment ID and the same site ID to call `deployment-logs` every 20 seconds for up to 10 minutes. Stop on `finished`, `failed`, or `cancelled`. Report the deployment ID, final status, and relevant log lines with any secrets redacted. If the wait expires, report the latest status.
 
 ### Queue Workers
 
