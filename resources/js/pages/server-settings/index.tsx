@@ -170,8 +170,8 @@ export default function ServerSettings() {
           </div>
         </HeaderContainer>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
             <form onSubmit={submit}>
               <Card>
                 <CardHeader className="p-6 pb-4">
@@ -387,9 +387,11 @@ export default function ServerSettings() {
                 </CardFooter>
               </Card>
             </form>
+
+            {page.props.mcpAccess && <McpAccess key={server.id} serverId={server.id} access={page.props.mcpAccess} />}
           </div>
 
-          <div className="space-y-6 lg:col-span-5">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
             <Card>
               <CardHeader className="p-6 pb-3">
                 <div className="flex items-center justify-between">
@@ -523,8 +525,6 @@ export default function ServerSettings() {
                 </div>
               </CardContent>
             </Card>
-
-            {page.props.mcpAccess && <McpAccess key={server.id} serverId={server.id} access={page.props.mcpAccess} />}
 
             <Card className="border-destructive/30 bg-destructive/[0.02]">
               <CardHeader className="p-6 pb-3">
