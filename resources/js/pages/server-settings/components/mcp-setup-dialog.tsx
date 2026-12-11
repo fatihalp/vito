@@ -7,7 +7,7 @@ import { useClipboard } from '@/hooks/use-clipboard';
 import { requestErrorMessage } from '@/lib/request-error';
 import axios from 'axios';
 import { CopyIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type McpSetupDialogProps = DialogControlProps & {
   serverId: number;
@@ -15,69 +15,53 @@ type McpSetupDialogProps = DialogControlProps & {
   tokenId: number | null;
 };
 
+type TokenResult = { endpoint: string; token?: string; error?: string };
+
 export default function McpSetupDialog({ serverId, url, tokenId, open, onOpenChange }: McpSetupDialogProps) {
-  const [token, setToken] = useState<string>();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const revealRequest = useRef<AbortController | null>(null);
+  const [result, setResult] = useState<TokenResult>();
   const { copy } = useClipboard();
+  const endpoint = tokenId === null ? null : `/servers/${serverId}/settings/mcp-token/${tokenId}/reveal`;
+  const current = open && result?.endpoint === endpoint ? result : undefined;
+  const token = current?.token;
 
-  useEffect(() => () => revealRequest.current?.abort(), []);
+  useEffect(() => {
+    if (!open || endpoint === null) return;
 
-  const revealToken = async (activeTokenId: number) => {
     const controller = new AbortController();
-    revealRequest.current = controller;
-    setLoading(true);
-    setError('');
 
-    try {
-      const { data } = await axios.post<{ token: string }>(
-        `/servers/${serverId}/settings/mcp-token/${activeTokenId}/reveal`,
-        {},
-        { signal: controller.signal, headers: { Accept: 'application/json' } },
-      );
-      setToken(data.token);
-    } catch (requestError) {
-      if (!controller.signal.aborted) {
-        setError(requestErrorMessage(requestError, 'Could not reveal the token.'));
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-      }
-    }
-  };
+    axios.post<{ token: string }>(endpoint, {}, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setResult({ endpoint, token: data.token });
+    }).catch((error) => {
+      if (!controller.signal.aborted) setResult({ endpoint, error: requestErrorMessage(error, 'Could not load the token.') });
+    });
+
+    return () => controller.abort();
+  }, [endpoint, open]);
 
   const serverName = `pure-${serverId}`;
-  const variable = `PURE_MCP_TOKEN_${serverId}`;
-  const tokenPlaceholder = 'YOUR_MCP_TOKEN';
-  const terminalSetup = `read -rs '${variable}?MCP token: '\nprintf '\\n'\nexport ${variable}`;
+  const authorization = `Bearer ${token ?? ''}`;
+  const headers = { Authorization: authorization };
   const clients = [
     {
       id: 'codex',
       name: 'Codex',
-      instructions: <>Add to <code>~/.codex/config.toml</code>. Set the token before starting Codex, then check <code>/mcp</code>.</>,
-      config: `[mcp_servers.${serverName}]\nurl = ${JSON.stringify(url)}\nbearer_token_env_var = "${variable}"`,
+      destination: <>Add or replace in <code>~/.codex/config.toml</code></>,
+      config: `[mcp_servers.${serverName}]\nurl = ${JSON.stringify(url)}\nhttp_headers = { Authorization = ${JSON.stringify(authorization)} }`,
     },
     {
       id: 'claude',
       name: 'Claude Code',
-      instructions: <>Merge into the project’s <code>.mcp.json</code>. Set the token before starting Claude Code, then check <code>/mcp</code>.</>,
-      config: JSON.stringify({
-        mcpServers: {
-          [serverName]: { type: 'http', url, headers: { Authorization: 'Bearer ${' + variable + '}' } },
-        },
-      }, null, 2),
+      destination: <>Merge into <code>~/.claude.json</code></>,
+      config: JSON.stringify({ mcpServers: { [serverName]: { type: 'http', url, headers } } }, null, 2),
     },
     {
       id: 'antigravity',
       name: 'Antigravity',
-      instructions: <>In the IDE, open <strong>Manage MCP Servers → View raw config</strong>. In the desktop app, find the file under <strong>Customizations → Installed → MCP Servers</strong>. Merge the entry and replace <code>{tokenPlaceholder}</code>.</>,
-      config: JSON.stringify({
-        mcpServers: {
-          [serverName]: { serverUrl: url, headers: { Authorization: `Bearer ${tokenPlaceholder}` } },
-        },
-      }, null, 2),
+      destination: <>MCP Servers → Manage MCP Servers → View raw config</>,
+      config: JSON.stringify({ mcpServers: { [serverName]: { serverUrl: url, headers } } }, null, 2),
     },
   ];
 
@@ -86,63 +70,45 @@ export default function McpSetupDialog({ serverId, url, tokenId, open, onOpenCha
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>MCP Setup</DialogTitle>
-          <DialogDescription>Connect a client to this server.</DialogDescription>
+          <DialogDescription className="sr-only">Connection settings for this MCP server.</DialogDescription>
         </DialogHeader>
 
-        <div className="flex min-w-0 flex-col gap-4 p-4">
-          <div className="flex min-w-0 flex-col gap-2">
-            <CopyableField value={url} className="h-8 min-w-0" />
-            {token ? (
-              <>
-                <CopyableField value={token} className="h-8 min-w-0" />
-                <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => copy(`URL: ${url}\nToken: ${token}`)}>
+        <div className="flex min-w-0 flex-col gap-3 p-4">
+          {token ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyableField value={token} className="h-8 min-w-0 flex-1 basis-56" />
+                <Button type="button" variant="outline" size="sm" onClick={() => copy(`URL: ${url}\nToken: ${token}`)}>
                   <CopyIcon />
                   Copy URL and Token
                 </Button>
-              </>
-            ) : tokenId !== null ? (
-              <Button type="button" variant="outline" size="sm" className="self-start" disabled={loading} onClick={() => void revealToken(tokenId)}>
-                {loading ? 'Loading Token' : 'Show Token'}
-              </Button>
-            ) : (
-              <p className="text-muted-foreground text-xs">Generate a token in MCP Access.</p>
-            )}
-            {error && <p role="alert" className="text-destructive text-xs">{error}</p>}
-          </div>
+              </div>
 
-          <Tabs defaultValue="codex">
-            <TabsList className="w-full">
-              {clients.map((client) => <TabsTrigger key={client.id} value={client.id}>{client.name}</TabsTrigger>)}
-            </TabsList>
-            {clients.map((client) => {
-              const copyWithToken = client.id === 'antigravity' && token;
-              return (
-                <TabsContent key={client.id} value={client.id} className="flex min-w-0 flex-col gap-2">
-                  <p className="text-muted-foreground text-xs">{client.instructions}</p>
-                  <pre className="bg-muted/50 overflow-x-auto rounded-md border p-3 font-mono text-xs">{client.config}</pre>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="self-start"
-                    onClick={() => copy(copyWithToken ? client.config.replace(tokenPlaceholder, copyWithToken) : client.config)}
-                  >
-                    <CopyIcon />
-                    {copyWithToken ? 'Copy Config with Token' : 'Copy Config'}
-                  </Button>
-                  {client.id !== 'antigravity' && (
-                    <details className="text-muted-foreground text-xs">
-                      <summary className="cursor-pointer">Set the token in zsh</summary>
-                      <pre className="bg-muted/50 overflow-x-auto rounded-md border p-3 font-mono">{terminalSetup}</pre>
-                      {client.id === 'codex' && (
-                        <p>For the macOS app, run <code>{`launchctl setenv ${variable} "$${variable}"`}</code> and reopen Codex.</p>
-                      )}
-                    </details>
-                  )}
-                </TabsContent>
-              );
-            })}
-          </Tabs>
+              <Tabs defaultValue="codex">
+                <TabsList className="w-full">
+                  {clients.map((client) => <TabsTrigger key={client.id} value={client.id}>{client.name}</TabsTrigger>)}
+                </TabsList>
+                {clients.map((client) => (
+                  <TabsContent key={client.id} value={client.id} className="flex min-w-0 flex-col gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-muted-foreground text-xs">{client.destination}</p>
+                      <Button type="button" variant="outline" size="sm" onClick={() => copy(client.config)}>
+                        <CopyIcon />
+                        Copy Config
+                      </Button>
+                    </div>
+                    <pre className="bg-muted/50 rounded-md border p-3 font-mono text-xs break-all whitespace-pre-wrap">{client.config}</pre>
+                  </TabsContent>
+                ))}
+              </Tabs>
+            </>
+          ) : current?.error ? (
+            <p role="alert" className="text-destructive text-sm">{current.error}</p>
+          ) : (
+            <p role="status" className="text-muted-foreground text-sm">
+              {endpoint === null ? 'Generate a token in MCP Access.' : 'Loading token…'}
+            </p>
+          )}
         </div>
       </DialogContent>
     </Dialog>
