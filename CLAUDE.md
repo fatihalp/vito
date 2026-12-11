@@ -107,7 +107,7 @@ Short summaries of the former `docs/` files. Read the code for details.
 
 ### Server MCP Access
 
-Open **Settings → MCP Access** on the managed server to generate a bearer token. Use **Copy URL and Token** while the new token is visible. Project owners and system administrators can manage one active token per server. Rotating or revoking it invalidates the previous token. Transferring a server revokes its token.
+Open **Settings → MCP Access** on the managed server to generate a bearer token. **Setup** shows Codex, Claude Code, and Antigravity configuration. Use **Show Token** to reveal the active token and **Copy URL and Token** to copy both values. Tokens issued before encrypted storage need a one-time rotation to enable reveal. Project owners and system administrators can manage one active token per server. Rotating or revoking a token invalidates it. Transferring a server revokes its token.
 
 Add the following entry to your local `~/.codex/config.toml` and replace the URL with the one copied from Pure. Keep token values out of chat and version control.
 

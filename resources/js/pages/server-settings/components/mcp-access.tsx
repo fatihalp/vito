@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useDialog } from '@/hooks/use-dialog';
 import { requestErrorMessage } from '@/lib/request-error';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
@@ -25,6 +26,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
   const [token, setToken] = useState<string>();
   const [processing, setProcessing] = useState(false);
   const { copy } = useClipboard();
+  const dialog = useDialog();
 
   const updateToken = async (method: 'put' | 'delete') => {
     setProcessing(true);
@@ -55,6 +57,16 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
           <CardTitle className="text-sm font-semibold">MCP Access</CardTitle>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-haspopup="dialog"
+            disabled={processing}
+            onClick={() => dialog.mcpSetup.open({ serverId, url: access.url, tokenId })}
+          >
+            Setup
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -95,8 +107,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
         </div>
 
         {token && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-muted-foreground text-xs">Token shown once.</p>
+          <div className="flex justify-end">
             <Button
               type="button"
               variant="outline"

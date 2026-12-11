@@ -15,7 +15,10 @@ class AuthenticateServerMcp
     {
         $secret = $request->bearerToken();
         $token = is_string($secret) && preg_match('/\Avito_mcp_[a-f0-9]{64}\z/', $secret)
-            ? ServerMcpToken::query()->with(['server.project', 'user'])->where('server_id', $request->route('server'))->first()
+            ? ServerMcpToken::query()
+                ->with(['server.project', 'user'])
+                ->where('server_id', $request->route('server'))
+                ->first(['id', 'server_id', 'project_id', 'user_id', 'token_hash'])
             : null;
 
         if (! $token || ! hash_equals($token->token_hash, hash('sha256', $secret))

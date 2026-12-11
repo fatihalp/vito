@@ -59,6 +59,7 @@ const ProjectForm = lazy(() => import('@/pages/projects/components/project-form'
 const ProjectUsers = lazy(() => import('@/pages/projects/components/users'));
 const CleanupCommandsDialog = lazy(() => import('@/pages/monitoring/components/cleanup-commands-dialog'));
 const ConnectSshDialog = lazy(() => import('@/pages/servers/components/connect-ssh-dialog'));
+const McpSetupDialog = lazy(() => import('@/pages/server-settings/components/mcp-setup-dialog'));
 
 export type DialogControlProps = { open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -69,6 +70,7 @@ const UserForm = lazy(() => import('@/pages/users/components/user-form'));
 export const dialogs = {
   cleanupCommands: CleanupCommandsDialog,
   connectSsh: ConnectSshDialog,
+  mcpSetup: McpSetupDialog,
   userForm: UserForm,
   logViewer: LogViewerDialog,
   confirm: ConfirmationDialog,
