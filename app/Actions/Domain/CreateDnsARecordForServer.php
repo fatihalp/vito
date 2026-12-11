@@ -29,11 +29,18 @@ class CreateDnsARecordForServer
             ]);
         }
 
+        if ($dnsProvider->project_id !== null && $dnsProvider->project_id !== $server->project_id) {
+            throw ValidationException::withMessages([
+                'dns_provider_id' => ['This DNS provider does not belong to the server project.'],
+            ]);
+        }
+
         if (empty($server->ip)) {
             return;
         }
 
         $domain = Domain::where('dns_provider_id', $dnsProvider->id)
+            ->where('project_id', $server->project_id)
             ->where('provider_domain_id', (string) $input['provider_domain_id'])
             ->first();
 
@@ -43,6 +50,14 @@ class CreateDnsARecordForServer
 
         if (! $domain) {
             return;
+        }
+
+        $hostname = strtolower(rtrim($domainName, '.'));
+        $zone = strtolower($domain->domain);
+        if ($hostname !== $zone && ! str_ends_with($hostname, '.'.$zone)) {
+            throw ValidationException::withMessages([
+                'provider_domain_id' => ['The hostname does not belong to the selected DNS zone.'],
+            ]);
         }
 
         try {
