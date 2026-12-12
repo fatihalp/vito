@@ -16,7 +16,7 @@ class AddDomain
     
     public function add(User $user, Project $project, array $input, ?string $hostname = null): Domain
     {
-        $this->validate($input);
+        $this->validate($project, $input);
 
         $dnsProvider = DNSProvider::getByProjectId($project->id, $user)->findOrFail($input['dns_provider_id']);
 
@@ -62,7 +62,7 @@ class AddDomain
         }
     }
 
-    private function validate(array $input): void
+    private function validate(Project $project, array $input): void
     {
         $rules = [
             'dns_provider_id' => [
@@ -72,9 +72,9 @@ class AddDomain
             'provider_domain_id' => [
                 'required',
                 'string',
-                Rule::unique('domains', 'provider_domain_id')->where(function ($query) use ($input) {
-                    return $query->where('dns_provider_id', $input['dns_provider_id'] ?? null);
-                }),
+                Rule::unique('domains', 'provider_domain_id')
+                    ->where('dns_provider_id', $input['dns_provider_id'] ?? null)
+                    ->where('project_id', $project->id),
             ],
         ];
 

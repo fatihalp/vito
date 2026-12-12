@@ -98,11 +98,18 @@ class CreateDnsARecordForServer
 
         if (count($matches) > 1) {
             throw ValidationException::withMessages([
-                'record' => 'Multiple A or CNAME records exist for this hostname. Choose which record to update in DNS management.',
+                'record' => 'Multiple A or CNAME records exist for this hostname. Review them in DNS management.',
             ]);
         }
 
         $existing = $matches[0] ?? null;
+
+        if ($existing !== null && $existing['type'] === 'CNAME') {
+            throw ValidationException::withMessages([
+                'record' => 'A CNAME record already exists for this hostname. Review it in DNS management before creating an A record.',
+            ]);
+        }
+
         $input = [
             'type' => 'A',
             'name' => $hostname,
