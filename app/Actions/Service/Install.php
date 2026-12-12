@@ -7,6 +7,7 @@ use App\Jobs\Service\InstallJob;
 use App\Models\Server;
 use App\Models\Service;
 use App\Services\NodeJS\NodeJS;
+use App\Services\Rust\Rust;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -52,7 +53,7 @@ class Install
             }
 
             $upgradeFrom = (int) $service->version;
-        } elseif ($name === NodeJS::id()) {
+        } elseif (in_array($name, [NodeJS::id(), Rust::id()], true)) {
             $service = $server->services()->where('name', $name)->where('type', $input['type'])
                 ->where('version', $input['version'])->where('status', ServiceStatus::INSTALLATION_FAILED)
                 ->lockForUpdate()->first();

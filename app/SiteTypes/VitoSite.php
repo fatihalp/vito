@@ -200,7 +200,7 @@ class VitoSite extends PHPSite
 
         $this->ensureEnvironmentFile($config, $log);
 
-        $commands = $config['commands'] ?? [];
+        $commands = $config['commands'] ?? (array) ($config['install'] ?? []);
         if (! empty($commands)) {
             $this->applyDeploymentScript($commands);
         }
@@ -296,45 +296,33 @@ class VitoSite extends PHPSite
             return $this->resolvedVitoConfig = $typeDataConfig;
         }
 
-        $diskConfig = [];
-        try {
-            $sitePath = escapeshellarg($this->site->path);
+        $sitePath = escapeshellarg($this->site->path);
+        $git = app(Git::class);
+        $git->setRemote($this->site);
+        $git->fetchOrigin($this->site);
+        $this->site->server->ssh($this->site->user)->exec(
+            view('ssh.git.sync-installation-branch', [
+                'path' => $sitePath,
+                'branch' => escapeshellarg((string) $this->site->branch),
+                'remoteRef' => escapeshellarg('refs/remotes/origin/'.$this->site->branch),
+            ]),
+            'sync-installation-branch',
+            $this->site->id,
+        );
 
-            if ($this->repositoryAlreadyCloned()) {
-                try {
-                    app(Git::class)->fetchOrigin($this->site);
-                    app(Git::class)->checkout($this->site);
-                    $this->site->server->ssh($this->site->user)->exec(
-                        "cd {$sitePath} && git reset --hard origin/".escapeshellarg((string) $this->site->branch)
-                    );
-                } catch (Throwable) {
-                }
-            }
-
-            $output = trim($this->site->server->ssh($this->site->user)->exec(
-                "if [ -f {$sitePath}/vito.json ]; then cat {$sitePath}/vito.json; elif [ -f {$sitePath}/.vito.json ]; then cat {$sitePath}/.vito.json; fi"
-            ));
-
-            if (! empty($output)) {
-                $decoded = json_decode($output, true);
-                if (is_array($decoded)) {
-                    $diskConfig = $decoded;
-                }
-            }
-        } catch (Throwable $e) {
-            Log::warning("Failed to read vito.json from server for site #{$this->site->id}: {$e->getMessage()}");
+        $output = trim($this->site->server->ssh($this->site->user)->exec(
+            "cd {$sitePath} && if git cat-file -e HEAD:vito.json 2>/dev/null; then git show HEAD:vito.json; elif git cat-file -e HEAD:.vito.json 2>/dev/null; then git show HEAD:.vito.json; else echo '{}'; fi"
+        ));
+        $diskConfig = json_decode($output, true);
+        if (! is_array($diskConfig)) {
+            throw new RuntimeException('The repository Vito configuration contains invalid JSON.');
         }
 
-        $merged = ! empty($diskConfig) ? array_replace($typeDataConfig, $diskConfig) : $typeDataConfig;
-        if (! empty($merged)) {
-            if (! empty($diskConfig) && $merged !== $typeDataConfig) {
-                $this->site->jsonUpdate('type_data', 'vito_config', $merged);
-            }
-
-            return $this->resolvedVitoConfig = $merged;
+        if ($diskConfig !== $typeDataConfig) {
+            $this->site->jsonUpdate('type_data', 'vito_config', $diskConfig);
         }
 
-        return $this->resolvedVitoConfig = [];
+        return $this->resolvedVitoConfig = $diskConfig;
     }
 
     private function ensureEnvironmentFile(array $config, ?ServerLog $log = null): void
@@ -347,9 +335,10 @@ class VitoSite extends PHPSite
                 $this->site->id
             );
 
-            if (! empty($config['environment']) && is_array($config['environment'])) {
+            $environment = $config['environment'] ?? $config['env'] ?? [];
+            if (is_array($environment) && $environment !== []) {
                 $envLines = [];
-                foreach ($config['environment'] as $key => $val) {
+                foreach ($environment as $key => $val) {
                     $envLines[] = escapeshellarg("{$key}={$val}");
                 }
                 $appendCmd = 'echo '.implode(' >> '.$sitePath.'/.env && echo ', $envLines).' >> '.$sitePath.'/.env';

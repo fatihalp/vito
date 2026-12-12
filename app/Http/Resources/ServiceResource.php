@@ -24,6 +24,7 @@ class ServiceResource extends JsonResource
             'version' => $this->version,
             'installed_version' => $this->installed_version,
             'unit' => $this->unit,
+            'can_be_managed' => $handler?->canBeManaged() ?? false,
             'status' => $this->status->getText(),
             'status_color' => $this->status->getColor(),
             'icon' => config('core.service_icons')[$this->name] ?? '',

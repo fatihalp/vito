@@ -19,6 +19,7 @@ export interface Service {
   version: string;
   installed_version?: string;
   unit: number;
+  can_be_managed: boolean;
   is_default: boolean;
   status: string;
   status_color: 'gray' | 'success' | 'info' | 'warning' | 'danger';

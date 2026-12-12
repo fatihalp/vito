@@ -68,8 +68,9 @@ export default function SiteSettings() {
     site: Site;
     canUpdateName: boolean;
     sourceControl?: SourceControl;
+    currentBranch?: string | null;
   }>();
-  const site = page.props.site;
+  const { site, currentBranch } = page.props;
   const supportsBasicAuth = site.webserver === 'nginx' || site.webserver === 'caddy';
 
   return (
@@ -141,6 +142,11 @@ export default function SiteSettings() {
                 </ChangeBranch>
               ) : (
                 <Value>-</Value>
+              )}
+              {currentBranch && currentBranch !== site.branch && (
+                <Badge variant="warning" className="max-w-full overflow-hidden" title={`On server: ${currentBranch}`}>
+                  <span className="truncate">On server: {currentBranch}</span>
+                </Badge>
               )}
             </Field>
           </Section>

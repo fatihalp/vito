@@ -29,5 +29,5 @@ interface ProcessManager extends ServiceInterface
 
     public function getLogs(string $user, string $logPath, int $lines = 100): string;
 
-    public function clearLogs(string $user, string $logPath): void;
+    public function clearLogs(Worker $worker): void;
 }

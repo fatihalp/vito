@@ -26,6 +26,6 @@ class GetWorkerLogs
 
         $handler = $service->handler();
 
-        $handler->clearLogs($worker->user, $worker->getLogFile());
+        $handler->clearLogs($worker);
     }
 }

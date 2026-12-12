@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Site\AttachSourceControl;
 use App\Actions\Site\DeleteSite;
+use App\Actions\Site\GetCurrentBranch;
 use App\Actions\Site\PreviewVhost;
 use App\Actions\Site\UpdateBasicAuth;
 use App\Actions\Site\UpdateBranch;
@@ -61,6 +62,9 @@ class SiteSettingController extends Controller
         return Inertia::render('site-settings/index', [
             'sourceControl' => $site->sourceControl ? SourceControlResource::make($site->sourceControl) : null,
             'canUpdateName' => $request->user()->can('update', [$site, $server]),
+            'currentBranch' => filled($site->branch)
+                ? Inertia::defer(fn (): ?string => app(GetCurrentBranch::class)->get($site), rescue: true)
+                : null,
         ]);
     }
 

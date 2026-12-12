@@ -293,6 +293,21 @@ export default function CreateSitePage({
     );
   };
 
+  const domainField = (
+    <FormField>
+      <DomainPicker
+        value={domainPickerValue}
+        onChange={handleDomainChange}
+        serverIp={server?.ip}
+        error={form.errors.domain}
+      />
+      <InputError message={form.errors.dns_provider_id} />
+      <InputError message={form.errors.provider_domain_id} />
+      <InputError message={form.errors.create_dns_record} />
+      <InputError message={form.errors.dns_record_proxied} />
+    </FormField>
+  );
+
   const backRoute = isServerContext
     ? `/servers/${server!.id}/sites`
     : "/sites";
@@ -533,14 +548,7 @@ export default function CreateSitePage({
                             </div>
                           </div>
 
-                          <FormField>
-                            <DomainPicker
-                              value={domainPickerValue}
-                              onChange={handleDomainChange}
-                              serverIp={server?.ip}
-                              error={form.errors.domain}
-                            />
-                          </FormField>
+                          {domainField}
                         </>
                       )}
                     </>
@@ -558,14 +566,7 @@ export default function CreateSitePage({
                         </FormField>
                       )}
 
-                      <FormField>
-                        <DomainPicker
-                          value={domainPickerValue}
-                          onChange={handleDomainChange}
-                          serverIp={server?.ip}
-                          error={form.errors.domain}
-                        />
-                      </FormField>
+                      {domainField}
 
                       {supportsSourceControl && (
                         <div className="space-y-3 rounded-xl border bg-muted/15 p-4">

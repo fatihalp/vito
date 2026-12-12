@@ -26,7 +26,7 @@ export default function ServiceActions({ service, offline }: { service: Service;
           <TableActionTrigger />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          {!failedNode && (
+          {!failedNode && service.can_be_managed && (
             <>
               <Action type="start" service={service} />
               <Action type="stop" service={service} />

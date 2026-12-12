@@ -118,6 +118,17 @@ class Git
         );
     }
 
+    public function currentBranch(Site $site): ?string
+    {
+        $branch = trim($site->server->ssh($site->user)->exec(
+            view('ssh.git.current-branch', ['path' => escapeshellarg($site->path)]),
+            timeout: 5,
+            outputLimit: 4096,
+        ));
+
+        return $branch !== '' ? $branch : null;
+    }
+
     public function lastCommit(Site $site, ?string $path = null): ?array
     {
         $targetPath = $path ?? $site->path;

@@ -15,6 +15,7 @@ use App\Services\NodeJS\NodeJS;
 use App\Services\PHP\PHP;
 use App\Services\ProcessManager\Supervisor;
 use App\Services\Redis\Redis;
+use App\Services\Rust\Rust;
 use App\Services\Valkey\Valkey;
 use App\Services\VPN\WireGuard;
 use App\Services\Webserver\Caddy;
@@ -37,6 +38,7 @@ class ServiceTypeServiceProvider extends ServiceProvider
         $this->logAnalysis();
         $this->php();
         $this->node();
+        $this->rust();
         $this->vpn();
     }
 
@@ -292,6 +294,16 @@ class ServiceTypeServiceProvider extends ServiceProvider
                 '24',
                 '22',
             ])
+            ->register();
+    }
+
+    private function rust(): void
+    {
+        RegisterServiceType::make(Rust::id())
+            ->type(Rust::type())
+            ->label('Rust')
+            ->handler(Rust::class)
+            ->versions(['stable'])
             ->register();
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Tables;
 
+use App\Models\DNSProvider;
 use Forjed\InertiaTable\Column;
 use Forjed\InertiaTable\Columns\ActionsColumn;
 use Forjed\InertiaTable\Columns\BadgeColumn;
@@ -14,7 +15,7 @@ class DnsProviderTable extends Table
     protected function query(): void
     {
         $this->perPage = config('web.pagination_size');
-        $this->query->latest();
+        $this->query->with('user:id,name')->latest();
     }
 
     protected function columns(): array
@@ -30,6 +31,9 @@ class DnsProviderTable extends Table
             Column::data('global', fn ($m) => $m->project_id === null),
             Column::data('connected'),
             Column::data('editable_data', fn ($m) => $m->editableDataFor(user())),
+            TextColumn::make('created_by', 'Created by')
+                ->value(fn (DNSProvider $dnsProvider): ?string => $dnsProvider->user?->name)
+                ->fallback('-'),
             DateTimeColumn::make('created_at', 'Created at')->sortable()->toLocal(),
             Column::make('id', 'ID')->sortable(),
             ActionsColumn::make(),
