@@ -69,9 +69,10 @@ function WorkerLogContent() {
 
   const query = useQuery({
     queryKey: ['workerLog', worker.id, lines],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const response = await axios.get(`/servers/${server.id}/workers/${worker.id}/logs`, {
         params: { lines },
+        signal,
       });
       return {
         logs: (response.data.logs ?? '') as string,
@@ -125,6 +126,9 @@ function WorkerLogContent() {
       confirmLabel: 'Clear logs',
       method: 'post',
       url: `/servers/${server.id}/workers/${worker.id}/clear-logs`,
+      onSuccess: () => {
+        void query.refetch();
+      },
     });
   };
 

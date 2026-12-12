@@ -6,6 +6,7 @@ use App\DTOs\ServiceLog;
 use App\Enums\WorkerStatus;
 use App\Models\Worker;
 use App\Services\HasLogs;
+use Illuminate\Validation\ValidationException;
 
 class Supervisor extends AbstractProcessManager implements HasLogs
 {
@@ -203,10 +204,22 @@ class Supervisor extends AbstractProcessManager implements HasLogs
         );
     }
 
-    public function clearLogs(string $user, string $logPath): void
+    public function clearLogs(Worker $worker): void
     {
+        $id = (int) $worker->id;
+        $process = "{$id}:{$id}_00";
+        $processes = $this->statuses()[$id] ?? [];
+
+        if (! isset($processes[$process])) {
+            throw ValidationException::withMessages(['worker' => 'The worker was not found in Supervisor.']);
+        }
+
         $this->service->server->ssh()->exec(
-            'sudo truncate -s 0 '.escapeshellarg($logPath)
+            view('ssh.services.process-manager.supervisor.clear-worker-logs', [
+                'process' => $process,
+                'reopen' => (int) $worker->numprocs === 1 && count($processes) === 1 && $processes[$process]['state'] === 'RUNNING',
+                'logFile' => $worker->getLogFile(),
+            ])
         );
     }
 
