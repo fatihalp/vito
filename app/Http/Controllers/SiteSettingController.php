@@ -61,6 +61,7 @@ class SiteSettingController extends Controller
 
         return Inertia::render('site-settings/index', [
             'sourceControl' => $site->sourceControl ? SourceControlResource::make($site->sourceControl) : null,
+            'repositoryUrl' => fn (): ?string => $site->getRepositoryWebUrl(),
             'canUpdateName' => $request->user()->can('update', [$site, $server]),
             'currentBranch' => filled($site->branch)
                 ? Inertia::defer(fn (): ?string => app(GetCurrentBranch::class)->get($site), rescue: true)

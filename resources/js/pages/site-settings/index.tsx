@@ -6,7 +6,7 @@ import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import ServerLayout from '@/layouts/server/layout';
 import SiteBanners from '@/components/site-banners';
-import { PencilIcon, SlidersHorizontalIcon, TriangleAlertIcon } from 'lucide-react';
+import { ExternalLinkIcon, PencilIcon, SlidersHorizontalIcon, TriangleAlertIcon } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import DateTime from '@/components/date-time';
@@ -68,9 +68,10 @@ export default function SiteSettings() {
     site: Site;
     canUpdateName: boolean;
     sourceControl?: SourceControl;
+    repositoryUrl: string | null;
     currentBranch?: string | null;
   }>();
-  const { site, currentBranch } = page.props;
+  const { site, currentBranch, repositoryUrl } = page.props;
   const supportsBasicAuth = site.webserver === 'nginx' || site.webserver === 'caddy';
 
   return (
@@ -127,7 +128,17 @@ export default function SiteSettings() {
               )}
             </Field>
             <Field label="Repository">
-              {site.source_control_id ? (
+              {repositoryUrl ? (
+                <a
+                  href={repositoryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-foreground inline-flex min-w-0 items-center gap-1.5 font-medium underline underline-offset-2"
+                >
+                  <span className="truncate">{site.repository}</span>
+                  <ExternalLinkIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                </a>
+              ) : site.source_control_id ? (
                 <ChangeSourceControl site={site}>
                   <EditButton>{site.repository || '-'}</EditButton>
                 </ChangeSourceControl>
