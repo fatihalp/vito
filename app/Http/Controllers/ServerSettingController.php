@@ -27,7 +27,7 @@ class ServerSettingController extends Controller
         $mcpAccess = request()->user()->can('manageMcp', $server) ? [
             'url' => route('servers.mcp', $server),
             'token_id' => $server->mcpToken()->value('id'),
-            'tools' => ManagedServer::toolSummaries(),
+            'tool_categories' => ManagedServer::toolCategories(),
         ] : null;
 
         return Inertia::render('server-settings/index', ['mcpAccess' => $mcpAccess]);

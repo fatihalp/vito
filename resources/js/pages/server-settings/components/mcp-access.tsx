@@ -11,16 +11,15 @@ import { CopyIcon, KeyRoundIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-export type McpTool = {
+export type McpToolCategory = {
   name: string;
-  description: string;
-  read_only: boolean;
+  tools: { name: string; read_only: boolean }[];
 };
 
 export type McpAccessSettings = {
   url: string;
   token_id: number | null;
-  tools: McpTool[];
+  tool_categories: McpToolCategory[];
 };
 
 type TokenResponse = {
@@ -70,7 +69,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
             size="sm"
             aria-haspopup="dialog"
             disabled={processing}
-            onClick={() => dialog.mcpSetup.open({ serverId, url: access.url, tokenId, tools: access.tools })}
+            onClick={() => dialog.mcpSetup.open({ serverId, url: access.url, tokenId, toolCategories: access.tool_categories })}
           >
             Setup
           </Button>
