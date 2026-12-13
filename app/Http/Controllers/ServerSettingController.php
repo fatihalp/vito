@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Server\EditServer;
+use App\Mcp\ManagedServer;
 use App\Models\Server;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class ServerSettingController extends Controller
         $mcpAccess = request()->user()->can('manageMcp', $server) ? [
             'url' => route('servers.mcp', $server),
             'token_id' => $server->mcpToken()->value('id'),
+            'tools' => ManagedServer::toolSummaries(),
         ] : null;
 
         return Inertia::render('server-settings/index', ['mcpAccess' => $mcpAccess]);

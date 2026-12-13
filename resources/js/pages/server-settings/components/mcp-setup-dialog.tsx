@@ -1,10 +1,12 @@
 import CopyableField from '@/components/copyable-field';
 import type { DialogControlProps } from '@/components/dialogs/registry';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { requestErrorMessage } from '@/lib/request-error';
+import type { McpTool } from '@/pages/server-settings/components/mcp-access';
 import axios from 'axios';
 import { CopyIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -13,11 +15,12 @@ type McpSetupDialogProps = DialogControlProps & {
   serverId: number;
   url: string;
   tokenId: number | null;
+  tools: McpTool[];
 };
 
 type TokenResult = { endpoint: string; token?: string; error?: string };
 
-export default function McpSetupDialog({ serverId, url, tokenId, open, onOpenChange }: McpSetupDialogProps) {
+export default function McpSetupDialog({ serverId, url, tokenId, tools, open, onOpenChange }: McpSetupDialogProps) {
   const [result, setResult] = useState<TokenResult>();
   const { copy } = useClipboard();
   const endpoint = tokenId === null ? null : `/servers/${serverId}/settings/mcp-token/${tokenId}/reveal`;
@@ -109,6 +112,21 @@ export default function McpSetupDialog({ serverId, url, tokenId, open, onOpenCha
               {endpoint === null ? 'Generate a token in MCP Access.' : 'Loading token…'}
             </p>
           )}
+
+          <section aria-labelledby="mcp-tools-heading" className="flex min-w-0 flex-col gap-2">
+            <h3 id="mcp-tools-heading" className="text-sm font-medium">Available Tools</h3>
+            <ul className="divide-y rounded-md border">
+              {tools.map((tool) => (
+                <li key={tool.name} className="flex min-w-0 flex-col gap-1 px-3 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <code className="text-xs font-medium">{tool.name}</code>
+                    <Badge variant={tool.read_only ? 'gray' : 'warning'}>{tool.read_only ? 'Read only' : 'Makes changes'}</Badge>
+                  </div>
+                  <p className="text-muted-foreground text-xs">{tool.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </DialogContent>
     </Dialog>
