@@ -24,7 +24,6 @@ import ChangeSourceControl from '@/pages/site-settings/components/source-control
 import AttachSourceControl from '@/pages/site-settings/components/attach-source-control';
 import SiteName from '@/pages/site-settings/components/site-name';
 import BasicAuth from '@/pages/site-settings/components/basic-auth';
-import StatsToggle from '@/pages/site-settings/components/stats-toggle';
 import WebDirectory from './components/web-directory';
 import { useDialog } from '@/hooks/use-dialog';
 
@@ -72,7 +71,6 @@ export default function SiteSettings() {
     currentBranch?: string | null;
   }>();
   const { site, currentBranch, repositoryUrl } = page.props;
-  const supportsBasicAuth = site.webserver === 'nginx' || site.webserver === 'caddy';
 
   return (
     <ServerLayout>
@@ -194,20 +192,11 @@ export default function SiteSettings() {
                 <EditButton>Template</EditButton>
               </VHost>
             </Field>
-            {supportsBasicAuth && (
-              <Field label="Basic auth">
-                <BasicAuth site={site}>
-                  <EditButton>{site.basic_auth?.enabled ? `Enabled (${site.basic_auth.users.length})` : 'Disabled'}</EditButton>
-                </BasicAuth>
-              </Field>
-            )}
-            {page.props.server.services['log_analysis'] && (
-              <Field label="Statistics">
-                <StatsToggle site={site}>
-                  <EditButton>{site.stats_enabled ? 'Enabled' : 'Disabled'}</EditButton>
-                </StatsToggle>
-              </Field>
-            )}
+            <Field label="Basic auth">
+              <BasicAuth site={site}>
+                <EditButton>{site.basic_auth?.enabled ? `Enabled (${site.basic_auth.users.length})` : 'Disabled'}</EditButton>
+              </BasicAuth>
+            </Field>
             <Field label="PHP">
               {site.php_version ? (
                 <>

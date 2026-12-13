@@ -44,7 +44,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   fail2ban: 'Security',
   process_manager: 'Process Manager',
   monitoring: 'Monitoring',
-  log_analysis: 'Log Analysis',
 };
 
 function getServiceIcon(type: string) {
@@ -65,7 +64,6 @@ function getServiceIcon(type: string) {
     case 'process_manager':
       return ListEndIcon;
     case 'monitoring':
-    case 'log_analysis':
       return ActivityIcon;
     default:
       return CpuIcon;
@@ -169,7 +167,7 @@ export default function InstallService({ name, children }: { name?: string; chil
           <div className="relative">
             <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search services (e.g. PHP, Nginx, MySQL, Redis, Node)..."
+              placeholder="Search services (e.g. PHP, Nginx, PostgreSQL, Redis, Node)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-8 text-xs pl-8 bg-background"

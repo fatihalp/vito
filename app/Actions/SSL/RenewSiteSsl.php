@@ -15,12 +15,6 @@ class RenewSiteSsl
     
     public function renew(Site $site): void
     {
-        if (! $site->webserver()->createsSiteSSLs()) {
-            throw ValidationException::withMessages([
-                'ssl' => 'This webserver does not manage site-level SSL certificates.',
-            ]);
-        }
-
         $ssl = $site->ssls()
             ->where('type', SslType::LETSENCRYPT)
             ->where('status', SslStatus::CREATED)

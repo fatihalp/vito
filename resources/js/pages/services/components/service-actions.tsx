@@ -1,7 +1,6 @@
 import { TableActionTrigger } from '@/components/table-action-trigger';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Action } from '@/pages/services/components/action';
-import { ResyncStats } from '@/pages/services/components/resync-stats';
 import Uninstall from '@/pages/services/components/uninstall';
 import Networking from '@/pages/services/components/networking';
 import ConfigFile from '@/pages/services/components/config-file';
@@ -19,6 +18,8 @@ export default function ServiceActions({ service, offline }: { service: Service;
   const latestNodeVersion = configs?.service.services.nodejs?.versions[0];
   const canUpgradeNode = !offline && isNode && (service.status === 'ready' || failedNode)
     && latestNodeVersion && Number(latestNodeVersion) > Number(service.version);
+  if (!service.is_supported) return null;
+
   return (
     <div className="flex items-center gap-2">
       <DropdownMenu modal={false}>
@@ -74,12 +75,6 @@ export default function ServiceActions({ service, offline }: { service: Service;
             <>
               <DropdownMenuSeparator />
               <Networking service={service} />
-            </>
-          )}
-          {service.type === 'log_analysis' && (
-            <>
-              <DropdownMenuSeparator />
-              <ResyncStats service={service} />
             </>
           )}
           {service.type === 'webserver' && service.name === 'nginx' && (

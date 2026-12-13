@@ -2,7 +2,6 @@
 
 namespace App\Services\Webserver;
 
-use App\Enums\SslMethod;
 use App\Models\Site;
 use App\Models\Ssl;
 use App\Services\ServiceInterface;
@@ -24,16 +23,4 @@ interface Webserver extends ServiceInterface
     public function setupSSL(Ssl $ssl): void;
 
     public function removeSSL(Ssl $ssl): void;
-
-    public function createsSiteSSLs(): bool;
-
-    
-    public function siteDefaults(): array;
-
-    public function canConfigureSSL(): bool;
-
-    
-    public function allowedSslMethods(): ?array;
-
-    public function defaultSslMethod(): SslMethod;
 }

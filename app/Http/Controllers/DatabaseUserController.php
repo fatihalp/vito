@@ -37,16 +37,10 @@ class DatabaseUserController extends Controller
     {
         $this->authorize('viewAny', [DatabaseUser::class, $server]);
 
-        
-        $handler = $server->database()->handler();
-
         return Inertia::render('database-users/index', [
             'replicaOf' => $this->replicaOf($server),
             'databases' => DatabaseResource::collection($server->databases()->get()),
-            'usesHost' => $handler->usesHost(),
-            'databaseUsers' => DatabaseUserTable::make($server->databaseUsers())
-                ->withHost($handler->usesHost())
-                ->paginate(),
+            'databaseUsers' => DatabaseUserTable::make($server->databaseUsers())->paginate(),
         ]);
     }
 

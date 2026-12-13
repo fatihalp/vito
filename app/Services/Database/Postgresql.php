@@ -28,11 +28,6 @@ class Postgresql extends AbstractDatabase implements HasLogs, SupportsNetworking
 
     protected bool $removeLastRow = true;
 
-    public function usesHost(): bool
-    {
-        return false;
-    }
-
     public function getDatabaseSizes(): array
     {
         $output = $this->service->server->ssh()->exec(

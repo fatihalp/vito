@@ -20,14 +20,12 @@ import { asRow } from '@/lib/inertia-table';
 type Page = {
   server: Server;
   databaseUsers: InertiaTableData;
-  usesHost: boolean;
   replicaOf?: { server_id: number; name: string | null } | null;
 };
 
 export default function DatabaseUsers() {
   const page = usePage<Page>();
   const dialog = useDialog();
-  const usesHost = page.props.usesHost;
 
   return (
     <ServerLayout>
@@ -59,7 +57,7 @@ export default function DatabaseUsers() {
               Sync
             </Button>
             {!page.props.replicaOf && (
-              <CreateDatabaseUser server={page.props.server.id} usesHost={usesHost}>
+              <CreateDatabaseUser server={page.props.server.id}>
                 <Button>
                   <PlusIcon />
                   <span className="hidden lg:block">Create</span>
@@ -89,7 +87,7 @@ export default function DatabaseUsers() {
         <VitoTable
           tableData={page.props.databaseUsers}
           actions={(row: Row) => {
-            const databaseUser = asRow<DatabaseUser>(row, ['id', 'username', 'server_id', 'permission', 'databases', 'host']);
+            const databaseUser = asRow<DatabaseUser>(row, ['id', 'username', 'server_id', 'permission', 'databases']);
             return (
               <div className="flex items-center gap-2">
                 <DropdownMenu modal={false}>
@@ -97,7 +95,7 @@ export default function DatabaseUsers() {
                     <TableActionTrigger />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start">
-                    <DropdownMenuItem onSelect={() => dialog.databaseUserEdit.open({ databaseUser, usesHost })}>Edit</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => dialog.databaseUserEdit.open({ databaseUser })}>Edit</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => dialog.databaseUserLink.open({ databaseUser })}>Link</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

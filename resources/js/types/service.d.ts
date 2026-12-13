@@ -19,6 +19,7 @@ export interface Service {
   version: string;
   installed_version?: string;
   unit: number;
+  is_supported: boolean;
   can_be_managed: boolean;
   is_default: boolean;
   status: string;

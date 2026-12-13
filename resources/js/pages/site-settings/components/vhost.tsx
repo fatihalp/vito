@@ -9,7 +9,7 @@ import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { EyeIcon, LoaderCircleIcon, RotateCcwIcon } from 'lucide-react';
-import { registerCaddyLanguage, registerNginxLanguage } from '@/lib/editor';
+import { registerNginxLanguage } from '@/lib/editor';
 import { Site } from '@/types/site';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { StatusRipple } from '@/components/status-ripple';
@@ -95,7 +95,6 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
   useEffect(() => {
     if (monaco) {
       registerNginxLanguage(monaco);
-      registerCaddyLanguage(monaco);
     }
   }, [monaco]);
 
@@ -110,7 +109,7 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
         <Form id="update-vhost-form" className="h-full" onSubmit={submit}>
           {query.isSuccess ? (
             <Editor
-              defaultLanguage={site.webserver}
+              defaultLanguage="nginx"
               value={form.data.template}
               className="h-full"
               onChange={(value) => form.setData('template', value ?? '')}
@@ -179,7 +178,7 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
           </DialogHeader>
           <div className="min-h-0 flex-1">
             <Editor
-              defaultLanguage={site.webserver}
+              defaultLanguage="nginx"
               value={previewContent}
               className="h-full"
               options={{

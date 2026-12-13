@@ -99,7 +99,7 @@ class ManageStorageMigration
             ManageStorageMigrationDatabase::forgetAccessCheck($storageMigration);
 
             throw ValidationException::withMessages([
-                'status' => 'Vito cannot reach the scan database on '.($server?->name ?? 'the Vito server').'. Check that PostgreSQL or MySQL is running there and that its firewall allows Vito, then try again.',
+                'status' => 'Vito cannot reach the scan database on '.($server?->name ?? 'the Vito server').'. Check that PostgreSQL is running there and that its firewall allows Vito, then try again.',
             ]);
         }
     }

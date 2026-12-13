@@ -51,8 +51,8 @@ class ServersSeeder extends Seeder
         Service::query()->create([
             'server_id' => $server->id,
             'type' => 'database',
-            'name' => 'mysql',
-            'version' => '8.4',
+            'name' => 'postgresql',
+            'version' => '17',
             'status' => ServiceStatus::READY,
         ]);
     }

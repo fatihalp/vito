@@ -76,13 +76,6 @@ class CreateDatabaseUser
             ],
         ];
 
-        if ($handler->usesHost()) {
-            $rules['host'] = [
-                isset($input['remote']) && $input['remote'] ? 'required' : 'nullable',
-                'regex:/^[A-Za-z0-9%._:\-]*$/',
-            ];
-        }
-
         Validator::make($input, $rules)->validate();
     }
 

@@ -223,11 +223,7 @@ export default function SiteResources() {
 
   const getResourceTitle = (resource: SiteResource) => {
     if (resource.type_value === 'database') {
-      const conn = resource.environment?.DB_CONNECTION;
-      if (conn === 'pgsql' || conn === 'postgresql') return 'PostgreSQL Database';
-      if (conn === 'mysql') return 'MySQL Database';
-      if (conn === 'mariadb') return 'MariaDB Database';
-      return 'Database';
+      return 'PostgreSQL Database';
     }
     if (resource.type_value === 'cache') {
       return 'Redis Cache';

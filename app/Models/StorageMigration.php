@@ -143,17 +143,14 @@ class StorageMigration extends AbstractModel
         }
 
         $server = $this->database?->server;
-        $service = $server?->database();
-        $handler = $service?->handler();
+        $handler = $server?->database()?->handler();
 
         if (! $handler instanceof SupportsNetworking || ! $this->databaseUser) {
             throw new RuntimeException('The scan database of this storage migration is no longer available.');
         }
 
-        $driver = $service->name === 'postgresql' ? 'pgsql' : 'mysql';
-
         config(["database.connections.{$name}" => [
-            ...config("database.connections.{$driver}"),
+            ...config('database.connections.pgsql'),
             'url' => null,
             'unix_socket' => '',
             'host' => $server->is_self ? '127.0.0.1' : $server->ip,

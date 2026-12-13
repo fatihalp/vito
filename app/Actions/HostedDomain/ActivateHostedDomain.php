@@ -62,17 +62,6 @@ class ActivateHostedDomain
 
     private function activateWithLetsEncrypt(HostedDomain $hostedDomain, Site $site): void
     {
-
-        if (! $site->webserver()->createsSiteSSLs()) {
-            $hostedDomain->error = null;
-            $hostedDomain->status = HostedDomainStatus::ACTIVE;
-            $hostedDomain->save();
-
-            $site->webserver()->updateVHost($site);
-
-            return;
-        }
-
         $ssl = $site->ssls()
             ->where('type', SslType::LETSENCRYPT)
             ->where('status', SslStatus::CREATED)

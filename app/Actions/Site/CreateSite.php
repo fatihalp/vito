@@ -7,6 +7,7 @@ use App\Enums\HostedDomainStatus;
 use App\Enums\HostedDomainType;
 use App\Enums\ServerRole;
 use App\Enums\SiteStatus;
+use App\Enums\SslMethod;
 use App\Exceptions\RepositoryNotFound;
 use App\Exceptions\RepositoryPermissionDenied;
 use App\Exceptions\SourceControlIsNotConnected;
@@ -80,11 +81,7 @@ class CreateSite
             
             $site->fill($site->type()->createFields($input));
 
-            
-            $webserver = $server->webserver();
-            
-            $webserverHandler = $webserver->handler();
-            $site->fill($webserverHandler->siteDefaults());
+            $site->ssl_enabled = true;
 
             
             try {
@@ -111,13 +108,11 @@ class CreateSite
             
             $site->save();
 
-            $defaultSslMethod = $webserverHandler->defaultSslMethod();
-
             $site->hostedDomains()->create([
                 'domain' => $site->domain,
                 'type' => HostedDomainType::PRIMARY,
                 'status' => HostedDomainStatus::CREATING,
-                'ssl_method' => $defaultSslMethod,
+                'ssl_method' => SslMethod::NONE,
             ]);
 
             foreach ($input['aliases'] ?? [] as $alias) {
@@ -125,7 +120,7 @@ class CreateSite
                     'domain' => $alias,
                     'type' => HostedDomainType::ALIAS,
                     'status' => HostedDomainStatus::CREATING,
-                    'ssl_method' => $defaultSslMethod,
+                    'ssl_method' => SslMethod::NONE,
                 ]);
             }
 

@@ -306,11 +306,6 @@ class Site extends AbstractModel
         return $this->deploymentScriptFor($this->modernDeploymentEnabled());
     }
 
-    public function statsEnabled(): bool
-    {
-        return ! (bool) ($this->type_data['stats_disabled'] ?? false);
-    }
-
     
     public function workers(): HasMany
     {

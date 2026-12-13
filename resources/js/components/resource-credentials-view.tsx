@@ -56,17 +56,15 @@ export default function ResourceCredentialsView({
   let maskedDeeplinkValue: string | null = null;
 
   if (type === 'database' || environment.DB_CONNECTION || environment.DB_HOST) {
-    const conn = environment.DB_CONNECTION ?? 'pgsql';
     const host = environment.DB_HOST ?? '127.0.0.1';
-    const port = environment.DB_PORT ?? (conn === 'pgsql' || conn === 'postgresql' ? '5432' : '3306');
+    const port = environment.DB_PORT ?? '5432';
     const database = environment.DB_DATABASE ?? '';
     const username = environment.DB_USERNAME ?? '';
     const password = environment.DB_PASSWORD ?? '';
-    const scheme = conn === 'mysql' || conn === 'mariadb' ? 'mysql' : 'postgresql';
 
     deeplinkLabel = 'Deeplink';
-    deeplinkValue = `${scheme}://${encodeURIComponent(username)}:${encodeURIComponent(password)}@${host}:${port}/${database}`;
-    maskedDeeplinkValue = `${scheme}://${encodeURIComponent(username)}:••••••••@${host}:${port}/${database}`;
+    deeplinkValue = `postgresql://${encodeURIComponent(username)}:${encodeURIComponent(password)}@${host}:${port}/${database}`;
+    maskedDeeplinkValue = `postgresql://${encodeURIComponent(username)}:••••••••@${host}:${port}/${database}`;
   } else if (type === 'cache' || environment.REDIS_HOST) {
     const host = environment.REDIS_HOST ?? '127.0.0.1';
     const port = environment.REDIS_PORT ?? '6379';

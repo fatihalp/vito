@@ -163,17 +163,12 @@ class ConnectSiteResource
                     'host' => $this->host($site->server),
                 ], [$database->name]);
 
-            $connection = match ($service->name) {
-                'postgresql' => 'pgsql',
-                default => 'mysql',
-            };
-
             if ($isLocal) {
                 return $this->persist($site, SiteResourceType::DATABASE, $server, null, [
                     'database_id' => $database->id,
                     'database_user_id' => $databaseUser->id,
                 ], [
-                    'DB_CONNECTION' => $connection,
+                    'DB_CONNECTION' => 'pgsql',
                     'DB_HOST' => '127.0.0.1',
                     'DB_PORT' => (string) $handler->networkingPort(),
                     'DB_DATABASE' => $database->name,
@@ -189,7 +184,7 @@ class ConnectSiteResource
                 'database_user_id' => $databaseUser->id,
                 'firewall_rule_id' => $firewallRule?->id,
             ], [
-                'DB_CONNECTION' => $connection,
+                'DB_CONNECTION' => 'pgsql',
                 'DB_HOST' => $this->host($server),
                 'DB_PORT' => (string) $handler->networkingPort(),
                 'DB_DATABASE' => $database->name,

@@ -12,7 +12,7 @@ trait ManagesDatabaseNetworking
     protected function networkingExtraDetails(): array
     {
         return [
-            'requires_remote_users' => $this->usesHost(),
+            'uses_database_users' => true,
         ];
     }
 
@@ -20,8 +20,6 @@ trait ManagesDatabaseNetworking
     {
         return $this->getScriptView($script);
     }
-
-    abstract public function usesHost(): bool;
 
     abstract protected function getScriptView(string $script): string;
 

@@ -33,11 +33,6 @@ abstract class AbstractDatabase extends AbstractService implements Database
         return 'ssh.services.database.'.$this->service->name.'.'.$script;
     }
 
-    public function usesHost(): bool
-    {
-        return true;
-    }
-
     public function databaseUserExists(Server $server, string $username, string $host, ?DatabaseUser $ignore = null): bool
     {
         return $server->databaseUsers()
@@ -126,14 +121,12 @@ abstract class AbstractDatabase extends AbstractService implements Database
     }
 
     
-    public function updateUser(string $username, string $host, ?string $newPassword = null, ?string $newHost = null): void
+    public function updateUser(string $username, string $newPassword): void
     {
         $this->service->server->ssh()->exec(
             view($this->getScriptView('update-user'), [
                 'username' => $username,
-                'host' => $host,
                 'newPassword' => $newPassword,
-                'newHost' => $newHost,
             ]),
             'update-user'
         );

@@ -22,15 +22,8 @@ import type { InertiaTableData, CellRenderProps, Row } from '@forjedio/inertia-t
 function CertificateCell({ row }: { row: HostedDomain }) {
   const ssl = row.ssl as { id: number; type: string; domains: string[]; expires_at: string } | null;
   const { ssl_method } = row;
-  const { site } = usePage<{ site: Site }>().props;
-  const createsSiteSSLs = site.webserver_creates_site_ssls;
-  const webserverName = site.webserver.charAt(0).toUpperCase() + site.webserver.slice(1);
 
-  if (ssl_method === 'letsencrypt' && !createsSiteSSLs) {
-    return <Badge variant="outline">{webserverName} Managed SSL</Badge>;
-  }
-
-  if (ssl_method === 'letsencrypt' && createsSiteSSLs && ssl?.id) {
+  if (ssl_method === 'letsencrypt' && ssl?.id) {
     return (
       <TooltipProvider>
         <Tooltip>
@@ -88,7 +81,6 @@ export default function HostedDomains() {
   }>();
   const dialog = useDialog();
 
-  const sslLocked = !page.props.site.can_configure_ssl;
   const domainsCount = (page.props.hostedDomains as unknown as { total?: number })?.total ?? page.props.site.counts?.domains;
 
   return (
@@ -112,16 +104,14 @@ export default function HostedDomains() {
               <DropdownMenuContent align="end">
                 {page.props.site.ssl_enabled ? (
                   <DropdownMenuItem
-                    disabled={sslLocked}
-                    onClick={() => !sslLocked && router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/disable-ssl`)}
+                    onClick={() => router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/disable-ssl`)}
                   >
                     <LockOpenIcon />
                     Disable SSL
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem
-                    disabled={sslLocked}
-                    onClick={() => !sslLocked && router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/enable-ssl`)}
+                    onClick={() => router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/enable-ssl`)}
                   >
                     <LockIcon />
                     Enable SSL
@@ -129,9 +119,8 @@ export default function HostedDomains() {
                 )}
                 {page.props.site.force_ssl ? (
                   <DropdownMenuItem
-                    disabled={sslLocked}
                     onClick={() =>
-                      !sslLocked && router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/settings/toggle-force-ssl`, { enabled: !page.props.site.force_ssl })
+                      router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/settings/toggle-force-ssl`, { enabled: !page.props.site.force_ssl })
                     }
                   >
                     <ShieldOffIcon />
@@ -139,27 +128,24 @@ export default function HostedDomains() {
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem
-                    disabled={sslLocked}
                     onClick={() =>
-                      !sslLocked && router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/settings/toggle-force-ssl`, { enabled: !page.props.site.force_ssl })
+                      router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/settings/toggle-force-ssl`, { enabled: !page.props.site.force_ssl })
                     }
                   >
                     <ShieldCheckIcon />
                     Force SSL
                   </DropdownMenuItem>
                 )}
-                {page.props.site.webserver_creates_site_ssls && (
-                  <DropdownMenuItem
-                    disabled={!page.props.hasSiteSsl}
-                    onClick={() =>
-                      page.props.hasSiteSsl &&
-                      router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/domains/renew-ssl`)
-                    }
-                  >
-                    <RefreshCwIcon />
-                    Force Renew SSL
-                  </DropdownMenuItem>
-                )}
+                <DropdownMenuItem
+                  disabled={!page.props.hasSiteSsl}
+                  onClick={() =>
+                    page.props.hasSiteSsl &&
+                    router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/domains/renew-ssl`)
+                  }
+                >
+                  <RefreshCwIcon />
+                  Force Renew SSL
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => router.post(`/servers/${page.props.server.id}/sites/${page.props.site.id}/domains/check-expiry`)}
@@ -199,11 +185,7 @@ export default function HostedDomains() {
               );
             }
 
-            const canInstallSsl =
-              hd.ssl_method === 'none' &&
-              hd.status === 'active' &&
-              !sslLocked &&
-              (!page.props.site.webserver_allowed_ssl_methods || page.props.site.webserver_allowed_ssl_methods.includes('letsencrypt'));
+            const canInstallSsl = hd.ssl_method === 'none' && hd.status === 'active';
 
             return (
               <div className="flex items-center gap-2">

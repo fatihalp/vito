@@ -12,15 +12,6 @@ use App\Tables\AbstractTable as Table;
 
 class DatabaseUserTable extends Table
 {
-    protected bool $showHost = false;
-
-    public function withHost(bool $showHost = true): static
-    {
-        $this->showHost = $showHost;
-
-        return $this;
-    }
-
     protected function query(): void
     {
         $this->perPage = config('web.pagination_size');
@@ -31,9 +22,6 @@ class DatabaseUserTable extends Table
     {
         return [
             TextColumn::make('username', 'Username')->sortable(),
-            $this->showHost
-                ? TextColumn::make('host', 'Host')->sortable()
-                : Column::data('host'),
             EnumColumn::make('permission', 'Permission'),
             ComponentColumn::create('databases', 'Linked databases', 'DatabaseUserDatabases'),
             DateTimeColumn::make('created_at', 'Created at')->sortable()->toLocal(),

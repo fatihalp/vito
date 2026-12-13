@@ -51,15 +51,13 @@ class ManageStorageMigrationDatabase
 
         if (! $server->isReady() || ! $handler instanceof SupportsNetworking) {
             throw ValidationException::withMessages([
-                'server_id' => 'Select a ready server with a MySQL, MariaDB or PostgreSQL service.',
+                'server_id' => 'Select a ready server with a PostgreSQL service.',
             ]);
         }
 
-        $extension = $service->name === 'postgresql' ? 'pdo_pgsql' : 'pdo_mysql';
-
-        if (! extension_loaded($extension)) {
+        if (! extension_loaded('pdo_pgsql')) {
             throw ValidationException::withMessages([
-                'server_id' => 'Install the '.$extension.' PHP extension on the Vito server to use this database.',
+                'server_id' => 'Install the pdo_pgsql PHP extension on the Vito server to use this database.',
             ]);
         }
 

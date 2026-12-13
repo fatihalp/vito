@@ -3,12 +3,9 @@
 namespace App\Providers;
 
 use App\Registries\RegisterServiceType;
-use App\Services\Database\Mariadb;
-use App\Services\Database\Mysql;
 use App\Services\Database\Postgresql;
 use App\Services\Fail2ban\Fail2ban;
 use App\Services\Firewall\Ufw;
-use App\Services\LogAnalysis\GoAccess\GoAccess;
 use App\Services\Monitoring\RemoteMonitor\RemoteMonitor;
 use App\Services\Monitoring\VitoAgent\VitoAgent;
 use App\Services\NodeJS\NodeJS;
@@ -16,9 +13,7 @@ use App\Services\PHP\PHP;
 use App\Services\ProcessManager\Supervisor;
 use App\Services\Redis\Redis;
 use App\Services\Rust\Rust;
-use App\Services\Valkey\Valkey;
 use App\Services\VPN\WireGuard;
-use App\Services\Webserver\Caddy;
 use App\Services\Webserver\Nginx;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,7 +30,6 @@ class ServiceTypeServiceProvider extends ServiceProvider
         $this->fail2ban();
         $this->processManagers();
         $this->monitoring();
-        $this->logAnalysis();
         $this->php();
         $this->node();
         $this->rust();
@@ -48,7 +42,6 @@ class ServiceTypeServiceProvider extends ServiceProvider
             ->type(Nginx::type())
             ->label('Nginx')
             ->handler(Nginx::class)
-            ->data(['creates_site_ssls' => true])
             ->configPaths([
                 [
                     'name' => 'nginx.conf',
@@ -57,45 +50,10 @@ class ServiceTypeServiceProvider extends ServiceProvider
                 ],
             ])
             ->register();
-
-        RegisterServiceType::make(Caddy::id())
-            ->type(Caddy::type())
-            ->label('Caddy (beta)')
-            ->handler(Caddy::class)
-            ->data(['creates_site_ssls' => false])
-            ->configPaths([
-                [
-                    'name' => 'Caddyfile',
-                    'path' => '/etc/caddy/Caddyfile',
-                    'sudo' => true,
-                ],
-            ])
-            ->register();
     }
 
     private function databases(): void
     {
-        RegisterServiceType::make(Mysql::id())
-            ->type(Mysql::type())
-            ->label('MySQL')
-            ->handler(Mysql::class)
-            ->versions([
-                '9.7',
-                '8.4',
-            ])
-            ->configPaths([
-                [
-                    'name' => 'my.cnf',
-                    'path' => '/etc/mysql/my.cnf',
-                    'sudo' => true,
-                ],
-                [
-                    'name' => 'mysqld.cnf',
-                    'path' => '/etc/mysql/mysql.conf.d/mysqld.cnf',
-                    'sudo' => true,
-                ],
-            ])
-            ->register();
         RegisterServiceType::make(Postgresql::id())
             ->type(Postgresql::type())
             ->label('PostgreSQL')
@@ -124,29 +82,6 @@ class ServiceTypeServiceProvider extends ServiceProvider
                 ],
             ])
             ->register();
-        RegisterServiceType::make(Mariadb::id())
-            ->type(Mariadb::type())
-            ->label('MariaDB')
-            ->handler(Mariadb::class)
-            ->versions([
-                '12.3',
-                '11.8',
-                '11.4',
-                '10.11',
-            ])
-            ->configPaths([
-                [
-                    'name' => 'my.cnf',
-                    'path' => '/etc/mysql/my.cnf',
-                    'sudo' => true,
-                ],
-                [
-                    'name' => '50-server.cnf',
-                    'path' => '/etc/mysql/mariadb.conf.d/50-server.cnf',
-                    'sudo' => true,
-                ],
-            ])
-            ->register();
     }
 
     private function memoryDatabases(): void
@@ -159,19 +94,6 @@ class ServiceTypeServiceProvider extends ServiceProvider
                 [
                     'name' => 'redis.conf',
                     'path' => '/etc/redis/redis.conf',
-                    'sudo' => true,
-                ],
-            ])
-            ->register();
-
-        RegisterServiceType::make(Valkey::id())
-            ->type(Valkey::type())
-            ->label('Valkey')
-            ->handler(Valkey::class)
-            ->configPaths([
-                [
-                    'name' => 'valkey.conf',
-                    'path' => '/etc/valkey/valkey.conf',
                     'sudo' => true,
                 ],
             ])
@@ -225,15 +147,6 @@ class ServiceTypeServiceProvider extends ServiceProvider
             ->type(RemoteMonitor::type())
             ->label('RemoteMonitor')
             ->handler(RemoteMonitor::class)
-            ->register();
-    }
-
-    private function logAnalysis(): void
-    {
-        RegisterServiceType::make(GoAccess::id())
-            ->type(GoAccess::type())
-            ->label('GoAccess')
-            ->handler(GoAccess::class)
             ->register();
     }
 

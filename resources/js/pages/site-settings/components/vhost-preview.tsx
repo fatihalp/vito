@@ -5,7 +5,7 @@ import { Editor, useMonaco } from '@/components/ui/code-editor';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { registerCaddyLanguage, registerNginxLanguage } from '@/lib/editor';
+import { registerNginxLanguage } from '@/lib/editor';
 import { Site } from '@/types/site';
 
 export default function VHostPreview({ site, children }: { site: Site; children: ReactNode }) {
@@ -29,7 +29,6 @@ export default function VHostPreview({ site, children }: { site: Site; children:
   useEffect(() => {
     if (monaco) {
       registerNginxLanguage(monaco);
-      registerCaddyLanguage(monaco);
     }
   }, [monaco]);
 
@@ -44,7 +43,7 @@ export default function VHostPreview({ site, children }: { site: Site; children:
         <div className="h-full">
           {query.isSuccess ? (
             <Editor
-              defaultLanguage={site.webserver}
+              defaultLanguage="nginx"
               value={query.data.vhost}
               className="h-full"
               options={{

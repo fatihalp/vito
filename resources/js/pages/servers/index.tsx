@@ -164,7 +164,7 @@ const getRoleIcon = (roleValue: unknown, roleLabel: unknown) => {
     return ZapIcon;
   }
 
-  if (str.includes('data') || str.includes('db') || str.includes('postgres') || str.includes('mysql')) {
+  if (str.includes('data') || str.includes('db') || str.includes('postgres')) {
     return DatabaseIcon;
   }
 

@@ -34,15 +34,13 @@ type Page = {
 export default function Databases() {
   const page = usePage<Page>();
   const dialog = useDialog();
-  const { advanced } = usePanelView();
+  const { advanced: showSizes } = usePanelView();
   const sizeForm = useForm({});
   const { databaseSizes } = page.props;
   const checkingSizes = databaseSizes.checking || sizeForm.processing;
 
-  const dbType = page.props.server.services['database'];
-  const defaultCharset = dbType === 'postgresql' ? 'UTF8' : 'utf8mb4';
-  const defaultCollation = dbType === 'postgresql' ? 'C.utf8' : 'utf8mb4_0900_ai_ci';
-  const showSizes = advanced && dbType === 'postgresql';
+  const defaultCharset = 'UTF8';
+  const defaultCollation = 'C.utf8';
 
   useEffect(() => {
     if (!databaseSizes.checking) return;

@@ -16,11 +16,6 @@ export interface Site {
   name: string | null;
   domain: string;
   web_directory: string;
-  webserver: string;
-  webserver_creates_site_ssls: boolean;
-  can_configure_ssl: boolean;
-  webserver_allowed_ssl_methods: string[] | null;
-  webserver_default_ssl_method: string;
   path: string;
   php_version: string;
   php_settings: {
@@ -57,7 +52,6 @@ export interface Site {
   has_custom_vhost_template: boolean;
   features: SiteFeature[];
   modern_deployment: boolean;
-  stats_enabled: boolean;
   suspended: boolean;
   is_proxied_site_type: boolean;
   available_tooling_commands: string[];

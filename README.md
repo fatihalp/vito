@@ -36,7 +36,7 @@ discards local changes in the Vito directory, so preserve any intentional custom
 ## Features
 
 - Provisions and Manages the server
-- Easy database management, Supports Mysql and MariaDB
+- Easy database management, Supports PostgreSQL
 - Deploy your PHP applications such as Laravel
 - Manage your server's firewall
 - Supports Custom and Letsencrypt SSL

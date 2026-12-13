@@ -56,6 +56,10 @@ class Uninstall
                 ]);
             }
 
+            if (! $service->hasHandler()) {
+                throw ValidationException::withMessages(['service' => 'This service is no longer supported.']);
+            }
+
             Validator::make([
                 'service' => $service->id,
             ], $service->handler()->deletionRules())->validate();

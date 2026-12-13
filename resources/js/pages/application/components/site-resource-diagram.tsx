@@ -575,7 +575,7 @@ export default function SiteResourceDiagram({
                           <span>Web server</span>
                         </span>
                         <span className="font-mono text-[11px] font-medium text-foreground">
-                          {site.webserver || 'Nginx'}
+                          Nginx
                         </span>
                       </div>
 

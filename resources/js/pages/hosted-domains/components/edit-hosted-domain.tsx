@@ -1,7 +1,7 @@
 import { FormEvent } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormField, FormFields } from '@/components/ui/form';
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { LoaderCircleIcon } from 'lucide-react';
 import { Label } from '@/components/ui/label';
@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import InputError from '@/components/ui/input-error';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { HostedDomain } from '@/types/hosted-domain';
-import { Site } from '@/types/site';
 import FormSuccessful from '@/components/form-successful';
 import { useSslMatching } from '@/pages/hosted-domains/hooks/use-ssl-matching';
 
@@ -37,11 +36,7 @@ export default function EditHostedDomain({
   hostedDomain: HostedDomain;
   installSsl?: boolean;
 }) {
-  const { site } = usePage<{ site: Site }>().props;
   const isPrimary = hostedDomain.type === 'primary';
-
-  const allowedMethods = site.webserver_allowed_ssl_methods;
-  const filteredSslOptions = allowedMethods ? SSL_METHOD_OPTIONS.filter((o) => allowedMethods.includes(o.value)) : SSL_METHOD_OPTIONS;
 
   const form = useForm<EditForm>({
     domain: hostedDomain.domain,
@@ -121,7 +116,7 @@ export default function EditHostedDomain({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {filteredSslOptions.map((option) => (
+                  {SSL_METHOD_OPTIONS.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>

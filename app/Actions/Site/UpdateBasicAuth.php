@@ -3,7 +3,6 @@
 namespace App\Actions\Site;
 
 use App\Models\Site;
-use App\Services\Webserver\Nginx;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -106,10 +105,6 @@ class UpdateBasicAuth
     
     private function writeAuthFile(Site $site, array $users): void
     {
-        if ($site->webserver()::id() !== Nginx::id()) {
-            return;
-        }
-
         $path = $site->htpasswdPath();
 
         if (empty($users)) {

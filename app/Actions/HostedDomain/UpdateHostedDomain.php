@@ -109,10 +109,7 @@ class UpdateHostedDomain
 
         $rules['ssl_method'] = [
             'required',
-            Rule::in(
-                $site->webserver()->allowedSslMethods()
-                    ?? [SslMethod::NONE->value, SslMethod::LETSENCRYPT->value, SslMethod::CUSTOM->value]
-            ),
+            Rule::enum(SslMethod::class),
         ];
         $rules['ssl_id'] = [
             Rule::requiredIf(($input['ssl_method'] ?? '') === SslMethod::CUSTOM->value),

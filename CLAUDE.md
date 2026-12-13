@@ -174,7 +174,7 @@ Example deploy prompt
 
 - Moves every object under a source S3 provider's path to a target S3 provider. S3 to S3 only. Source objects are never deleted.
 - Cutover first: every `Backup.storage_id` on the source flips to the target when the migration starts. Existing `BackupFile` objects resolve through their migration item until it is `copied`, so restore and download keep working.
-- Items live in a per-migration table `storage_migration_items_{id}` in a user-chosen scan database (MySQL, MariaDB or PostgreSQL on a managed server), reached through a dedicated `vito_migration_*` user. Only the migration rows live in Vito's own database.
+- Items live in a per-migration table `storage_migration_items_{id}` in a user-chosen scan database (PostgreSQL on a managed server), reached through a dedicated `vito_migration_*` user. Only the migration rows live in Vito's own database.
 - Jobs: `PrepareStorageMigration` on the `storage-migration-scan` queue (lists the target, then the source, saving the cursor per page); `CopyStorageMigrationItems` on `storage-migration` (self-chaining batches, 1–10 worker slots, skips by target listing size, then a verify pass).
 - Invariants: item keys are frozen at creation; `mark*` transitions require `status = processing`; `size` and `copied_bytes` are separate; a stale `transfer_generation` stops old job chains.
 - pgBackRest repositories are not copied; setup re-runs on the target instead. A migration cannot be deleted while a tracked backup file still lives only on the source.

@@ -162,7 +162,6 @@ class EnsureSelfServerExists
                 'is_self' => true,
                 'modern_deployment' => false,
                 'composer' => true,
-                'stats_disabled' => true,
             ]),
         ])->saveQuietly();
 

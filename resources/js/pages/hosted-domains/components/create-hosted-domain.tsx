@@ -47,11 +47,6 @@ export default function CreateHostedDomain({ open, onOpenChange, site }: { open:
   const page = usePage<{ server?: Server }>();
   const serverIp = site.server?.ip || page.props.server?.ip || '';
 
-  const { ssl_enabled } = site;
-  const allowedSslMethods = site.webserver_allowed_ssl_methods;
-  const sslMethodOptions = allowedSslMethods ? SSL_METHOD_OPTIONS.filter((option) => allowedSslMethods.includes(option.value)) : SSL_METHOD_OPTIONS;
-  const defaultSslMethod = !ssl_enabled && sslMethodOptions.some((option) => option.value === 'none') ? 'none' : site.webserver_default_ssl_method;
-
   const [mode, setMode] = useState<'provider' | 'manual'>('provider');
   const [dnsProviders, setDnsProviders] = useState<DNSProvider[]>([]);
   const [loadingProviders, setLoadingProviders] = useState(false);
@@ -64,7 +59,7 @@ export default function CreateHostedDomain({ open, onOpenChange, site }: { open:
   const form = useForm<CreateForm>({
     domain: '',
     type: 'alias',
-    ssl_method: defaultSslMethod,
+    ssl_method: 'none',
     ssl_id: '',
     dns_provider_id: '',
     provider_domain_id: '',
@@ -421,7 +416,7 @@ export default function CreateHostedDomain({ open, onOpenChange, site }: { open:
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {sslMethodOptions.map((option) => (
+                  {SSL_METHOD_OPTIONS.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>

@@ -13,7 +13,6 @@ use App\Actions\Site\UpdatePHPSettings;
 use App\Actions\Site\UpdatePHPVersion;
 use App\Actions\Site\UpdatePort;
 use App\Actions\Site\UpdateSiteName;
-use App\Actions\Site\UpdateSiteStats;
 use App\Actions\Site\UpdateSiteSuspension;
 use App\Actions\Site\UpdateSiteWorkerEnvironment;
 use App\Actions\Site\UpdateSourceControl;
@@ -324,18 +323,6 @@ class SiteSettingController extends Controller
 
         return back()->with('success', $enabled ? 'Force SSL enabled successfully.' : 'Force SSL disabled successfully.');
     }
-
-    #[Post('/toggle-stats', name: 'site-settings.toggle-stats')]
-    public function toggleStats(Request $request, Server $server, Site $site): RedirectResponse
-    {
-        $this->authorize('update', [$site, $server]);
-        
-        $enabled = app(UpdateSiteStats::class)->toggle($site, $request->input());
-
-        return back()->with('success', $enabled ? 'Statistics enabled for this site.' : 'Statistics disabled and historical data erased.');
-    }
-
-    
 
     #[Post('/toggle-suspension', name: 'site-settings.toggle-suspension')]
     public function toggleSuspension(Request $request, Server $server, Site $site): RedirectResponse

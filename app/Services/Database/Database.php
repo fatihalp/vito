@@ -9,15 +9,13 @@ use App\Services\ServiceInterface;
 
 interface Database extends ServiceInterface
 {
-    public function usesHost(): bool;
-
     public function databaseUserExists(Server $server, string $username, string $host, ?DatabaseUser $ignore = null): bool;
 
     public function create(string $name, string $charset, string $collation): void;
 
     public function createUser(string $username, string $password, string $host): void;
 
-    public function updateUser(string $username, string $host, ?string $newPassword = null, ?string $newHost = null): void;
+    public function updateUser(string $username, string $newPassword): void;
 
     public function deleteUser(string $username, string $host): void;
 

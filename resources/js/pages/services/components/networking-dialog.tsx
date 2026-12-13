@@ -29,7 +29,7 @@ type NetworkingSupported = {
   checked_at: string | null;
   secret?: string | null;
   uses_password?: boolean;
-  requires_remote_users?: boolean;
+  uses_database_users?: boolean;
 };
 
 type NetworkingResponse = NetworkingUnsupported | NetworkingSupported;
@@ -312,15 +312,7 @@ export default function ServiceNetworkingDialog({
                 />
               )}
 
-              {details.requires_remote_users === true && (
-                <Alert>
-                  <AlertCircleIcon />
-                  <AlertTitle>Remote database users are required</AlertTitle>
-                  <AlertDescription>Remote servers need a database user with remote host (%) to connect.</AlertDescription>
-                </Alert>
-              )}
-
-              {details.requires_remote_users === false && (
+              {details.uses_database_users && (
                 <Alert>
                   <AlertCircleIcon />
                   <AlertTitle>Authentication</AlertTitle>

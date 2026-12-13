@@ -9,29 +9,22 @@ import InputError from '@/components/ui/input-error';
 import { Form, FormField, FormFields } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function EditDatabaseUser({
   open,
   onOpenChange,
   databaseUser,
-  usesHost = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   databaseUser: DatabaseUser;
-  usesHost?: boolean;
 }) {
   const form = useForm<{
     password: string;
-    remote: boolean;
-    host?: string;
     permission: string;
   }>({
     password: '',
-    remote: databaseUser.host !== 'localhost',
-    host: databaseUser.host,
     permission: databaseUser.permission,
   });
 
@@ -71,26 +64,6 @@ export default function EditDatabaseUser({
               </Select>
               <InputError message={form.errors.permission} />
             </FormField>
-
-            {usesHost && (
-              <>
-                <FormField>
-                  <div className="flex items-center space-x-3">
-                    <Checkbox id="remote" checked={form.data.remote} onClick={() => form.setData('remote', !form.data.remote)} />
-                    <Label htmlFor="remote">Allow remote connection</Label>
-                  </div>
-                  <InputError message={form.errors.remote} />
-                </FormField>
-
-                {form.data.remote && (
-                  <FormField>
-                    <Label htmlFor="host">Allow connection from (% for all)</Label>
-                    <Input id="host" type="text" value={form.data.host} onChange={(e) => form.setData('host', e.target.value)} />
-                    <InputError message={form.errors.host} />
-                  </FormField>
-                )}
-              </>
-            )}
           </FormFields>
         </Form>
         <DialogFooter>

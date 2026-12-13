@@ -2,7 +2,6 @@
 
 namespace App\Actions\Site;
 
-use App\Events\SiteDeletedEvent;
 use App\Models\Site;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -39,22 +38,11 @@ class DeleteSite
         $iuser = $site->isolatedUser;
         $isLastSibling = ! $site->userSharedWithSiblings();
 
-        $this->deleteRow($site);
+        $site->delete();
 
         if ($isLastSibling) {
             $iuser?->delete();
         }
-    }
-
-    private function deleteRow(Site $site): void
-    {
-        $server = $site->server;
-        $siteId = $site->id;
-        $domain = $site->domain;
-
-        $site->delete();
-
-        SiteDeletedEvent::dispatch($server, $siteId, $domain);
     }
 
     private function validate(Site $site, array $input): void
