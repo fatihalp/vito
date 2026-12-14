@@ -10,7 +10,6 @@ use App\ServerProviders\Custom;
 use App\ServerProviders\DigitalOcean;
 use App\ServerProviders\Existing;
 use App\ServerProviders\Hetzner;
-use App\ServerProviders\Linode;
 use App\ServerProviders\Vultr;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,7 +24,6 @@ class ServerProviderServiceProvider extends ServiceProvider
         $this->aws();
         $this->hetzner();
         $this->digitalOcean();
-        $this->linode();
         $this->vultr();
     }
 
@@ -87,22 +85,6 @@ class ServerProviderServiceProvider extends ServiceProvider
         RegisterServerProvider::make(DigitalOcean::id())
             ->label('DigitalOcean')
             ->handler(DigitalOcean::class)
-            ->form(
-                DynamicForm::make([
-                    DynamicField::make('token')
-                        ->text()
-                        ->label('Token'),
-                ])
-            )
-            ->defaultUser('root')
-            ->register();
-    }
-
-    private function linode(): void
-    {
-        RegisterServerProvider::make(Linode::id())
-            ->label('Linode')
-            ->handler(Linode::class)
             ->form(
                 DynamicForm::make([
                     DynamicField::make('token')
