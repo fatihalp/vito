@@ -66,7 +66,7 @@ class Supervisor extends AbstractProcessManager implements HasLogs
             view('ssh.services.process-manager.supervisor.worker', [
                 'name' => (string) $worker->id,
                 'directory' => $worker->workingDirectory(),
-                'command' => $worker->command,
+                'command' => str_replace('%', '%%', $worker->command),
                 'user' => $worker->user,
                 'autoStart' => var_export($worker->auto_start, true),
                 'autoRestart' => var_export($worker->auto_restart, true),

@@ -3,6 +3,7 @@
 namespace App\Jobs\Site;
 
 use App\Actions\Site\BroadcastSiteUpdate;
+use App\Actions\Site\ReloadSitePhpFpm;
 use App\Actions\Worker\RestartSiteWorkers;
 use App\DTOs\SocketEventDTO;
 use App\Enums\DeploymentStatus;
@@ -196,6 +197,10 @@ class DeployJob implements ShouldQueue
                 'release',
                 $site->id
             );
+
+            if ($site->deploymentScriptFor(true)?->shouldReloadPhpFpm()) {
+                app(ReloadSitePhpFpm::class)->reload($site);
+            }
         } catch (Throwable) {
         }
     }
@@ -255,6 +260,8 @@ class DeployJob implements ShouldQueue
 
     private function handleModernDeployment(Site $site, ?ServerLog $log): void
     {
+        $sharedResources = $site->modernDeploymentSharedResources();
+
         app(Git::class)->clone($site, $this->deployment->path());
         $this->abortIfCancelled();
         $this->recordCheckedOutCommit($site, $this->deployment->path());
@@ -280,6 +287,7 @@ class DeployJob implements ShouldQueue
             ->exec(
                 view('ssh.modern-deployment.link-resources', [
                     'site' => $site,
+                    'sharedResources' => $sharedResources,
                     'releasePath' => $this->deployment->path(),
                 ]),
                 'link-resources',
@@ -316,6 +324,10 @@ class DeployJob implements ShouldQueue
         );
 
         $this->abortIfCancelled();
+
+        if ($site->deploymentScriptFor(true)?->shouldReloadPhpFpm()) {
+            app(ReloadSitePhpFpm::class)->reload($site, $log);
+        }
 
         if ($site->deploymentScriptFor(true)?->shouldRestartWorkers()) {
             app(RestartSiteWorkers::class)->restart($site, $log);

@@ -45,6 +45,10 @@ class Deploy
 
         $type->assertReadyToDeploy();
 
+        if ($modern && $site->modernDeploymentEnabled()) {
+            $site->modernDeploymentSharedResources();
+        }
+
         if ($site->sourceControl) {
             Context::addHidden('deployment_step', 'Checking repository access');
             $site->sourceControl->getRepo($site->repository);

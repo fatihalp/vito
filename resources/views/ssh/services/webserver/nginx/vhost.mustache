@@ -30,6 +30,14 @@ server {
         alias /var/lib/vito/verify/{{verification_key}}/;
         try_files $uri =404;
     }
+
+    location ^~ /.well-known/acme-challenge/vito/{{verification_key}}/ {
+        allow all;
+        default_type text/plain;
+        add_header Cache-Control "no-store" always;
+        alias /var/lib/vito/verify/{{verification_key}}/;
+        try_files $uri =404;
+    }
     {{/verification_key}}
 
     location / {
@@ -77,6 +85,15 @@ server {
 
     {{#verification_key}}
     location ^~ /.well-known/vito/{{verification_key}}/ {
+        {{#basic_auth_enabled}}auth_basic off;{{/basic_auth_enabled}}
+        allow all;
+        default_type text/plain;
+        add_header Cache-Control "no-store" always;
+        alias /var/lib/vito/verify/{{verification_key}}/;
+        try_files $uri =404;
+    }
+
+    location ^~ /.well-known/acme-challenge/vito/{{verification_key}}/ {
         {{#basic_auth_enabled}}auth_basic off;{{/basic_auth_enabled}}
         allow all;
         default_type text/plain;
@@ -217,6 +234,14 @@ server {
         alias /var/lib/vito/verify/{{verification_key}}/;
         try_files $uri =404;
     }
+
+    location ^~ /.well-known/acme-challenge/vito/{{verification_key}}/ {
+        allow all;
+        default_type text/plain;
+        add_header Cache-Control "no-store" always;
+        alias /var/lib/vito/verify/{{verification_key}}/;
+        try_files $uri =404;
+    }
     {{/verification_key}}
 
     location / {
@@ -234,6 +259,14 @@ server {
     server_name{{#pending_verification_domains}} {{name}}{{/pending_verification_domains}};
 
     location ^~ /.well-known/vito/{{verification_key}}/ {
+        allow all;
+        default_type text/plain;
+        add_header Cache-Control "no-store" always;
+        alias /var/lib/vito/verify/{{verification_key}}/;
+        try_files $uri =404;
+    }
+
+    location ^~ /.well-known/acme-challenge/vito/{{verification_key}}/ {
         allow all;
         default_type text/plain;
         add_header Cache-Control "no-store" always;

@@ -4,6 +4,7 @@ namespace App\SiteFeatures\ModernDeployment;
 
 use App\DTOs\DynamicField;
 use App\DTOs\DynamicForm;
+use App\Models\Site;
 use App\SiteFeatures\Action;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -41,7 +42,7 @@ class Configuration extends Action
     {
         $this->validate($request);
 
-        $sharedResources = Enable::parseSharedResources((string) $request->input('shared_resources'));
+        $sharedResources = Site::parseSharedResources($request->input('shared_resources'));
 
         $typeData = $this->site->type_data;
         $typeData['modern_deployment_shared_resources'] = $sharedResources;
@@ -54,9 +55,6 @@ class Configuration extends Action
 
     private function validate(Request $request): void
     {
-        Validator::make($request->all(), [
-            'shared_resources' => ['string', 'nullable'],
-            'history' => ['required', 'integer', 'min:1'],
-        ])->validate();
+        Validator::make($request->all(), Enable::rules())->validate();
     }
 }

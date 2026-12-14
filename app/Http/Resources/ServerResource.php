@@ -26,7 +26,7 @@ class ServerResource extends JsonResource
             'role_value' => $this->role->value,
             'role_color' => $this->role->getColor(),
             'stage' => $this->stage,
-            'ssh_user' => $this->ssh_user,
+            'ssh_user' => $this->getSshUser(),
             'ssh_users' => $this->getSshUsers(),
             ...($user ? ['ssh_key_users' => $this->sshKeyUsers($user)] : []),
             'ip' => $this->ip,

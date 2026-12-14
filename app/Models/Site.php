@@ -283,6 +283,7 @@ class Site extends AbstractModel
                     'content' => $this->resolveDefaultScript(fn (SiteType $type) => $type->defaultPreFlightScript()),
                     'configs' => [
                         'restart_workers' => $default->shouldRestartWorkers(),
+                        'reload_php_fpm' => $default->shouldReloadPhpFpm(),
                     ],
                 ]);
                 $this->deploymentScripts->push($preFlight);
@@ -294,6 +295,66 @@ class Site extends AbstractModel
     public function modernDeploymentEnabled(): bool
     {
         return (bool) ($this->type_data['modern_deployment'] ?? false);
+    }
+
+    public function modernDeploymentSharedResources(): array
+    {
+        $resources = self::parseSharedResources(implode(',', (array) ($this->type_data['modern_deployment_shared_resources'] ?? [])));
+
+        foreach ($resources as $resource) {
+            if (! self::isValidSharedResource($resource)) {
+                throw ValidationException::withMessages([
+                    'shared_resources' => "The shared resource \"{$resource}\" must be a relative path inside the site. Fix it in Modern Deployment > Configuration and try again.",
+                ]);
+            }
+        }
+
+        return $resources;
+    }
+
+    public static function parseSharedResources(?string $input): array
+    {
+        $resources = self::normaliseSharedResources($input);
+
+        return array_values(array_filter(
+            $resources,
+            fn (string $resource): bool => ! self::isValidSharedResource($resource)
+                || self::parentSharedResource($resource, $resources) === null,
+        ));
+    }
+
+    public static function normaliseSharedResources(?string $input): array
+    {
+        return array_values(array_unique(array_filter(
+            array_map(self::normaliseSharedResource(...), explode(',', (string) $input)),
+            fn (string $resource): bool => $resource !== '',
+        )));
+    }
+
+    public static function parentSharedResource(string $resource, array $resources): ?string
+    {
+        return array_find($resources, fn (string $other): bool => self::isValidSharedResource($other) && str_starts_with($resource, $other.'/'));
+    }
+
+    private static function normaliseSharedResource(string $resource): string
+    {
+        $resource = trim($resource);
+
+        if ($resource === '' || str_starts_with($resource, '/')) {
+            return $resource;
+        }
+
+        $segments = array_filter(explode('/', $resource), fn (string $segment): bool => $segment !== '' && $segment !== '.');
+
+        return $segments === [] ? $resource : implode('/', $segments);
+    }
+
+    public static function isValidSharedResource(string $resource): bool
+    {
+        return $resource !== ''
+            && preg_match('#\p{Cc}#u', $resource) !== 1
+            && ! str_starts_with($resource, '/')
+            && preg_match('#(\A|/)\.{1,2}(/|\z)#', $resource) !== 1;
     }
 
     
@@ -496,6 +557,10 @@ class Site extends AbstractModel
         $keyName = $this->type_data['deploy_key_name'] ?? null;
         if (is_string($keyName) && preg_match('/\Asite_'.$this->id.'_[a-z0-9]{16}\z/', $keyName)) {
             return $keyName;
+        }
+
+        if ($this->getRawOriginal('ssh_key')) {
+            return 'site_'.$this->id;
         }
 
         return $this->isolated_user_id
