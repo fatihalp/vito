@@ -111,8 +111,8 @@ export default function Sites() {
         <VitoTable
           fitContent
           toolbarClassName="[&_input]:h-8 [&_input]:min-w-36 [&_input]:max-w-56 [&_input]:text-sm"
-          tableData={{ ...page.props.sites, columns: page.props.sites.columns.filter((column) => column.hidden || ['domain', 'server.project.name', 'created_at', ...(advanced ? ['branch', 'last_deployed_at'] : [])].includes(column.name)).map((column) => ({ ...column, fit: false })) }}
-          columnWidths={{ 'server.project.name': '18%', branch: '13rem', last_deployed_at: '9rem', created_at: '9rem' }}
+          tableData={{ ...page.props.sites, columns: page.props.sites.columns.filter((column) => column.hidden || ['domain', 'server.project.name', 'created_at', ...(advanced ? ['type', 'branch', 'last_deployed_at'] : [])].includes(column.name)).map((column) => ({ ...column, fit: false })) }}
+          columnWidths={{ 'server.project.name': '18%', type: '7rem', branch: '13rem', last_deployed_at: '9rem', created_at: '9rem' }}
           rowClassName={() => '[&>td]:py-2'}
           groupBy={page.props.groupBy}
           toolbar={
