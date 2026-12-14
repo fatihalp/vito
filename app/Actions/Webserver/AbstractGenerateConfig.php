@@ -26,7 +26,7 @@ abstract class AbstractGenerateConfig
 
     public function generate(Site $site, ?string $template = null): string
     {
-        $site->load(['hostedDomains.ssl', 'activeRedirects', 'loadBalancerServers']);
+        $site->load(['hostedDomains.ssl', 'activeRedirects']);
 
         $template = $template ?? $this->getTemplate($site);
         $data = $this->buildData($site);
@@ -50,9 +50,6 @@ abstract class AbstractGenerateConfig
 
     
     abstract protected function buildPhpSocket(Site $site): string;
-
-    
-    abstract protected function buildLoadBalancerData(Site $site): array;
 
     
     abstract protected function buildRedirectEntry(object $redirect, bool $isProxy): array;
@@ -190,13 +187,11 @@ abstract class AbstractGenerateConfig
 
         return [
             ...$siteTypeData,
-            ...$this->buildLoadBalancerData($site),
             'primary_domain' => $primaryDomain,
             'root' => $site->getWebDirectoryPath(),
             'is_php' => $isPhp,
             'is_static' => $siteTypeData['is_static'] ?? false,
             'is_reverse_proxy' => $siteTypeData['is_reverse_proxy'] ?? false,
-            'is_load_balancer' => $siteTypeData['is_load_balancer'] ?? false,
             'php_socket' => $isPhp ? $this->buildPhpSocket($site) : '',
             'php_value' => $phpValueString !== '',
             'php_value_string' => $phpValueString,
@@ -224,7 +219,6 @@ abstract class AbstractGenerateConfig
             $block['is_php'] = $data['is_php'];
             $block['is_static'] = $data['is_static'];
             $block['is_reverse_proxy'] = $data['is_reverse_proxy'];
-            $block['is_load_balancer'] = $data['is_load_balancer'];
             $block['php_socket'] = $data['php_socket'];
             $block['php_value'] = $data['php_value'];
             $block['port'] = $data['port'];

@@ -15,7 +15,6 @@ import { Badge } from '@/components/ui/badge';
 interface ServerSelectProps {
   value: string;
   projectId?: number | 'all';
-  valueBy?: keyof Server;
   onValueChange?: (selectedServer?: Server) => void;
   
   onValueChangeAdvanced?: (value: string, server: Server) => void;
@@ -35,7 +34,6 @@ interface ServerSelectProps {
 export default function ServerSelect({
   value,
   projectId,
-  valueBy = 'id',
   onValueChange,
   onValueChangeAdvanced,
   id,
@@ -149,7 +147,7 @@ export default function ServerSelect({
     }
   };
 
-  const selectedServer = servers.find((server) => String(server[valueBy] as Server[keyof Server]) === selected);
+  const selectedServer = servers.find((server) => String(server.id) === selected);
 
   const handleSelect = (server: Server, currentValue: string) => {
     const newSelected = currentValue === selected ? '' : currentValue;
@@ -186,7 +184,7 @@ export default function ServerSelect({
             ) : (
               <CommandGroup>
                 {servers.map((server: Server) => {
-                  const serverValue = String(server[valueBy] as Server[keyof Server]);
+                  const serverValue = String(server.id);
                   return (
                     <CommandItem
                       key={`server-select-${server.id}`}

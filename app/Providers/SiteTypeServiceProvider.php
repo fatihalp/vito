@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\DTOs\DynamicField;
 use App\DTOs\DynamicForm;
-use App\Enums\LoadBalancerMethod;
 use App\Registries\RegisterSiteFeature;
 use App\Registries\RegisterSiteFeatureAction;
 use App\Registries\RegisterSiteType;
@@ -13,7 +12,6 @@ use App\SiteFeatures\ModernDeployment\Disable;
 use App\SiteFeatures\ModernDeployment\Enable;
 use App\SiteTypes\HtmlSite;
 use App\SiteTypes\Laravel;
-use App\SiteTypes\LoadBalancer;
 use App\SiteTypes\NodeSite;
 use App\SiteTypes\VitoSite;
 use App\Tooling\NodeTooling;
@@ -31,7 +29,6 @@ class SiteTypeServiceProvider extends ServiceProvider
         $this->laravel();
         $this->html();
         $this->nodeSite();
-        $this->loadBalancer();
     }
 
     private function html(): void
@@ -119,24 +116,6 @@ class SiteTypeServiceProvider extends ServiceProvider
             ->label('Node.js')
             ->handler(NodeSite::class)
             ->form(DynamicForm::make(NodeSite::formFields()))
-            ->register();
-    }
-
-    public function loadBalancer(): void
-    {
-        RegisterSiteType::make(LoadBalancer::id())
-            ->label('Load Balancer')
-            ->handler(LoadBalancer::class)
-            ->form(DynamicForm::make([
-                DynamicField::make('method')
-                    ->select()
-                    ->label('Load Balancing Method')
-                    ->options([
-                        LoadBalancerMethod::IP_HASH->value,
-                        LoadBalancerMethod::ROUND_ROBIN->value,
-                        LoadBalancerMethod::LEAST_CONNECTIONS->value,
-                    ]),
-            ]))
             ->register();
     }
 
