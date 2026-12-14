@@ -9,7 +9,6 @@ use App\Enums\StorageMigrationItemStatus;
 use App\Enums\StorageMigrationStatus;
 use App\Facades\Notifier;
 use App\Notifications\FailedToDeleteBackupFileFromProvider;
-use App\StorageProviders\Dropbox;
 use App\StorageProviders\FTP;
 use App\StorageProviders\Local;
 use App\StorageProviders\S3;
@@ -209,7 +208,6 @@ class BackupFile extends AbstractModel
         $backupName = $this->backup->database->name;
 
         return match ($storage->provider) {
-            Dropbox::id() => '/'.$backupName.'/'.$this->name.'.sql.gz',
             S3::id(), FTP::id(), SFTP::id(), Local::id() => implode('/', [
                 rtrim((string) $storage->credentials['path'], '/'),
                 $backupName,

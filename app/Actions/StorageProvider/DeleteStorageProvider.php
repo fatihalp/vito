@@ -4,7 +4,6 @@ namespace App\Actions\StorageProvider;
 
 use App\Models\StorageProvider;
 use App\Models\StorageMigration;
-use App\StorageProviders\Dropbox;
 use Illuminate\Validation\ValidationException;
 
 class DeleteStorageProvider
@@ -30,12 +29,6 @@ class DeleteStorageProvider
             throw ValidationException::withMessages([
                 'provider' => 'This storage provider is currently connected to a site.',
             ]);
-        }
-
-        if ($storageProvider->provider === Dropbox::id()) {
-            $provider = $storageProvider->provider();
-            assert($provider instanceof Dropbox);
-            $provider->forgetAccessToken();
         }
 
         $storageProvider->delete();

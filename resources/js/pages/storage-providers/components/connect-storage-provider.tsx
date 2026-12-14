@@ -1,5 +1,4 @@
-import { ChevronDownIcon, InfoIcon, LoaderCircle } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ChevronDownIcon, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -22,15 +21,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { DynamicFieldConfig, DynamicFieldValue } from '@/types/dynamic-field-config';
 import DynamicField from '@/components/ui/dynamic-field';
 import { useConfigs } from '@/stores/bootstrap-store';
-import { SharedData } from '@/types';
 import { cn } from '@/lib/utils';
 
 type StorageProviderForm = {
   provider: string;
   name: string;
   global: boolean;
-  app_key: string;
-  app_secret: string;
   [key: string]: DynamicFieldValue;
 };
 
@@ -93,14 +89,11 @@ export default function ConnectStorageProvider({
   const [activePreset, setActivePreset] = useState<string | null>(null);
 
   const configs = useConfigs()!;
-  const csrfToken = usePage<SharedData>().props.csrf_token;
 
   const form = useForm<Required<StorageProviderForm>>({
     provider: defaultProvider || 's3',
     name: '',
     global: false,
-    app_key: '',
-    app_secret: '',
     api_url: '',
     key: '',
     secret: '',
@@ -126,11 +119,6 @@ export default function ConnectStorageProvider({
   const submit: FormEventHandler = (e) => {
     e.preventDefault();
 
-    if (form.data.provider === 'dropbox') {
-      redirectToDropbox();
-      return;
-    }
-
     form.post("/settings/storage-providers", {
       onSuccess: () => {
         setOpen(false);
@@ -139,49 +127,6 @@ export default function ConnectStorageProvider({
         }
       },
     });
-  };
-
-  const redirectToDropbox = () => {
-    let hasError = false;
-    if (!form.data.name) {
-      form.setError('name', 'The name field is required.');
-      hasError = true;
-    }
-    if (!form.data.app_key) {
-      form.setError('app_key', 'The app key field is required.');
-      hasError = true;
-    }
-    if (!form.data.app_secret) {
-      form.setError('app_secret', 'The app secret field is required.');
-      hasError = true;
-    }
-    if (hasError) {
-      return;
-    }
-
-    const values: Record<string, string> = {
-      _token: csrfToken,
-      name: form.data.name,
-      app_key: form.data.app_key,
-      app_secret: form.data.app_secret,
-      global: form.data.global ? '1' : '',
-    };
-
-    const nativeForm = document.createElement('form');
-    nativeForm.method = 'POST';
-    nativeForm.action = "/settings/storage-providers/dropbox/redirect";
-    nativeForm.style.display = 'none';
-
-    Object.entries(values).forEach(([name, value]) => {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = name;
-      input.value = value ?? '';
-      nativeForm.appendChild(input);
-    });
-
-    document.body.appendChild(nativeForm);
-    nativeForm.submit();
   };
 
   useEffect(() => {
@@ -278,20 +223,6 @@ export default function ConnectStorageProvider({
                   </p>
                 )}
               </div>
-            )}
-
-            {form.data.provider === 'dropbox' && (
-              <Alert>
-                <InfoIcon className="size-4" />
-                <AlertTitle>Connect with Dropbox OAuth</AlertTitle>
-                <AlertDescription>
-                  <p>Create a Dropbox app with offline access enabled, then add this redirect URI to its OAuth settings:</p>
-                  <code className="bg-muted block w-full rounded px-1.5 py-1 text-xs break-all mt-1">
-                    {"/settings/storage-providers/dropbox/callback"}
-                  </code>
-                  <p className="mt-1">Enter the app key and secret below, then continue to Dropbox to authorize access.</p>
-                </AlertDescription>
-              </Alert>
             )}
 
             <FormField>

@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\DTOs\DynamicField;
 use App\DTOs\DynamicForm;
 use App\Registries\RegisterStorageProvider;
-use App\StorageProviders\Dropbox;
 use App\StorageProviders\FTP;
 use App\StorageProviders\Local;
 use App\StorageProviders\S3;
@@ -20,7 +19,6 @@ class StorageProviderServiceProvider extends ServiceProvider
     {
         $this->local();
         $this->aws();
-        $this->dropbox();
         $this->ftp();
         $this->sftp();
     }
@@ -71,24 +69,6 @@ class StorageProviderServiceProvider extends ServiceProvider
                         ->text()
                         ->label('Path')
                         ->placeholder('Optional subfolder, e.g. /backups'),
-                ])
-            )
-            ->register();
-    }
-
-    private function dropbox(): void
-    {
-        RegisterStorageProvider::make(Dropbox::id())
-            ->label('Dropbox')
-            ->handler(Dropbox::class)
-            ->form(
-                DynamicForm::make([
-                    DynamicField::make('app_key')
-                        ->text()
-                        ->label('App key'),
-                    DynamicField::make('app_secret')
-                        ->password()
-                        ->label('App secret'),
                 ])
             )
             ->register();

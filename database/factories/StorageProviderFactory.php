@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\StorageProvider;
 use App\Models\User;
-use App\StorageProviders\Dropbox;
 use App\StorageProviders\FTP;
 use App\StorageProviders\S3;
 use App\StorageProviders\SFTP;
@@ -24,23 +23,9 @@ class StorageProviderFactory extends Factory
         ];
     }
 
-    public function dropbox(): static
-    {
-        return $this->state(fn (): array => [
-            'provider' => Dropbox::id(),
-            'credentials' => $this->credentialsFor(Dropbox::id()),
-        ]);
-    }
-
-    
     private function credentialsFor(string $provider): array
     {
         return match ($provider) {
-            Dropbox::id() => [
-                'app_key' => 'test-app-key',
-                'app_secret' => 'test-app-secret',
-                'refresh_token' => 'test-refresh-token',
-            ],
             S3::id() => [
                 'api_url' => 'https://s3.amazonaws.com',
                 'key' => 'test-key',
