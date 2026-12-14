@@ -13,14 +13,12 @@ use App\Actions\Site\ParseEnv;
 use App\Actions\Site\StringifyEnv;
 use App\Actions\Site\UpdateDeploymentScript;
 use App\Actions\Site\UpdateEnv;
-use App\Actions\Site\UpdateLoadBalancer;
 use App\Enums\DeploymentStatus;
 use App\Enums\EnvVersionSource;
 use App\Http\Resources\DeploymentScriptResource;
 use App\Http\Resources\EnvVersionResource;
 use App\Http\Resources\DeploymentResource;
 use App\Http\Resources\CronJobResource;
-use App\Http\Resources\LoadBalancerServerResource;
 use App\Http\Resources\WorkerResource;
 use App\Actions\Domain\ToggleDomainProxy;
 use App\Models\Deployment;
@@ -69,9 +67,6 @@ class ApplicationController extends Controller
             'deploymentScript' => fn (): ?DeploymentScriptResource => $site->deploymentScript ? new DeploymentScriptResource($site->deploymentScript) : null,
             'buildScript' => fn (): ?DeploymentScriptResource => $site->buildScript ? new DeploymentScriptResource($site->buildScript) : null,
             'preFlightScript' => fn (): ?DeploymentScriptResource => $site->preFlightScript ? new DeploymentScriptResource($site->preFlightScript) : null,
-            'loadBalancerServers' => fn () => $site->type === 'load-balancer'
-                ? LoadBalancerServerResource::collection($site->loadBalancerServers)
-                : [],
             'worker' => Inertia::defer(function () use ($site) {
                 $type = $site->typeOrNull();
                 return $type instanceof AbstractProxiedSiteType && $type->bootstrapWorker()
@@ -330,16 +325,6 @@ class ApplicationController extends Controller
         $site->disableAutoDeployment();
 
         return back()->with('success', 'Auto deployment disabled successfully.');
-    }
-
-    #[Post('/load-balancer', name: 'application.update-load-balancer')]
-    public function updateLoadBalancer(Request $request, Server $server, Site $site): RedirectResponse
-    {
-        $this->authorize('update', [$site, $server]);
-
-        app(UpdateLoadBalancer::class)->update($site, $request->input());
-
-        return back()->with('success', 'Load balancer updated successfully.');
     }
 
     private function resolveActiveDeployment(Site $site): ?DeploymentResource

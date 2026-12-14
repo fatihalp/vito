@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-import { NetworkIcon, FileCode2Icon } from 'lucide-react';
+import { FileCode2Icon } from 'lucide-react';
 
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
@@ -162,20 +162,6 @@ export function Html5Icon({ className, size = 24, ...props }: IconProps) {
   );
 }
 
-export function LoadBalancerIcon({ className, size = 24 }: IconProps) {
-  return (
-    <div
-      className={cn(
-        'flex items-center justify-center rounded-md bg-neutral-600 text-white shrink-0',
-        className,
-      )}
-      style={{ width: size, height: size }}
-    >
-      <NetworkIcon className="size-3.5 text-white" />
-    </div>
-  );
-}
-
 export function OtherIcon({ className, size = 24 }: IconProps) {
   return (
     <div
@@ -237,9 +223,6 @@ export function getSiteTypeIcon(typeKey: string, size = 24, className?: string) 
     case 'html':
     case 'static':
       return <Html5Icon size={size} className={className} />;
-    case 'loadbalancer':
-    case 'load-balancer':
-      return <LoadBalancerIcon size={size} className={className} />;
     default:
       return <OtherIcon size={size} className={className} />;
   }

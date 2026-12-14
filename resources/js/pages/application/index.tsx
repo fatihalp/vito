@@ -1,7 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 import { Site } from '@/types/site';
 import AppWithDeployment from '@/pages/application/components/app-with-deployment';
-import LoadBalancer from '@/pages/application/components/load-balancer';
 import ServerLayout from '@/layouts/server/layout';
 import Container from '@/components/container';
 import SiteInstallationProgress from '@/pages/application/components/site-installation-progress';
@@ -33,10 +32,6 @@ export default function Application() {
         </Container>
       </ServerLayout>
     );
-  }
-
-  if (page.props.site.type === 'load-balancer') {
-    return <LoadBalancer />;
   }
 
   return <AppWithDeployment />;

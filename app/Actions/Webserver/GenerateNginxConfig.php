@@ -2,7 +2,6 @@
 
 namespace App\Actions\Webserver;
 
-use App\Enums\LoadBalancerMethod;
 use App\Models\HostedDomain;
 use App\Models\Site;
 
@@ -40,36 +39,6 @@ class GenerateNginxConfig extends AbstractGenerateConfig
         return "unix:/var/run/php/php{$site->php_version}-fpm.sock";
     }
 
-    protected function buildLoadBalancerData(Site $site): array
-    {
-        $backendName = preg_replace('/[^A-Za-z0-9 ]/', '', $site->domain).'_backend';
-        $isLoadBalancer = $site->type === 'load-balancer';
-
-        $data = [
-            'has_upstream' => $isLoadBalancer,
-            'upstream_name' => $backendName,
-            'upstream_method_least_conn' => false,
-            'upstream_method_ip_hash' => false,
-            'upstream_servers' => [],
-        ];
-
-        if ($isLoadBalancer) {
-            $method = $site->type_data['method'] ?? LoadBalancerMethod::ROUND_ROBIN->value;
-            $data['upstream_method_least_conn'] = $method === LoadBalancerMethod::LEAST_CONNECTIONS->value;
-            $data['upstream_method_ip_hash'] = $method === LoadBalancerMethod::IP_HASH->value;
-
-            $data['upstream_servers'] = $site->loadBalancerServers->map(fn ($s) => [
-                'ip' => $s->ip,
-                'port' => $s->port,
-                'backup' => $s->backup,
-                'has_weight' => (bool) $s->weight,
-                'weight' => $s->weight,
-            ])->all();
-        }
-
-        return $data;
-    }
-
     protected function buildRedirectEntry(object $redirect, bool $isProxy): array
     {
         return [
@@ -89,7 +58,6 @@ class GenerateNginxConfig extends AbstractGenerateConfig
 
     protected function enrichServerBlock(array $block, array $data): array
     {
-        $block['upstream_name'] = $data['upstream_name'];
         $block['client_max_body_size'] = $data['php_max_upload_size'] !== null
             ? $data['php_max_upload_size'].'M'
             : false;

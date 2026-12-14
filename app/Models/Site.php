@@ -712,12 +712,6 @@ class Site extends AbstractModel
     }
 
     
-    public function loadBalancerServers(): HasMany
-    {
-        return $this->hasMany(LoadBalancerServer::class, 'load_balancer_id');
-    }
-
-    
     public function getSshUsers(): array
     {
         $users = ['root'];
