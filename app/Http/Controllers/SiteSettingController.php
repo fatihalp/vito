@@ -14,6 +14,7 @@ use App\Actions\Site\UpdatePHPVersion;
 use App\Actions\Site\UpdatePort;
 use App\Actions\Site\UpdateSiteName;
 use App\Actions\Site\UpdateSiteSuspension;
+use App\Actions\Site\UpdateSiteType;
 use App\Actions\Site\UpdateSiteWorkerEnvironment;
 use App\Actions\Site\UpdateSourceControl;
 use App\Actions\Site\UpdateStartCommand;
@@ -58,14 +59,27 @@ class SiteSettingController extends Controller
                     : 'Site settings will be available after installation completes. Please wait for the installation to finish.');
         }
 
+        $canUpdate = $request->user()->can('update', [$site, $server]);
+
         return Inertia::render('site-settings/index', [
             'sourceControl' => $site->sourceControl ? SourceControlResource::make($site->sourceControl) : null,
             'repositoryUrl' => fn (): ?string => $site->getRepositoryWebUrl(),
-            'canUpdateName' => $request->user()->can('update', [$site, $server]),
+            'canUpdateName' => $canUpdate,
+            'canChangeToLaravel' => $canUpdate && app(UpdateSiteType::class)->canChangeToLaravel($site),
             'currentBranch' => filled($site->branch)
                 ? Inertia::defer(fn (): ?string => app(GetCurrentBranch::class)->get($site), rescue: true)
                 : null,
         ]);
+    }
+
+    #[Patch('/type', name: 'site-settings.update-type')]
+    public function updateType(Request $request, Server $server, Site $site): RedirectResponse
+    {
+        $this->authorize('update', [$site, $server]);
+
+        app(UpdateSiteType::class)->update($site, $request->input());
+
+        return back()->with('success', 'Site type changed to Laravel. Deployment scripts and server files were preserved.');
     }
 
     #[Patch('/name', name: 'site-settings.update-name')]

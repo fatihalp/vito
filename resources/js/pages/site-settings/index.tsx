@@ -1,4 +1,6 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
+import { useQueryClient } from '@tanstack/react-query';
+import InputError from '@/components/ui/input-error';
 import { Server } from '@/types/server';
 import Container from '@/components/container';
 import HeaderContainer from '@/components/header-container';
@@ -60,12 +62,48 @@ function EditButton({ children, ...props }: React.ComponentProps<typeof Button>)
   );
 }
 
+function ChangeSiteType({ site }: { site: Site }) {
+  const [editing, setEditing] = React.useState(false);
+  const form = useForm({ current_type: site.type, domain: site.domain, type: 'laravel' });
+  const queryClient = useQueryClient();
+
+  if (!editing) {
+    return <EditButton onClick={() => setEditing(true)}>{site.type}</EditButton>;
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <span>Change {site.domain} from {site.type} to Laravel?</span>
+      <span className="text-muted-foreground text-xs">Files, web directory and deployment scripts stay unchanged. No deployment will start.</span>
+      <InputError message={Object.values(form.errors)[0]} />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          disabled={form.processing}
+          onClick={() =>
+            form.patch(`/servers/${site.server_id}/sites/${site.id}/settings/type`, {
+              preserveScroll: true,
+              onSuccess: () => queryClient.invalidateQueries({ queryKey: ['sites'] }),
+            })
+          }
+        >
+          Change to Laravel
+        </Button>
+        <Button size="sm" variant="outline" disabled={form.processing} onClick={() => setEditing(false)}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function SiteSettings() {
   const dialog = useDialog();
   const page = usePage<{
     server: Server;
     site: Site;
     canUpdateName: boolean;
+    canChangeToLaravel: boolean;
     sourceControl?: SourceControl;
     repositoryUrl: string | null;
     currentBranch?: string | null;
@@ -97,7 +135,11 @@ export default function SiteSettings() {
               {site.suspended && <Badge variant="warning">suspended</Badge>}
             </Field>
             <Field label="Type">
-              <Value>{site.type}</Value>
+              {page.props.canChangeToLaravel ? (
+                <ChangeSiteType key={`${site.id}:${site.type}:${site.domain}`} site={site} />
+              ) : (
+                <Value>{site.type}</Value>
+              )}
             </Field>
             <Field label="ID">
               <Value>{site.id}</Value>

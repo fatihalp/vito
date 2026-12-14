@@ -36,7 +36,14 @@ class Deploy
             ]);
         }
 
-        $site->type()->assertReadyToDeploy();
+        $type = $site->typeOrNull();
+        if (! $type) {
+            throw ValidationException::withMessages([
+                'type' => "Site type '{$site->type}' is no longer supported. Review the type in site settings before deploying.",
+            ]);
+        }
+
+        $type->assertReadyToDeploy();
 
         if ($site->sourceControl) {
             Context::addHidden('deployment_step', 'Checking repository access');
