@@ -1,6 +1,11 @@
 import { Server } from '@/types/server';
 import { DynamicFieldConfig } from '@/types/dynamic-field-config';
 
+export interface SiteDiskUsage {
+  sizes: Record<number, number | 'pending' | 'failed'>;
+  refresh_after: number;
+}
+
 export interface Site {
   id: number;
   server_id: number;

@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
+import { getQueryClient } from '@/lib/query-client';
+import { formatBytes } from '@/lib/utils';
+import type { SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Server } from '@/types/server';
-import { Site } from '@/types/site';
+import type { Site, SiteDiskUsage } from '@/types/site';
 import ServerLayout from '@/layouts/server/layout';
 import Layout from '@/layouts/app/layout';
 import Container from '@/components/container';
@@ -20,7 +25,7 @@ import { usePanelView } from '@/hooks/use-panel-view';
 import PanelViewToggle from '@/components/panel-view-toggle';
 import CommitsBehindCell from '@/pages/sites/components/commits-behind-cell';
 
-type Page = {
+type Page = SharedData & {
   server?: Server;
   sites: InertiaTableData;
   groupBy?: 'none' | 'project' | 'server';
@@ -92,6 +97,31 @@ export default function Sites() {
   const page = usePage<Page>();
   const { advanced } = usePanelView();
   const gitStatusChecking = page.props.gitStatusChecking ?? 0;
+  const siteIds = page.props.sites.data.map((row) => Number(row.id));
+  const { auth } = page.props;
+  const diskUsage = useQuery(
+    {
+      queryKey: ['site-sizes', auth.projectScope, siteIds],
+      enabled: advanced && siteIds.length > 0,
+      queryFn: async ({ signal }) => {
+        const response = await axios.get<SiteDiskUsage>('/sites/disk-usage', {
+          params: { sites: siteIds },
+          headers: { 'X-Vito-Project': auth.projectScope },
+          signal,
+        });
+        return response.data;
+      },
+      retry: 1,
+      refetchInterval: ({ state }) => {
+        if (state.error || !state.data) return false;
+        const values = Object.values(state.data.sizes);
+        if (values.includes('pending')) return state.dataUpdateCount < 20 ? 3000 : 15000;
+        const refreshAfter = state.data.refresh_after * 1000;
+        return values.includes('failed') ? Math.min(refreshAfter, 300000) : refreshAfter;
+      },
+    },
+    getQueryClient(auth.user.id),
+  );
 
   useEffect(() => {
     if (gitStatusChecking === 0) {
@@ -111,8 +141,8 @@ export default function Sites() {
         <VitoTable
           fitContent
           toolbarClassName="[&_input]:h-8 [&_input]:min-w-36 [&_input]:max-w-56 [&_input]:text-sm"
-          tableData={{ ...page.props.sites, columns: page.props.sites.columns.filter((column) => column.hidden || ['domain', 'server.project.name', 'created_at', ...(advanced ? ['type', 'branch', 'last_deployed_at'] : [])].includes(column.name)).map((column) => ({ ...column, fit: false })) }}
-          columnWidths={{ 'server.project.name': '18%', type: '7rem', branch: '13rem', last_deployed_at: '9rem', created_at: '9rem' }}
+          tableData={{ ...page.props.sites, columns: page.props.sites.columns.filter((column) => column.hidden || ['domain', 'server.project.name', 'created_at', ...(advanced ? ['type', 'disk_usage', 'branch', 'last_deployed_at'] : [])].includes(column.name)).map((column) => ({ ...column, fit: false })) }}
+          columnWidths={{ 'server.project.name': '18%', type: '7rem', disk_usage: '6.5rem', branch: '11rem', last_deployed_at: '9rem', created_at: '9rem' }}
           rowClassName={() => '[&>td]:py-2'}
           groupBy={page.props.groupBy}
           toolbar={
@@ -193,6 +223,19 @@ export default function Sites() {
           cellRenderers={{
             domain: siteCell,
             'server.project.name': ({ value }) => <span className="text-muted-foreground text-xs">{String(value ?? '')}</span>,
+            disk_usage: ({ row }) => {
+              const size = diskUsage.data?.sizes[Number(row.id)];
+              if (typeof size === 'number') {
+                return <span className="text-xs whitespace-nowrap tabular-nums" title="Site directory, including retained releases. Cached for one hour.">{formatBytes(size)}</span>;
+              }
+              if (diskUsage.isError || size === 'failed') {
+                return <span className="text-muted-foreground text-xs" title="Could not measure the site directory">Failed</span>;
+              }
+              if (diskUsage.isPending || size === 'pending') {
+                return <LoaderCircleIcon className="text-muted-foreground size-3.5 animate-spin" aria-label="Calculating site size" />;
+              }
+              return <span className="text-muted-foreground" title="Size unavailable">—</span>;
+            },
             branch: GitCell,
             last_deployed_at: RelativeDateCell,
             created_at: RelativeDateCell,

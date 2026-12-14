@@ -93,6 +93,7 @@ class SiteTable extends Table
                 ->route('application', ['server' => ':server_id', 'site' => ':id']),
             BadgeColumn::make('user', 'User')->variant('outline')->sortable(),
             BadgeColumn::make('type', 'Type')->variant('outline')->sortable(),
+            Column::make('disk_usage', 'Size')->value(fn () => null),
             Column::make('branch', 'Git')->sortable(),
             DateTimeColumn::make('last_deployed_at', 'Last deployed')->sortable(),
             DateTimeColumn::make('created_at', 'Created at')->sortable(),

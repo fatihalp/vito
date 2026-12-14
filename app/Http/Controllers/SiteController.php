@@ -9,10 +9,12 @@ use App\Actions\Site\EnableSsl;
 use App\Actions\Site\GetAccessibleSites;
 use App\Actions\Site\GetCommitsBehind;
 use App\Actions\Site\GetSiteCreationDefaults;
+use App\Actions\Site\GetSiteDiskUsage;
 use App\Actions\Site\GetSites;
 use App\Actions\Site\RetrySite;
 use App\Helpers\QueryBuilder;
 use App\Http\Resources\ServerLogResource;
+use App\Http\Resources\SiteDiskUsageResource;
 use App\Http\Resources\SiteResource;
 use App\Models\Server;
 use App\Models\Site;
@@ -79,6 +81,14 @@ class SiteController extends Controller
         $this->authorize('create', [Site::class, $server]);
 
         return Inertia::render('sites/create');
+    }
+
+    #[Get('/sites/disk-usage', name: 'sites.disk-usage')]
+    public function diskUsage(Request $request): SiteDiskUsageResource
+    {
+        $this->authorize('viewAny', user()->currentProject);
+
+        return new SiteDiskUsageResource(app(GetSiteDiskUsage::class)->get($request->user(), $request->input()));
     }
 
     #[Get('/sites/json', name: 'sites.json')]
