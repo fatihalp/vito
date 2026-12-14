@@ -138,40 +138,30 @@ class Github extends AbstractSourceControlProvider
             return Cache::get($cacheKey);
         }
 
-        try {
-            $url = self::API_BASE_URL.'/repos/'.$repo.'/commits/'.$branch;
-            $res = $this->getClient()->get($url);
-            $this->handleResponseErrors($res, $repo);
+        $url = self::API_BASE_URL.'/repos/'.$repo.'/commits/'.$branch;
+        $res = $this->getClient()->get($url);
+        $this->handleResponseErrors($res, $repo);
 
-            $commit = $res->json();
+        $commit = $res->json();
 
-            if (isset($commit['sha']) && isset($commit['commit'])) {
-                $result = [
-                    'commit_id' => $commit['sha'],
-                    'commit_data' => [
-                        'name' => $commit['commit']['committer']['name'] ?? $commit['commit']['author']['name'] ?? null,
-                        'email' => $commit['commit']['committer']['email'] ?? $commit['commit']['author']['email'] ?? null,
-                        'message' => $commit['commit']['message'] ?? null,
-                        'url' => $commit['html_url'] ?? null,
-                        'date' => $commit['commit']['committer']['date'] ?? $commit['commit']['author']['date'] ?? null,
-                    ],
-                ];
+        if (isset($commit['sha']) && isset($commit['commit'])) {
+            $result = [
+                'commit_id' => $commit['sha'],
+                'commit_data' => [
+                    'name' => $commit['commit']['committer']['name'] ?? $commit['commit']['author']['name'] ?? null,
+                    'email' => $commit['commit']['committer']['email'] ?? $commit['commit']['author']['email'] ?? null,
+                    'message' => $commit['commit']['message'] ?? null,
+                    'url' => $commit['html_url'] ?? null,
+                    'date' => $commit['commit']['committer']['date'] ?? $commit['commit']['author']['date'] ?? null,
+                ],
+            ];
 
-                Cache::put($cacheKey, $result, 60); 
+            Cache::put($cacheKey, $result, 60);
 
-                return $result;
-            }
-
-            return null;
-        } catch (Throwable $e) {
-            Log::error('Failed to fetch last commit', [
-                'repo' => $repo,
-                'branch' => $branch,
-                'error' => $e->getMessage(),
-            ]);
-
-            throw new Exception('Failed to fetch last commit: '.$e->getMessage());
+            return $result;
         }
+
+        return null;
     }
 
     public function countCommitsBehind(string $repo, string $commitId, string $branch): int

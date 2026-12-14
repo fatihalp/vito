@@ -15,6 +15,7 @@ use App\Models\ServerLog;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -28,6 +29,7 @@ class Deploy
         DeploymentTrigger $trigger = DeploymentTrigger::MANUAL,
     ): Deployment
     {
+        Context::addHidden('deployment_step', 'Checking site configuration');
         if ($site->status === SiteStatus::PLANNED) {
             throw ValidationException::withMessages([
                 'site' => 'This site is planned. Complete its runtime and deployment configuration before deploying.',
@@ -37,9 +39,11 @@ class Deploy
         $site->type()->assertReadyToDeploy();
 
         if ($site->sourceControl) {
+            Context::addHidden('deployment_step', 'Checking repository access');
             $site->sourceControl->getRepo($site->repository);
         }
 
+        Context::addHidden('deployment_step', 'Checking the deployment script');
         if (! $site->deploymentScript?->content) {
             throw new DeploymentScriptIsEmptyException;
         }
@@ -48,11 +52,14 @@ class Deploy
             $this->recoverSelfWorker($site);
         }
 
+        Context::addHidden('deployment_step', 'Reading the latest commit');
         $lastCommit = $site->sourceControl?->provider()?->getLastCommit($site->repository, $site->branch);
+        Context::addHidden('deployment_step', 'Creating the deployment log');
         $log = ServerLog::newLog($site->server, 'deploy-'.Str::ulid())
             ->forSite($site);
         $log->save();
 
+        Context::addHidden('deployment_step', 'Saving the deployment');
         $isModern = $modern && ($site->type_data['modern_deployment'] ?? false);
 
         $deployment = new Deployment([
@@ -74,10 +81,13 @@ class Deploy
         }
         $deployment->save();
 
+        Context::addHidden('deployment_step', 'Queueing the deployment');
         dispatch(new DeployJob($deployment, $isModern));
 
+        Context::addHidden('deployment_step', 'Broadcasting the queued deployment');
         $this->broadcastDeploymentCreated($site, $deployment);
 
+        Context::addHidden('deployment_step', 'Opening the queued deployment');
         return $deployment;
     }
 

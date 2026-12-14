@@ -20,6 +20,11 @@ export default function Deploy({ site, variant }: { site: Site; variant?: Compon
         form.post(`/servers/${site.server_id}/sites/${site.id}/deploy`, {
           onError: (errors) => toast.error(Object.values(errors)[0]),
           onHttpException: ({ status, data }) => {
+            if (typeof data === 'object' && data && typeof data.deployment_error === 'string') {
+              toast.error(data.deployment_error, { duration: 15000 });
+              return false;
+            }
+
             const message = status === 422 ? validationErrorMessage(data) : undefined;
             toast.error(message ?? httpErrorMessage(status, `Deployment request failed (HTTP ${status}). Check deployment history before retrying.`));
             return false;
