@@ -14,6 +14,7 @@ use App\Helpers\SiteShellEnvironment;
 use App\Helpers\SSH;
 use App\Services\Webserver\Webserver;
 use App\SiteTypes\AbstractSiteType;
+use App\SiteTypes\PHPSite;
 use App\SiteTypes\SiteType;
 use App\Tooling\ToolingRegistry;
 use App\Traits\HasProjectThroughServer;
@@ -359,6 +360,7 @@ class Site extends AbstractModel
         if (! $handlerClass) {
             $handlerClass = match ($this->type) {
                 'nodejs' => config('site.types.node.handler') ?? \App\SiteTypes\NodeSite::class,
+                'php', 'php-blank' => PHPSite::class,
                 default => null,
             };
         }
