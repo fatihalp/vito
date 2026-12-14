@@ -66,6 +66,11 @@ abstract class AbstractSourceControlProvider implements SourceControlProvider
 
     public function getWebhookBranch(array $payload): string
     {
+        $isBranchDeletion = ! empty($payload['deleted']) || ($payload['after'] ?? '') === str_repeat('0', 40);
+        if ($isBranchDeletion) {
+            return '';
+        }
+
         return str($payload['ref'] ?? '')->after('refs/heads/')->toString();
     }
 

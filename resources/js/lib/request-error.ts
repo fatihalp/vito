@@ -21,10 +21,15 @@ export function requestErrorMessage(error: unknown, fallback = 'Could not connec
   if (status >= 500) return fallback;
 
   if (typeof data !== 'object' || data === null) return fallback;
-  if (status === 422 && typeof data.errors === 'object' && data.errors !== null) {
-    const message = Object.values(data.errors).flat().find((value): value is string => typeof value === 'string' && value.length > 0);
+  if (status === 422) {
+    const message = validationErrorMessage(data);
     if (message) return message;
   }
 
   return typeof data.message === 'string' && data.message.length > 0 ? data.message : fallback;
+}
+
+export function validationErrorMessage(data: unknown): string | undefined {
+  if (!data || typeof data !== 'object' || !('errors' in data) || !data.errors || typeof data.errors !== 'object') return;
+  return Object.values(data.errors).flat().find((value): value is string => typeof value === 'string' && value.length > 0);
 }

@@ -6,6 +6,7 @@ use App\Models\Server;
 use App\Models\ServerMcpToken;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,7 +28,7 @@ class AuthenticateServerMcp
             return response()->json(['message' => 'Invalid MCP token.'], 401, ['WWW-Authenticate' => 'Bearer']);
         }
 
-        $request->setUserResolver(fn () => $token->user);
+        Auth::setUser($token->user);
         $request->attributes->set(Server::class, $token->server);
 
         $response = $next($request);

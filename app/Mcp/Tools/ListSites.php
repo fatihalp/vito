@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools;
 
+use App\Actions\Server\McpSites;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
@@ -31,14 +32,7 @@ class ListSites extends ServerTool
         $sites = $server->sites()->orderBy('id')->simplePaginate(25, page: (int) ($input['page'] ?? 1));
 
         return [
-            'sites' => $sites->getCollection()->map(fn (Site $site): array => [
-                'id' => $site->id,
-                'domain' => $site->domain,
-                'name' => $site->name,
-                'status' => $site->status->getText(),
-                'status_color' => $site->status->getColor(),
-                'suspended' => $site->isSuspended(),
-            ])->all(),
+            'sites' => $sites->getCollection()->map(app(McpSites::class)->summary(...))->all(),
             'next_page' => $sites->hasMorePages() ? $sites->currentPage() + 1 : null,
         ];
     }

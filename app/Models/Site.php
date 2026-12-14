@@ -579,6 +579,15 @@ class Site extends AbstractModel
         return $this->isolated_user_id !== null;
     }
 
+    public function hasDedicatedUser(): bool
+    {
+        return $this->isIsolated()
+            && filled($this->user)
+            && $this->user !== $this->server->getSshUser()
+            && ! $this->isSelf()
+            && ! $this->userSharedWithSiblings();
+    }
+
     public function userSharedWithSiblings(): bool
     {
         return $this->siblingsSharingUser()->exists();

@@ -6,6 +6,9 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -41,7 +44,11 @@ class Handler extends ExceptionHandler
     public function register(): void
     {
         $this->reportable(function (Throwable $e): void {
-            
+            if (app()->bound('request') && request()->routeIs('application.deploy')) {
+                $reference = (string) Str::ulid();
+                request()->attributes->set('deployment_error_reference', $reference);
+                Log::withContext(['deployment_error_reference' => $reference]);
+            }
         });
     }
 
@@ -71,6 +78,23 @@ class Handler extends ExceptionHandler
             }
 
             return response()->json(['error' => $e->getMessage()], 500);
+        }
+
+        if ($request->routeIs('application.deploy') && $request->header('X-Inertia')) {
+            $reference = $request->attributes->get('deployment_error_reference');
+            $message = match (true) {
+                $e instanceof DeploymentScriptIsEmptyException => 'Cannot deploy an empty deployment script.',
+                $e instanceof SourceControlIsNotConnected => 'Source control authentication failed. Reconnect the source control provider.',
+                $e instanceof RepositoryPermissionDenied => 'Source control denied access to the repository. Check repository permissions.',
+                $e instanceof RepositoryNotFound => 'Repository or branch not found. Check the repository, branch and provider access.',
+                $e instanceof ConnectionException => 'A connection failed during the deployment request. Check deployment history before retrying.',
+                $reference && $this->shouldRenderGenericError($e) => "Deployment request failed. Check deployment history before retrying. Log reference: {$reference}",
+                default => null,
+            };
+
+            if ($message) {
+                return back()->with('error', $message);
+            }
         }
 
         if ($this->shouldRenderGenericError($e)) {

@@ -18,7 +18,7 @@ class UpdateEnvironment extends ServerTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'site_id' => $schema->integer()->min(1)->required(),
+            ...$this->confirmedSiteSchema($schema),
             'changes' => $schema->array()->items($schema->object([
                 'key' => $schema->string()->required(),
                 'value' => $schema->string()->required(),
@@ -31,7 +31,7 @@ class UpdateEnvironment extends ServerTool
     protected function rules(): array
     {
         return [
-            'site_id' => ['required', 'integer', 'min:1'],
+            ...$this->confirmedSiteRules(),
             'env' => ['required_without:changes', 'prohibits:changes', 'string', 'max:'.OS::READ_LIMIT],
             'changes' => ['required_without:env', 'prohibits:env', 'array', 'list', 'min:1', 'max:1000'],
             'changes.*' => ['required', 'array:key,value'],
@@ -43,7 +43,7 @@ class UpdateEnvironment extends ServerTool
 
     protected function execute(Server $server, User $user, array $input): array
     {
-        $site = $this->site($server, $user, (int) $input['site_id'], 'update');
+        $site = $this->confirmedSite($server, $user, $input);
 
         return app(McpEnvironment::class)->update($site, $user, $input);
     }

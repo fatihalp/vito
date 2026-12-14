@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class UpdateWorker extends ServerTool
 {
-    protected string $description = 'Update an existing worker’s settings. Applying changes queues a worker restart.';
+    protected string $description = 'Update an existing worker’s settings. Applying changes queues a worker restart. The command and directory can only be changed for workers that run as the dedicated user of their site.';
 
     public function schema(JsonSchema $schema): array
     {
@@ -23,7 +23,7 @@ class UpdateWorker extends ServerTool
                 'directory' => $schema->string()->nullable(),
                 'auto_start' => $schema->boolean(),
                 'auto_restart' => $schema->boolean(),
-                'numprocs' => $schema->integer()->min(1),
+                'numprocs' => $schema->integer()->min(1)->max(McpWorkers::MAX_PROCESSES),
             ])->description('Send only the settings that should change.')->required(),
         ];
     }
@@ -35,8 +35,6 @@ class UpdateWorker extends ServerTool
 
     protected function execute(Server $server, User $user, array $input): array
     {
-        $worker = app(McpWorkers::class)->update($server, $user, (int) $input['worker_id'], $input['changes']);
-
-        return ['worker_id' => $worker->id, 'status' => $worker->status->getText(), 'status_color' => $worker->status->getColor()];
+        return app(McpWorkers::class)->update($server, $user, (int) $input['worker_id'], $input['changes']);
     }
 }

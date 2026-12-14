@@ -6,6 +6,7 @@ use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -59,5 +60,44 @@ abstract class ServerTool extends Tool
         Gate::forUser($user)->authorize($ability, [$site, $server]);
 
         return $site;
+    }
+
+    protected function confirmedSite(Server $server, User $user, array $input, string $ability = 'update'): Site
+    {
+        $site = $this->site($server, $user, (int) $input['site_id'], $ability);
+
+        if (strcasecmp($site->domain, $input['domain']) !== 0) {
+            throw ValidationException::withMessages(['domain' => 'The site_id and domain refer to different sites. Check both with list-sites.']);
+        }
+
+        return $site;
+    }
+
+    protected function dedicatedSite(Server $server, User $user, array $input): Site
+    {
+        $site = $this->confirmedSite($server, $user, $input);
+
+        if (! $site->isReady()) {
+            throw ValidationException::withMessages(['site_id' => 'The site must finish its installation first. Check it with site-status.']);
+        }
+
+        if (! $site->hasDedicatedUser()) {
+            throw ValidationException::withMessages(['site_id' => 'This site does not have a dedicated system user, so the change could affect other sites. Use the panel instead.']);
+        }
+
+        return $site;
+    }
+
+    protected function confirmedSiteSchema(JsonSchema $schema): array
+    {
+        return [
+            'site_id' => $schema->integer()->min(1)->required(),
+            'domain' => $schema->string()->description('Primary domain of the same site. The call is rejected when it does not match site_id.')->required(),
+        ];
+    }
+
+    protected function confirmedSiteRules(): array
+    {
+        return ['site_id' => ['required', 'integer', 'min:1'], 'domain' => ['required', 'string', 'max:253']];
     }
 }

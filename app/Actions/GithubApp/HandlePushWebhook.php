@@ -15,7 +15,7 @@ class HandlePushWebhook
         $repository = (string) ($payload['repository']['full_name'] ?? '');
         $branch = str((string) ($payload['ref'] ?? ''))->after('refs/heads/')->toString();
 
-        if ($installationId === 0 || $repository === '' || $branch === '') {
+        if ($installationId === 0 || $repository === '' || $branch === '' || ! empty($payload['deleted'])) {
             return;
         }
 

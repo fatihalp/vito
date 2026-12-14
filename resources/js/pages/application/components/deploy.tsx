@@ -2,6 +2,8 @@ import { useForm } from '@inertiajs/react';
 import { type ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import { LoaderCircleIcon, RocketIcon } from 'lucide-react';
+import { toast } from 'sonner';
+import { httpErrorMessage, validationErrorMessage } from '@/lib/request-error';
 import { Site } from '@/types/site';
 
 export default function Deploy({ site, variant }: { site: Site; variant?: ComponentProps<typeof Button>['variant'] }) {
@@ -14,7 +16,16 @@ export default function Deploy({ site, variant }: { site: Site; variant?: Compon
       disabled={form.processing || unavailable}
       aria-label={unavailable ? 'Configure a port and start command before deploying' : 'Deploy site'}
       title={unavailable ? 'Configure a port and start command before deploying' : undefined}
-      onClick={() => form.post(`/servers/${site.server_id}/sites/${site.id}/deploy`)}
+      onClick={() =>
+        form.post(`/servers/${site.server_id}/sites/${site.id}/deploy`, {
+          onError: (errors) => toast.error(Object.values(errors)[0]),
+          onHttpException: ({ status, data }) => {
+            const message = status === 422 ? validationErrorMessage(data) : undefined;
+            toast.error(message ?? httpErrorMessage(status, `Deployment request failed (HTTP ${status}). Check deployment history before retrying.`));
+            return false;
+          },
+        })
+      }
     >
       {form.processing ? <LoaderCircleIcon className="animate-spin" /> : <RocketIcon />}
       {form.processing ? 'Deploying' : 'Deploy'}

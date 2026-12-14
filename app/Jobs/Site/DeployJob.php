@@ -191,14 +191,13 @@ class DeployJob implements ShouldQueue
                 view('ssh.modern-deployment.release', [
                     'site' => $site,
                     'releasePath' => $current->path(),
+                    'replacesReleasePath' => $this->deployment->path(),
                 ]),
                 'release',
                 $site->id
             );
         } catch (Throwable) {
         }
-
-        $current->activate();
     }
 
     private function broadcastDeploymentUpdate(): void
@@ -235,8 +234,8 @@ class DeployJob implements ShouldQueue
 
         $this->abortIfCancelled();
 
-        if (! $this->deployment->commit_id && $site->repository && ($lastCommit = app(Git::class)->lastCommit($site))) {
-            $this->deployment->fill($lastCommit)->save();
+        if ($site->repository) {
+            $this->recordCheckedOutCommit($site, $site->path);
         }
 
         if ($site->deploymentScriptFor(false)?->shouldRestartWorkers()) {
@@ -245,10 +244,20 @@ class DeployJob implements ShouldQueue
         }
     }
 
+    private function recordCheckedOutCommit(Site $site, string $path): void
+    {
+        $commit = app(Git::class)->lastCommit($site, $path);
+
+        if ($commit !== null) {
+            $this->deployment->fill($commit)->save();
+        }
+    }
+
     private function handleModernDeployment(Site $site, ?ServerLog $log): void
     {
         app(Git::class)->clone($site, $this->deployment->path());
         $this->abortIfCancelled();
+        $this->recordCheckedOutCommit($site, $this->deployment->path());
 
         $site->server->os()->runScript(
             path: $this->deployment->path(),

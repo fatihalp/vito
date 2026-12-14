@@ -12,11 +12,13 @@ use App\Exceptions\RepositoryNotFound;
 use App\Exceptions\RepositoryPermissionDenied;
 use App\Exceptions\SourceControlIsNotConnected;
 use App\Jobs\Site\CreateJob;
+use App\Models\HostedDomain;
 use App\Models\IsolatedUser;
 use App\Models\Server;
 use App\Models\Site;
 use App\Tooling\ToolingRegistry;
 use App\ValidationRules\DomainRule;
+use Closure;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -156,6 +158,16 @@ class CreateSite
                 'required',
                 new DomainRule,
                 Rule::unique('sites', 'domain')->where(fn ($query) => $query->where('server_id', $server->id)),
+                function (string $attribute, mixed $value, Closure $fail) use ($server): void {
+                    $isHostedOnServer = HostedDomain::query()
+                        ->where('domain', $value)
+                        ->whereHas('site', fn ($sites) => $sites->where('server_id', $server->id))
+                        ->exists();
+
+                    if ($isHostedOnServer) {
+                        $fail('This domain is already in use on this server.');
+                    }
+                },
             ],
             'aliases.*' => [
                 new DomainRule,
