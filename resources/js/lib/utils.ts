@@ -37,7 +37,8 @@ export function formatBytes(bytes: number, decimals = 1): string {
   }
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-  return `${(bytes / Math.pow(1024, i)).toFixed(i ? decimals : 0)} ${units[i]}`;
+  const size = bytes / Math.pow(1024, i);
+  return `${decimals === 0 ? Math.floor(size) : size.toFixed(i ? decimals : 0)} ${units[i]}`;
 }
 
 export function truncate(value: string, limit: number): string {

@@ -226,7 +226,7 @@ export default function Sites() {
             disk_usage: ({ row }) => {
               const size = diskUsage.data?.sizes[Number(row.id)];
               if (typeof size === 'number') {
-                return <span className="text-xs whitespace-nowrap tabular-nums" title="Site directory, including retained releases. Cached for one hour.">{formatBytes(size)}</span>;
+                return <span className="text-xs whitespace-nowrap tabular-nums" title="Site directory, including retained releases. Cached for one hour.">{formatBytes(size, 0)}</span>;
               }
               if (diskUsage.isError || size === 'failed') {
                 return <span className="text-muted-foreground text-xs" title="Could not measure the site directory">Failed</span>;
