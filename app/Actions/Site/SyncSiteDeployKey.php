@@ -18,19 +18,11 @@ class SyncSiteDeployKey
 
         $os = $site->server->os();
 
-        if (! $site->ssh_key) {
-            $keyName = $site->getSshKeyName();
+        if (! $site->getRawOriginal('ssh_key') && empty($site->type_data['deploy_key_id'])) {
+            $keyName = 'site_'.$site->id;
             $os->generateSSHKey($keyName, $site);
-            $publicKey = $os->readSSHKey($keyName, $site);
-
-            if (str_starts_with($keyName, 'iuser_') && $site->isolatedUser) {
-                $site->isolatedUser->ssh_key = $publicKey;
-                $site->isolatedUser->save();
-                $site->setRelation('isolatedUser', $site->isolatedUser->fresh());
-            } else {
-                $site->ssh_key = $publicKey;
-                $site->save();
-            }
+            $site->ssh_key = $os->readSSHKey($keyName, $site);
+            $site->save();
         }
 
         if (empty($site->type_data['deploy_key_id'])) {

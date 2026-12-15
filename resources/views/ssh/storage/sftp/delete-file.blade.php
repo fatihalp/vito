@@ -1,1 +1,1 @@
-curl -k -u {!! escapeshellarg($username.':'.$password) !!} {!! escapeshellarg('sftp://'.$host.':'.$port.'/') !!} -Q {!! escapeshellarg('rm '.$src) !!}
+curl -k -u {!! escapeshellarg($auth) !!} {!! escapeshellarg($url) !!} -Q {!! escapeshellarg('rm "'.addcslashes($src, '"\\').'"') !!}

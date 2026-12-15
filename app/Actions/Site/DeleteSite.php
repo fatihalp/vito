@@ -35,6 +35,8 @@ class DeleteSite
             }
         }
 
+        $this->deleteSshKey($site);
+
         $iuser = $site->isolatedUser;
         $isLastSibling = ! $site->userSharedWithSiblings();
 
@@ -42,6 +44,24 @@ class DeleteSite
 
         if ($isLastSibling) {
             $iuser?->delete();
+        }
+    }
+
+    private function deleteSshKey(Site $site): void
+    {
+        $keyName = $site->getSshKeyName();
+
+        if (! str_starts_with($keyName, 'site_')) {
+            return;
+        }
+
+        try {
+            $site->server->os()->deleteSSHKeyPair($keyName, $site);
+        } catch (Throwable $e) {
+            Log::warning('Site SSH key cleanup failed; continuing site deletion.', [
+                'site_id' => $site->id,
+                'exception' => $e::class,
+            ]);
         }
     }
 

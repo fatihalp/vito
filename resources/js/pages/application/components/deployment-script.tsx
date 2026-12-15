@@ -32,9 +32,11 @@ export default function DeploymentScript({
   const form = useForm<{
     script: string;
     restart_workers: boolean;
+    reload_php_fpm: boolean;
   }>({
     script: script.content,
     restart_workers: script.configs.restart_workers,
+    reload_php_fpm: script.configs.reload_php_fpm,
   });
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -108,6 +110,19 @@ export default function DeploymentScript({
                   <InputError message={form.errors.restart_workers} />
                 </div>
               </FormField>
+              {script.name === 'pre-flight' && site.php_version && !site.type_data.octane && (
+                <FormField className="mb-0">
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="reload_php_fpm"
+                      checked={form.data.reload_php_fpm}
+                      onCheckedChange={(value) => form.setData('reload_php_fpm', value)}
+                    />
+                    <Label htmlFor="reload_php_fpm">Reload PHP-FPM after release</Label>
+                    <InputError message={form.errors.reload_php_fpm} />
+                  </div>
+                </FormField>
+              )}
             </FormFields>
           )}
         </Form>

@@ -4,6 +4,7 @@ namespace App\Services\PHP;
 
 use App\DTOs\ServiceLog;
 use App\Exceptions\SSHCommandError;
+use App\Exceptions\SSHError;
 use App\Services\AbstractService;
 use App\Services\HasLogs;
 use Closure;
@@ -140,7 +141,13 @@ class PHP extends AbstractService implements HasLogs
             'root'
         );
 
-        $this->service->server->systemd()->restart($this->unit());
+        try {
+            $this->service->server->systemd()->restart('php'.$version.'-fpm');
+        } catch (SSHError $e) {
+            $this->removeFpmPool($user, $version, null);
+
+            throw $e;
+        }
     }
 
     

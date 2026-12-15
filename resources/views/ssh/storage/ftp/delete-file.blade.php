@@ -1,1 +1,1 @@
-curl {{ $passive ? '--ftp-pasv' : '--ftp-port -' }} -u {!! escapeshellarg($username.':'.$password) !!} {!! escapeshellarg('ftp'.($ssl ? 's' : '').'://'.$host.':'.$port.'/'.$src) !!} -Q {!! escapeshellarg('DELE /'.$src) !!}
+curl {!! $flags !!}-u {!! escapeshellarg($auth) !!} {!! escapeshellarg($url) !!} -Q {!! escapeshellarg('DELE '.$src) !!}

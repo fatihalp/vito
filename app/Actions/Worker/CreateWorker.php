@@ -100,7 +100,7 @@ class CreateWorker
             'command' => [
                 'required',
                 'string',
-                'not_regex:/[\r\n]/',
+                'not_regex:/[\x00\r\n]|\s;/',
             ],
             'directory' => [
                 'nullable',

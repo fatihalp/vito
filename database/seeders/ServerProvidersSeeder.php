@@ -29,15 +29,6 @@ class ServerProvidersSeeder extends Seeder
         ]);
 
         ServerProvider::factory()->create([
-            'profile' => 'Linode',
-            'provider' => 'linode',
-            'credentials' => [
-                'token' => 'linode_token',
-            ],
-            'connected' => 1,
-        ]);
-
-        ServerProvider::factory()->create([
             'profile' => 'Vultr',
             'provider' => 'vultr',
             'credentials' => [

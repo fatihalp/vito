@@ -26,6 +26,7 @@ export default function ChangeSourceControl({ site, children }: { site: Site; ch
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="source_control">Source control</Label>
             <SourceControlSelect
+              id="source_control"
               value={form.data.source_control}
               onValueChange={(value) => form.setData('source_control', value)}
               serverId={site.server_id}
