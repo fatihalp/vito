@@ -143,11 +143,6 @@ class Deployment extends AbstractModel
         $this->save();
     }
 
-    public function isDeploying(): bool
-    {
-        return $this->status === DeploymentStatus::DEPLOYING;
-    }
-
     public function isCancelled(): bool
     {
         return $this->status === DeploymentStatus::CANCELLED;

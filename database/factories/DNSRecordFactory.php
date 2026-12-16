@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\DNSRecord;
 use App\Models\Domain;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

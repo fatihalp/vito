@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Models\DatabaseReplica;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

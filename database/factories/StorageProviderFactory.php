@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\StorageProvider;
 use App\Models\User;
 use App\StorageProviders\FTP;
 use App\StorageProviders\S3;
