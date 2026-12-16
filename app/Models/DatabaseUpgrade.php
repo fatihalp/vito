@@ -134,4 +134,27 @@ class DatabaseUpgrade extends AbstractModel
             ->latest('id')
             ->first();
     }
+
+    public function recentLogs(): array
+    {
+        return ServerLog::query()
+            ->whereIn('server_id', array_filter([$this->source_server_id, $this->target_server_id]))
+            ->where(fn ($query) => $query
+                ->where('name', 'like', '%database-upgrade%')
+                ->orWhere('name', 'like', '%vito-upgrade-'.$this->id.'%')
+                ->orWhere('name', 'like', '%postgres-private-interface%'))
+            ->where('created_at', '>=', $this->created_at)
+            ->with('server:id,name')
+            ->latest('id')
+            ->limit(40)
+            ->get()
+            ->map(fn (ServerLog $log): array => [
+                'id' => $log->id,
+                'name' => $log->name,
+                'server_id' => $log->server_id,
+                'server_name' => $log->server?->name,
+                'created_at' => $log->created_at?->toIso8601String(),
+            ])
+            ->all();
+    }
 }

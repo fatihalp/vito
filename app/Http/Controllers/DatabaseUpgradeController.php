@@ -7,7 +7,6 @@ use App\Exceptions\SSHError;
 use App\Http\Resources\DatabaseUpgradeResource;
 use App\Models\DatabaseUpgrade;
 use App\Models\Server;
-use App\Models\ServerLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +31,7 @@ class DatabaseUpgradeController extends Controller
 
         return Inertia::render('database-upgrades/index', [
             'upgrade' => $upgrade === null ? null : DatabaseUpgradeResource::make($upgrade),
-            'logs' => $upgrade === null ? [] : $this->logs($upgrade),
+            'logs' => $upgrade === null ? [] : $upgrade->recentLogs(),
         ]);
     }
 
@@ -108,29 +107,6 @@ class DatabaseUpgradeController extends Controller
         app(ManageDatabaseUpgrade::class)->delete($databaseUpgrade);
 
         return back()->with('info', 'The upgrade was removed from this server.');
-    }
-
-    private function logs(DatabaseUpgrade $upgrade): array
-    {
-        return ServerLog::query()
-            ->whereIn('server_id', array_filter([$upgrade->source_server_id, $upgrade->target_server_id]))
-            ->where(fn ($query) => $query
-                ->where('name', 'like', '%database-upgrade%')
-                ->orWhere('name', 'like', '%vito-upgrade-'.$upgrade->id.'%')
-                ->orWhere('name', 'like', '%postgres-private-interface%'))
-            ->where('created_at', '>=', $upgrade->created_at)
-            ->with('server')
-            ->latest('id')
-            ->limit(40)
-            ->get()
-            ->map(fn (ServerLog $log): array => [
-                'id' => $log->id,
-                'name' => $log->name,
-                'server_id' => $log->server_id,
-                'server_name' => $log->server?->name,
-                'created_at' => $log->created_at?->toIso8601String(),
-            ])
-            ->all();
     }
 
     private function ensureBelongs(Server $server, DatabaseUpgrade $upgrade): void

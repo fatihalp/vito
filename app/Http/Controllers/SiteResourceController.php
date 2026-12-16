@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Actions\Database\BrowsePostgresDatabase;
 use App\Actions\SiteResource\ConnectSiteResource;
 use App\Actions\SiteResource\DisconnectSiteResource;
+use App\Actions\SiteResource\GetSiteResourceOptions;
 use App\Actions\SiteResource\ReplaceSiteDatabase;
 use App\Actions\SiteResource\ResolveSiteResourceDatabaseName;
-use App\Enums\ServerRole;
 use App\Enums\SiteResourceStatus;
 use App\Enums\SiteResourceType;
 use App\Http\Resources\SiteResourceResource;
@@ -16,8 +16,6 @@ use App\Http\Resources\StorageProviderResource;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\SiteResource;
-use App\Models\StorageProvider;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,35 +65,16 @@ class SiteResourceController extends Controller
     }
 
     #[Get('/', name: 'site-resources')]
-    public function index(Server $server, Site $site): Response
+    public function index(Request $request, Server $server, Site $site, GetSiteResourceOptions $options): Response
     {
         $this->authorize('viewAny', [SiteResource::class, $site, $server]);
-
-        $project = $server->project;
-        $user = user();
-        $isAdmin = $user?->isAdmin() ?? false;
-
-        $serversQuery = $isAdmin ? Server::query() : $project->servers();
-        $storageProviders = $isAdmin
-            ? StorageProvider::query()->orderBy('profile')->get()
-            : StorageProvider::getByProjectId($project->id, $user)->orderBy('profile')->get();
 
         return Inertia::render('site-resources/index', [
             'resources' => SiteResourceResource::collection(
                 $site->resources()->with(['server', 'storageProvider'])->latest()->get()
             ),
-            'servers' => SiteResourceServerOptionResource::collection(
-                $serversQuery
-                    ->where(function (Builder $query) use ($site): void {
-                        $query->whereIn('role', [ServerRole::DATABASE->value, ServerRole::CACHE->value])
-                            ->orWhere('id', $site->server_id);
-                    })
-                    ->whereIn('status', ['ready', 'updating'])
-                    ->with('services')
-                    ->orderBy('name')
-                    ->get()
-            ),
-            'storageProviders' => StorageProviderResource::collection($storageProviders),
+            'servers' => SiteResourceServerOptionResource::collection($options->servers($server, $request->user())),
+            'storageProviders' => StorageProviderResource::collection($options->storageProviders($server, $request->user())),
         ]);
     }
 
