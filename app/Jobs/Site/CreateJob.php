@@ -20,7 +20,6 @@ use App\Models\Site;
 use App\Notifications\SiteInstallationFailed;
 use App\Notifications\SiteInstallationSucceed;
 use App\Traits\UniqueQueue;
-use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -93,7 +92,7 @@ class CreateJob implements ShouldQueue
         return Site::query()->select('status')->find($this->site->id)?->status !== SiteStatus::INSTALLING;
     }
 
-    private function safeLogMessage(Exception $e): string
+    private function safeLogMessage(Throwable $e): string
     {
         if ($e instanceof FailedToDeployGitKey) {
             return 'Source control provider rejected the deploy key request. Provider response: '.$this->redactPublicKeys($e->getMessage());
@@ -102,7 +101,7 @@ class CreateJob implements ShouldQueue
         return $e->getMessage();
     }
 
-    private function safeErrorSummary(Exception $e): string
+    private function safeErrorSummary(Throwable $e): string
     {
         if ($e instanceof SSHCommandError) {
             $tail = trim($this->redactPublicKeys((string) ($e->getLog()?->getContent(30) ?? '')));
