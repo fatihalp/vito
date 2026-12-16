@@ -52,99 +52,101 @@ class CreateSite
 
         $this->validate($server, $input);
 
-        DB::beginTransaction();
         try {
-            $user = $input['user'];
-
-            $isolatedUser = $user !== $server->getSshUser()
-                ? IsolatedUser::query()->firstOrCreate(
-                    ['server_id' => $server->id, 'username' => $user],
-                )
-                : null;
-
-            $site = new Site([
-                'server_id' => $server->id,
-                'isolated_user_id' => $isolatedUser?->id,
-                'type' => $input['type'],
-                'domain' => $input['domain'],
-                'user' => $user,
-                'path' => '/home/'.$user.'/'.$input['domain'],
-                'status' => SiteStatus::INSTALLING,
-            ]);
-
-            foreach ($site->type()->requiredServices() as $requiredService) {
-                if (! $server->service($requiredService)) {
-                    throw ValidationException::withMessages([
-                        'type' => "The site type requires a {$requiredService} service to be installed.",
-                    ]);
-                }
-            }
-
-            
-            $site->fill($site->type()->createFields($input));
-
-            $site->ssl_enabled = true;
-
-            
-            try {
-                if ($site->sourceControl) {
-                    $site->sourceControl->getRepo($site->repository);
-                }
-            } catch (SourceControlIsNotConnected) {
-                throw ValidationException::withMessages([
-                    'source_control' => 'Source control is not connected',
-                ]);
-            } catch (RepositoryPermissionDenied) {
-                throw ValidationException::withMessages([
-                    'repository' => 'You do not have permission to access this repository',
-                ]);
-            } catch (RepositoryNotFound) {
-                throw ValidationException::withMessages([
-                    'repository' => 'Repository not found',
-                ]);
-            }
-
-            
-            $site->type_data = $site->type()->data($input);
-
-            
-            $site->save();
-
-            $site->hostedDomains()->create([
-                'domain' => $site->domain,
-                'type' => HostedDomainType::PRIMARY,
-                'status' => HostedDomainStatus::CREATING,
-                'ssl_method' => SslMethod::NONE,
-            ]);
-
-            foreach ($input['aliases'] ?? [] as $alias) {
-                $site->hostedDomains()->create([
-                    'domain' => $alias,
-                    'type' => HostedDomainType::ALIAS,
-                    'status' => HostedDomainStatus::CREATING,
-                    'ssl_method' => SslMethod::NONE,
-                ]);
-            }
-
-            
-            $site->commands()->createMany($site->type()->baseCommands());
-
-            app(CreateDnsARecordForServer::class)->createIfRequested($server, $site->domain, $input);
-
-            DB::commit();
-
-            dispatch(new CreateJob($site));
-
-            return $site;
+            $site = DB::transaction(fn (): Site => $this->persist($server, $input));
         } catch (ValidationException $e) {
-            DB::rollBack();
             throw $e;
         } catch (Exception $e) {
-            DB::rollBack();
             throw ValidationException::withMessages([
                 'type' => $e->getMessage(),
             ]);
         }
+
+        dispatch(new CreateJob($site));
+
+        return $site;
+    }
+
+    private function persist(Server $server, array $input): Site
+    {
+        $user = $input['user'];
+
+        $isolatedUser = $user !== $server->getSshUser()
+            ? IsolatedUser::query()->firstOrCreate(
+                ['server_id' => $server->id, 'username' => $user],
+            )
+            : null;
+
+        $site = new Site([
+            'server_id' => $server->id,
+            'isolated_user_id' => $isolatedUser?->id,
+            'type' => $input['type'],
+            'domain' => $input['domain'],
+            'user' => $user,
+            'path' => '/home/'.$user.'/'.$input['domain'],
+            'status' => SiteStatus::INSTALLING,
+        ]);
+
+        foreach ($site->type()->requiredServices() as $requiredService) {
+            if (! $server->service($requiredService)) {
+                throw ValidationException::withMessages([
+                    'type' => "The site type requires a {$requiredService} service to be installed.",
+                ]);
+            }
+        }
+
+        
+        $site->fill($site->type()->createFields($input));
+
+        $site->ssl_enabled = true;
+
+        
+        try {
+            if ($site->sourceControl) {
+                $site->sourceControl->getRepo($site->repository);
+            }
+        } catch (SourceControlIsNotConnected) {
+            throw ValidationException::withMessages([
+                'source_control' => 'Source control is not connected',
+            ]);
+        } catch (RepositoryPermissionDenied) {
+            throw ValidationException::withMessages([
+                'repository' => 'You do not have permission to access this repository',
+            ]);
+        } catch (RepositoryNotFound) {
+            throw ValidationException::withMessages([
+                'repository' => 'Repository not found',
+            ]);
+        }
+
+        
+        $site->type_data = $site->type()->data($input);
+
+        
+        $site->save();
+
+        $site->hostedDomains()->create([
+            'domain' => $site->domain,
+            'type' => HostedDomainType::PRIMARY,
+            'status' => HostedDomainStatus::CREATING,
+            'ssl_method' => SslMethod::NONE,
+        ]);
+
+        foreach ($input['aliases'] ?? [] as $alias) {
+            $site->hostedDomains()->create([
+                'domain' => $alias,
+                'type' => HostedDomainType::ALIAS,
+                'status' => HostedDomainStatus::CREATING,
+                'ssl_method' => SslMethod::NONE,
+            ]);
+        }
+
+        
+        $site->commands()->createMany($site->type()->baseCommands());
+
+        app(CreateDnsARecordForServer::class)->createIfRequested($server, $site->domain, $input);
+
+        return $site;
     }
 
     private function validate(Server $server, array $input): void

@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use App\Models\File as FileModel;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -110,13 +111,12 @@ class Server extends AbstractModel
         });
 
         static::deleting(function (Server $server): void {
-            DB::beginTransaction();
-            try {
+            DB::transaction(function () use ($server): void {
                 $server->siteResources()->delete();
                 $server->sites()->each(function (Site $site): void {
                     $site->resources()->delete();
                     $site->workers()->delete();
-                    $site->cronJobs()->each(fn (CronJob $cronJob) => $cronJob->executions()->delete());
+                    CommandExecution::query()->whereIn('cron_job_id', $site->cronJobs()->select('id'))->delete();
                     $site->cronJobs()->delete();
                     $site->ssls()->delete();
                     $site->deployments()->delete();
@@ -146,8 +146,8 @@ class Server extends AbstractModel
                 DatabaseReplica::query()
                     ->where('replica_server_id', $server->id)
                     ->each(fn (DatabaseReplica $replica) => $replica->delete());
-                \App\Models\CommandExecution::where('server_id', $server->id)->delete();
-                \App\Models\File::where('server_id', $server->id)->delete();
+                CommandExecution::query()->where('server_id', $server->id)->delete();
+                FileModel::query()->where('server_id', $server->id)->delete();
                 $server->services()->delete();
                 $server->databases()->delete();
                 $server->databaseUsers()->delete();
@@ -156,17 +156,12 @@ class Server extends AbstractModel
                 $server->workers()->delete();
                 $server->daemons()->delete();
                 $server->sshKeys()->detach();
-                if (File::exists($server->sshKey()['public_key_path'])) {
-                    File::delete($server->sshKey()['public_key_path']);
-                }
-                if (File::exists($server->sshKey()['private_key_path'])) {
-                    File::delete($server->sshKey()['private_key_path']);
-                }
-                DB::commit();
-            } catch (Throwable $e) {
-                DB::rollBack();
-                throw $e;
-            }
+            });
+
+            File::delete(array_filter([
+                $server->sshKey()['public_key_path'],
+                $server->sshKey()['private_key_path'],
+            ], File::exists(...)));
         });
     }
 
