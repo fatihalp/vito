@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Server\EditServer;
-use App\Http\Resources\ServerMcpLogResource;
-use App\Mcp\ManagedServer;
+use App\Actions\Server\GetMcpAccess;
 use App\Models\Server;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,22 +18,14 @@ use Spatie\RouteAttributes\Attributes\Prefix;
 #[Middleware(['auth'])]
 class ServerSettingController extends Controller
 {
-
     #[Get('/', name: 'server-settings')]
-    public function index(Server $server): Response
+    public function index(Request $request, Server $server, GetMcpAccess $mcpAccess): Response
     {
         $this->authorize('view', $server);
 
-        $mcpAccess = request()->user()->can('manageMcp', $server) ? [
-            'url' => route('servers.mcp', $server),
-            'token_id' => $server->mcpTokens()->where('user_id', request()->user()->id)->value('id'),
-            'tool_categories' => ManagedServer::toolCategories(),
-            'logs' => ServerMcpLogResource::collection(
-                $server->mcpLogs()->where('project_id', $server->project_id)->latest('id')->limit(50)->get()
-            ),
-        ] : null;
-
-        return Inertia::render('server-settings/index', ['mcpAccess' => $mcpAccess]);
+        return Inertia::render('server-settings/index', [
+            'mcpAccess' => $mcpAccess->get($server, $request->user()),
+        ]);
     }
 
     #[Patch('update', name: 'server-settings.update')]
