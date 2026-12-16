@@ -6,6 +6,7 @@ import { useClipboard } from '@/hooks/use-clipboard';
 import { useDialog } from '@/hooks/use-dialog';
 import { requestErrorMessage } from '@/lib/request-error';
 import { cn } from '@/lib/utils';
+import type { McpLog } from '@/pages/server-settings/components/mcp-activity';
 import axios from 'axios';
 import { CopyIcon, KeyRoundIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -20,6 +21,7 @@ export type McpAccessSettings = {
   url: string;
   token_id: number | null;
   tool_categories: McpToolCategory[];
+  logs: McpLog[];
 };
 
 type TokenResponse = {
@@ -61,6 +63,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
             <KeyRoundIcon className="size-3.5" />
           </div>
           <CardTitle className="text-sm font-semibold">MCP Access</CardTitle>
+          <span className="text-muted-foreground text-xs">Your personal token</span>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -78,7 +81,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
             variant="outline"
             size="sm"
             disabled={processing}
-            title={tokenId === null ? undefined : 'Rotating the token disconnects existing clients.'}
+            title={tokenId === null ? undefined : 'Rotating your token disconnects clients that use it.'}
             onClick={() => void updateToken('put')}
           >
             {tokenId === null ? 'Generate Token' : 'Rotate Token'}
@@ -89,7 +92,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
               variant="destructive"
               size="sm"
               disabled={processing}
-              title="Revoking the token disconnects existing clients."
+              title="Revoking your token disconnects clients that use it."
               onClick={() => void updateToken('delete')}
             >
               Revoke Token

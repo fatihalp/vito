@@ -210,9 +210,14 @@ class Server extends AbstractModel
         return $this->hasMany(ServerLog::class);
     }
 
-    public function mcpToken(): HasOne
+    public function mcpTokens(): HasMany
     {
-        return $this->hasOne(ServerMcpToken::class);
+        return $this->hasMany(ServerMcpToken::class);
+    }
+
+    public function mcpLogs(): HasMany
+    {
+        return $this->hasMany(ServerMcpLog::class);
     }
 
     public function sites(): HasMany

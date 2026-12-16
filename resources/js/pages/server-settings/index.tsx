@@ -44,6 +44,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import McpAccess, { type McpAccessSettings } from './components/mcp-access';
+import McpActivity from './components/mcp-activity';
 
 const STAGE_OPTIONS = [
   {
@@ -388,7 +389,12 @@ export default function ServerSettings() {
               </Card>
             </form>
 
-            {page.props.mcpAccess && <McpAccess key={server.id} serverId={server.id} access={page.props.mcpAccess} />}
+            {page.props.mcpAccess && (
+              <>
+                <McpAccess key={server.id} serverId={server.id} access={page.props.mcpAccess} />
+                <McpActivity logs={page.props.mcpAccess.logs} />
+              </>
+            )}
           </div>
 
           <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
@@ -544,7 +550,7 @@ export default function ServerSettings() {
                   <div className="space-y-0.5">
                     <p className="font-medium text-foreground text-sm">Transfer to Project</p>
                     <p className="text-muted-foreground text-xs">
-                      Move this server and all its attached sites and resources to another project. This revokes any MCP token.
+                      Move this server and all its attached sites and resources to another project. This revokes all MCP tokens.
                     </p>
                   </div>
                   <TransferServer server={server}>

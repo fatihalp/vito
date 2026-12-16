@@ -33,6 +33,11 @@ class UpdateDeploymentScript extends ServerTool
         ];
     }
 
+    protected function auditArguments(array $arguments): array
+    {
+        return [...$arguments, 'script' => '[redacted]'];
+    }
+
     protected function execute(Server $server, User $user, array $input): array
     {
         $site = $this->dedicatedSite($server, $user, $input);

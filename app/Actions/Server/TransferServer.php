@@ -35,7 +35,7 @@ class TransferServer
                 ]);
             }
 
-            $server->mcpToken()->delete();
+            $server->mcpTokens()->delete();
             $server->project_id = $project->id;
             $server->save();
 
