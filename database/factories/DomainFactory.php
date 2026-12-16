@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\DNSProvider;
-use App\Models\Domain;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;

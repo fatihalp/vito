@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Traits\HasFeatures;
 
-use App\Enums\CronjobStatus;
 use App\Enums\DeploymentStatus;
 use App\Enums\RedirectStatus;
 use App\Enums\SiteStatus;
@@ -361,11 +360,6 @@ class Site extends AbstractModel
     public function deploymentScriptFor(bool $modern): ?DeploymentScript
     {
         return $modern ? $this->preFlightScript : $this->deploymentScript;
-    }
-
-    public function activeDeploymentScript(): ?DeploymentScript
-    {
-        return $this->deploymentScriptFor($this->modernDeploymentEnabled());
     }
 
     

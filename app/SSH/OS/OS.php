@@ -130,18 +130,6 @@ class OS
     }
 
     
-    public function deleteIsolatedUser(string $user): void
-    {
-        $this->server->ssh()->exec(
-            view('ssh.os.delete-isolated-user', [
-                'user' => $user,
-                'serverUser' => $this->server->getSshUser(),
-            ]),
-            'delete-isolated-user'
-        );
-    }
-
-    
     public function getPublicKey(string $user): string
     {
         $key = $this->server->ssh()->exec(
