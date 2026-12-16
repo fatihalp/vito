@@ -139,7 +139,12 @@ class CreateJob implements ShouldQueue
             return $this->truncate($this->redactPublicKeys($e->getMessage()), 1000);
         }
 
-        return 'Installation failed due to an unexpected error. See the site logs for full details.';
+        return 'Installation failed due to an unexpected error. Details: '.$this->horizonFailedJobUrl();
+    }
+
+    private function horizonFailedJobUrl(): string
+    {
+        return url(config('horizon.path').'/failed/'.$this->job?->getJobId());
     }
 
     
