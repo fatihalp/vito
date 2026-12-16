@@ -31,10 +31,16 @@ abstract class ServerTool extends Tool
         }
 
         $rules = $this->rules();
+        $arguments = $request->all();
+        $unexpectedArguments = array_keys(array_diff_key($arguments, $rules));
+        $auditArguments = [
+            ...$this->auditArguments(array_intersect_key($arguments, $rules)),
+            ...($unexpectedArguments === [] ? [] : ['unexpected_arguments' => $unexpectedArguments]),
+        ];
         $record = fn (McpLogStatus $status): null => app(RecordMcpToolCall::class)
-            ->record($server, $user, $this->name(), $this->auditArguments($request->all()), $status);
+            ->record($server, $user, $this->name(), $auditArguments, $status);
 
-        if (array_diff_key($request->all(), $rules) !== []) {
+        if ($unexpectedArguments !== []) {
             $record(McpLogStatus::REJECTED);
 
             return Response::error('Unexpected tool arguments. Use only the arguments in the tool schema.');
