@@ -47,6 +47,8 @@ interface SourceControlProvider
     public function countCommitsBehind(string $repo, string $commitId, string $branch): int;
 
     
+    public function canManageDeployKeys(string $repo): bool;
+
     public function deployKey(string $title, string $repo, string $key): string;
 
     public function deleteDeployKey(string $keyId, string $repo): void;

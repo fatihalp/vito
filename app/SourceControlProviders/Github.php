@@ -172,6 +172,11 @@ class Github extends AbstractSourceControlProvider
         return (int) $res->json('ahead_by');
     }
 
+    public function canManageDeployKeys(string $repo): bool
+    {
+        return (bool) data_get($this->getRepo($repo), 'permissions.admin');
+    }
+
     public function deployKey(string $title, string $repo, string $key): string
     {
         try {

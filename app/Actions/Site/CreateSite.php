@@ -6,6 +6,7 @@ use App\Actions\Domain\CreateDnsARecordForServer;
 use App\Enums\HostedDomainStatus;
 use App\Enums\HostedDomainType;
 use App\Enums\ServerRole;
+use App\Enums\ServerStatus;
 use App\Enums\SiteStatus;
 use App\Enums\SslMethod;
 use App\Exceptions\RepositoryNotFound;
@@ -35,6 +36,12 @@ class CreateSite
         if ($server->role !== ServerRole::APP) {
             throw ValidationException::withMessages([
                 'server' => 'Sites can only be created on app servers.',
+            ]);
+        }
+
+        if ($server->status !== ServerStatus::READY) {
+            throw ValidationException::withMessages([
+                'server' => "The server is {$server->status->getText()}. Sites can only be created on ready servers.",
             ]);
         }
 
@@ -104,6 +111,7 @@ class CreateSite
         try {
             if ($site->sourceControl) {
                 $site->sourceControl->getRepo($site->repository);
+                $this->assertCanDeployKey($site);
             }
         } catch (SourceControlIsNotConnected) {
             throw ValidationException::withMessages([
@@ -147,6 +155,17 @@ class CreateSite
         app(CreateDnsARecordForServer::class)->createIfRequested($server, $site->domain, $input);
 
         return $site;
+    }
+
+    private function assertCanDeployKey(Site $site): void
+    {
+        if ($site->sourceControl->isGithubApp() || $site->sourceControl->provider()->canManageDeployKeys($site->repository)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'repository' => 'The source control token needs admin access to this repository to add a deploy key.',
+        ]);
     }
 
     private function validate(Server $server, array $input): void

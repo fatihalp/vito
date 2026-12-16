@@ -112,6 +112,11 @@ abstract class AbstractSourceControlProvider implements SourceControlProvider
         return (int) $value;
     }
 
+    public function canManageDeployKeys(string $repo): bool
+    {
+        return true;
+    }
+
     public function getRepos(bool $useCache = true): array
     {
         return [];
