@@ -19,11 +19,11 @@ class ServerMcpTokenController extends Controller
 {
     #[Post('/{tokenId}/reveal', name: 'server-settings.mcp-token.reveal')]
     #[WhereNumber('tokenId')]
-    public function reveal(Server $server, int $tokenId, ManageMcpToken $tokens): JsonResponse
+    public function reveal(Request $request, Server $server, int $tokenId, ManageMcpToken $tokens): JsonResponse
     {
         $this->authorize('manageMcp', $server);
 
-        return response()->json(['token' => $tokens->reveal($server, $tokenId)], headers: ['Cache-Control' => 'no-store']);
+        return response()->json(['token' => $tokens->reveal($server, $request->user(), $tokenId)], headers: ['Cache-Control' => 'no-store']);
     }
 
     #[Put('/', name: 'server-settings.mcp-token.update')]

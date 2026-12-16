@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Models\ServerMcpLog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -19,6 +20,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('postgres-clusters:rotate-certificates')->dailyAt('03:15');
         $schedule->command('metrics:delete-older-metrics')->daily();
         $schedule->command('db:vacuum')->daily();
+        $schedule->command('model:prune', ['--model' => [ServerMcpLog::class]])->daily();
         $schedule->command('metrics:get')->everyMinute()->withoutOverlapping(5);
         $schedule->command('servers:check')->everyFiveMinutes();
         $schedule->command('workers:sync-statuses')->everyFiveMinutes();

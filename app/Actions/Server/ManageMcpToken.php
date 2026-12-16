@@ -11,10 +11,11 @@ use Illuminate\Validation\ValidationException;
 
 class ManageMcpToken
 {
-    public function reveal(Server $server, int $tokenId): string
+    public function reveal(Server $server, User $user, int $tokenId): string
     {
-        $token = $server->mcpToken()
+        $token = $server->mcpTokens()
             ->where('project_id', $server->project_id)
+            ->where('user_id', $user->id)
             ->findOrFail($tokenId);
 
         return $token->encrypted_token ?? throw ValidationException::withMessages([
@@ -30,7 +31,7 @@ class ManageMcpToken
             $currentServer = Server::query()->whereKey($server->id)->lockForUpdate()->firstOrFail();
             Gate::forUser($user)->authorize('manageMcp', $currentServer);
 
-            $currentToken = $currentServer->mcpToken()->first();
+            $currentToken = $currentServer->mcpTokens()->where('user_id', $user->id)->first();
             $expectedId = isset($data['token_id']) ? (int) $data['token_id'] : null;
             if ($currentServer->project_id !== $server->project_id || $currentToken?->id !== $expectedId) {
                 throw ValidationException::withMessages([
@@ -45,7 +46,7 @@ class ManageMcpToken
             }
 
             $secret = 'vito_mcp_'.bin2hex(random_bytes(32));
-            $token = $currentServer->mcpToken()->create([
+            $token = $currentServer->mcpTokens()->create([
                 'project_id' => $currentServer->project_id,
                 'user_id' => $user->id,
                 'token_hash' => hash('sha256', $secret),

@@ -8,6 +8,7 @@ use App\Models\Server;
 use App\Models\User;
 use App\SSH\OS\OS;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Arr;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[IsDestructive]
@@ -38,6 +39,15 @@ class UpdateEnvironment extends ServerTool
             'changes.*.key' => ['required', 'string', 'max:255', 'distinct:strict', EnvParser::KEY_RULE],
             'changes.*.value' => ['present', 'string', 'max:'.OS::READ_LIMIT],
             'revision' => ['required', 'string', 'regex:/\A[a-f0-9]{64}\z/'],
+        ];
+    }
+
+    protected function auditArguments(array $arguments): array
+    {
+        return [
+            ...Arr::except($arguments, ['env', 'changes']),
+            ...(array_key_exists('env', $arguments) ? ['env' => '[redacted]'] : []),
+            ...(array_key_exists('changes', $arguments) ? ['changed_keys' => Arr::pluck(Arr::wrap($arguments['changes']), 'key')] : []),
         ];
     }
 

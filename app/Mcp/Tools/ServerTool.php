@@ -2,6 +2,8 @@
 
 namespace App\Mcp\Tools;
 
+use App\Actions\Server\RecordMcpToolCall;
+use App\Enums\McpLogStatus;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
@@ -29,17 +31,28 @@ abstract class ServerTool extends Tool
         }
 
         $rules = $this->rules();
+        $record = fn (McpLogStatus $status): null => app(RecordMcpToolCall::class)
+            ->record($server, $user, $this->name(), $this->auditArguments($request->all()), $status);
+
         if (array_diff_key($request->all(), $rules) !== []) {
+            $record(McpLogStatus::REJECTED);
+
             return Response::error('Unexpected tool arguments. Use only the arguments in the tool schema.');
         }
 
         try {
-            return Response::structured($this->execute($server, $user, $request->validate($rules)));
+            $result = $this->execute($server, $user, $request->validate($rules));
         } catch (ValidationException|AuthorizationException $error) {
+            $record(McpLogStatus::REJECTED);
+
             throw $error;
         } catch (ModelNotFoundException) {
+            $record(McpLogStatus::REJECTED);
+
             return Response::error('The requested resource was not found on this server.');
         } catch (Throwable $error) {
+            $record(McpLogStatus::FAILED);
+
             Log::error('MCP tool failed.', [
                 'tool' => $this->name(),
                 'server_id' => $server->id,
@@ -48,11 +61,20 @@ abstract class ServerTool extends Tool
 
             return Response::error('The operation failed. Check the resource status in Pure before retrying.');
         }
+
+        $record(McpLogStatus::SUCCEEDED);
+
+        return Response::structured($result);
     }
 
     abstract protected function rules(): array;
 
     abstract protected function execute(Server $server, User $user, array $input): array;
+
+    protected function auditArguments(array $arguments): array
+    {
+        return $arguments;
+    }
 
     protected function site(Server $server, User $user, int $siteId, string $ability): Site
     {
