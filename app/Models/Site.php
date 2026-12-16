@@ -181,9 +181,9 @@ class Site extends AbstractModel
         return $this->isolatedUser?->username ?? $value;
     }
 
-    public function getSshKeyAttribute(): ?string
+    public function getSshKeyAttribute(?string $value = null): ?string
     {
-        return $this->isolatedUser?->ssh_key;
+        return $value ?? $this->isolatedUser?->ssh_key;
     }
 
     
