@@ -138,7 +138,7 @@ export function AppSidebar({
           secondNavOpen ? 'w-[calc(var(--sidebar-width-icon)_+_1px)]!' : 'w-full!',
         )}
       >
-        <SidebarHeader className="min-h-10 justify-center border-b px-2.5 group-data-[state=collapsed]:px-1.5">
+        <SidebarHeader className="h-14 shrink-0 justify-center border-b px-3 group-data-[state=collapsed]:px-1.5">
           <div className="flex items-center justify-between gap-2 group-data-[state=collapsed]:justify-center">
             <Link
               href="/overview"
@@ -179,6 +179,8 @@ export function AppSidebar({
                       asChild
                       isActive={item.href === activePrimaryHref}
                       tooltip={item.title}
+                      aria-label={item.title}
+                      aria-current={item.href === activePrimaryHref ? 'page' : undefined}
                       hidden={item.hidden}
                       className="group-data-[state=collapsed]:size-8! group-data-[state=collapsed]:p-2! group-data-[state=collapsed]:justify-center"
                     >
@@ -212,14 +214,14 @@ export function AppSidebar({
           aria-hidden={!secondNavOpen}
           className={cn('w-auto flex-1 min-w-0', !secondNavOpen && 'hidden')}
         >
-          <SidebarHeader className="min-h-10 justify-center border-b px-2.5 py-1.5">
+          <SidebarHeader className="h-14 shrink-0 justify-center border-b px-3 py-1.5">
             <div className="flex min-w-0 items-center justify-between gap-2">
               {secondNavTitle && (
                 <div className="min-w-0">
                   {secondNavSubtitle && (
-                    <span className="text-muted-foreground block text-[9px] font-medium tracking-wider uppercase">{secondNavSubtitle}</span>
+                    <span className="text-muted-foreground block text-[10px] font-medium tracking-wider uppercase">{secondNavSubtitle}</span>
                   )}
-                  <span className="truncate text-xs font-semibold" title={secondNavTitle}>
+                  <span className="block truncate text-sm font-semibold" title={secondNavTitle}>
                     {secondNavTitle}
                   </span>
                 </div>

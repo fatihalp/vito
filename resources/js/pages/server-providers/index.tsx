@@ -27,7 +27,7 @@ export default function ServerProviders() {
     <SettingsLayout>
       <Head title="Server Providers" />
       <Container>
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Heading title="Server Providers" />
           <div className="flex items-center gap-2">
             <ConnectServerProvider>
@@ -37,6 +37,7 @@ export default function ServerProviders() {
         </div>
 
         <VitoTable
+          responsive
           tableData={page.props.serverProviders}
           actions={(row: Row) => {
             const serverProvider = asRow<ServerProvider>(row, ['id', 'name', 'global']);

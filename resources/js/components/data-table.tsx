@@ -10,26 +10,6 @@ import { Input } from './ui/input';
 import { useEffect, useMemo, useState } from 'react';
 import { orderTableColumns } from '@/lib/table-columns';
 
-function SortIndicator({ sortKey }: { sortKey: string }) {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  const current = params.get('sort_by');
-  const dir = params.get('sort_dir') || 'desc';
-
-  if (current !== sortKey) {
-    return <ChevronsUpDownIcon className="text-muted-foreground inline-block h-4 w-4" />;
-  }
-
-  return dir === 'asc' ? (
-    <ChevronUpIcon className="text-muted-foreground inline-block h-4 w-4" />
-  ) : (
-    <ChevronDownIcon className="text-muted-foreground inline-block h-4 w-4" />
-  );
-}
-
 const pageParams = ['page', 'sourceControlsPage', 'logsPage', 'serversPage', 'sitesPage', 'usersPage'];
 
 interface DataTableProps<TData, TValue> {
@@ -42,6 +22,7 @@ interface DataTableProps<TData, TValue> {
   isFetching?: boolean;
   isLoading?: boolean;
   searchable?: boolean;
+  responsive?: boolean;
   sortable?: boolean;
   onRowClick?: (row: TData) => void;
 }
@@ -56,6 +37,7 @@ export function DataTable<TData, TValue>({
   isFetching,
   isLoading,
   searchable,
+  responsive,
   sortable = true,
   onRowClick,
 }: DataTableProps<TData, TValue>) {
@@ -75,6 +57,9 @@ export function DataTable<TData, TValue>({
     getCoreRowModel: getCoreRowModel(),
   });
 
+  const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
+  const sortBy = params?.get('sort_by');
+  const ascending = params?.get('sort_dir') === 'asc';
   const extraClasses = modal && 'border-none shadow-none';
 
   const [isInitialSearch, setIsInitialSearch] = useState(true);
@@ -217,11 +202,13 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="w-full">
-      <div className="mb-4">
+      <div className="mb-4 empty:hidden">
         {searchable && (
           <div className="flex items-center gap-2">
             <Input
-              placeholder={'Search...'}
+              type="search"
+              aria-label="Search table"
+              placeholder="Search…"
               className="max-w-sm"
               value={searchQuery}
               onChange={(e) => {
@@ -233,32 +220,32 @@ export function DataTable<TData, TValue>({
           </div>
         )}
       </div>
-      <div className={cn('relative w-full overflow-hidden rounded-md border shadow-xs', className, extraClasses)}>
+      <div className={cn('relative w-full overflow-hidden rounded-xl border bg-card shadow-xs', className, extraClasses)}>
         {isLoading && (
           <div className="absolute top-0 right-0 left-0 h-[2px] overflow-hidden">
             <div className="animate-loading-bar bg-primary absolute inset-0 w-full" />
           </div>
         )}
-        <Table>
+        <Table aria-busy={isLoading || isFetching} className={cn(responsive && 'responsive-table')}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   const canSort = sortable && header.column.getCanSort();
-
-                  
                   const sortKey = header.id;
+                  const sorted = canSort && sortBy === sortKey;
+                  const SortIcon = !sorted ? ChevronsUpDownIcon : ascending ? ChevronUpIcon : ChevronDownIcon;
 
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} aria-sort={sorted ? (ascending ? 'ascending' : 'descending') : undefined}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button
                           type="button"
-                          className="flex cursor-pointer items-center gap-2"
+                          className="hover:text-foreground flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm"
                           onClick={() => handleSort(sortKey)}
                         >
                           {typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : flexRender(header.column.columnDef.header, header.getContext())}
-                          <SortIndicator sortKey={sortKey} />
+                          <SortIcon className={cn('size-4', sorted && 'text-brand')} />
                         </button>
                       ) : (
                         typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : flexRender(header.column.columnDef.header, header.getContext())
@@ -279,7 +266,9 @@ export function DataTable<TData, TValue>({
                   className={onRowClick ? 'hover:bg-muted/50 cursor-pointer' : ''}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id} data-label={responsive && typeof cell.column.columnDef.header === 'string' ? cell.column.columnDef.header : undefined}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))

@@ -19,6 +19,7 @@ import { orderTableColumns } from '@/lib/table-columns';
 
 interface VitoTableProps extends Omit<InertiaTableProps, 'tableData'> {
   tableData: InertiaTableData;
+  responsive?: boolean;
   fitContent?: boolean;
   columnWidths?: Record<string, string>;
   children?: ReactNode;
@@ -67,7 +68,7 @@ function vitoCellRenderer({ row, value, displays, defaultRender }: CellRenderPro
   return defaultRender();
 }
 
-export function VitoTable({ tableData, children, modal, isFetching, showPagination = true, toolbar, groupBy, reloadOnly, fitContent = false, columnWidths, toolbarClassName, ...props }: VitoTableProps) {
+export function VitoTable({ tableData, children, modal, isFetching, showPagination = true, toolbar, groupBy, reloadOnly, fitContent = false, responsive, columnWidths, toolbarClassName, ...props }: VitoTableProps) {
   const orderedTableData = useMemo(() => {
     const rawCols = tableData?.columns ?? [];
     let cols = orderTableColumns(rawCols, (column) => column.name);
@@ -151,6 +152,7 @@ export function VitoTable({ tableData, children, modal, isFetching, showPaginati
     };
   }, [realtimePrefix, reloadOnlyKey]);
 
+  const visibleColumns = orderedTableData.columns.filter((column) => !column.hidden);
   const processing = isProcessing || isFetching;
 
   return (
@@ -160,7 +162,8 @@ export function VitoTable({ tableData, children, modal, isFetching, showPaginati
           {orderedTableData.searchable && (
             <>
               <Input
-                placeholder={'Search...'}
+                type="search"
+                placeholder="Search…"
                 aria-label="Search table"
                 className={cn('max-w-sm', toolbar && 'min-w-48 flex-1')}
                 value={searchTerm}
@@ -173,29 +176,29 @@ export function VitoTable({ tableData, children, modal, isFetching, showPaginati
         </div>
       )}
 
-      <div className={cn('relative w-full overflow-hidden rounded-md border shadow-xs', modal && 'border-none shadow-none')}>
+      <div className={cn('relative w-full overflow-hidden rounded-xl border bg-card shadow-xs', modal && 'border-none shadow-none')}>
         <Table
           containerClassName={cn(modal && 'overflow-x-hidden', (fitContent || columnWidths) && 'overflow-x-hidden')}
-          className={cn((fitContent || columnWidths) && 'table-fixed', fitContent && '[&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal [&_svg]:shrink-0')}
+          aria-busy={processing}
+          className={cn(responsive && 'responsive-table', (fitContent || columnWidths) && 'table-fixed', fitContent && '[&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal [&_svg]:shrink-0')}
         >
           <TableHeader>
             <TableRow>
-              {(orderedTableData.columns ?? [])
-                .filter((c) => !c.hidden)
-                .map((colDef) => {
+              {visibleColumns.map((colDef) => {
                   const sortState = getSortState(colDef.sort_key);
 
                   return (
                     <TableHead
                       style={columnWidths?.[colDef.name] ? { width: columnWidths[colDef.name] } : undefined}
                       key={colDef.name}
+                      aria-sort={sortState.active ? (sortState.direction === 'asc' ? 'ascending' : 'descending') : undefined}
                       className={cn(
                         colDef.fit ? (fitContent ? 'w-20' : 'w-0') : undefined,
                       )}
                     >
                       {colDef.sortable ? (
-                        <button type="button" className="flex cursor-pointer items-center gap-2" onClick={() => onSort(colDef.sort_key)}>
-                          {typeof colDef.header === 'string' ? colDef.header : colDef.header}
+                        <button type="button" className="hover:text-foreground flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm" onClick={() => onSort(colDef.sort_key)}>
+                          {colDef.header}
                           {sortState.active ? (
                             sortState.direction === 'asc' ? (
                               <ChevronUpIcon className="text-muted-foreground inline-block h-4 w-4" />
@@ -207,7 +210,7 @@ export function VitoTable({ tableData, children, modal, isFetching, showPaginati
                           )}
                         </button>
                       ) : (
-                        typeof colDef.header === 'string' ? colDef.header : colDef.header
+                        colDef.header
                       )}
                     </TableHead>
                   );
@@ -305,9 +308,10 @@ export function VitoTable({ tableData, children, modal, isFetching, showPaginati
                       }}
                       className={cn(props.onRowClick && 'hover:bg-muted/50 cursor-pointer', props.rowClassName?.(row, rowIndex))}
                     >
-                      {(columns ?? []).map((col) => (
+                      {columns.map((col, index) => (
                         <TableCell
                           key={col.id}
+                          data-label={responsive ? visibleColumns[index]?.header : undefined}
                           className={cn(columnWidths && !columnWidths[col.id] && 'max-w-0 overflow-hidden')}
                         >
                           {col.renderCell(row, rowIndex)}

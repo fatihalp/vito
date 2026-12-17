@@ -11,38 +11,29 @@ const columns: ColumnDef<User>[] = [
   {
     accessorKey: 'name',
     header: 'Name',
+    cell: ({ row }) => <span className="block max-w-36 font-medium whitespace-normal [overflow-wrap:anywhere]">{row.original.name}</span>,
     enableColumnFilter: true,
   },
   {
     accessorKey: 'email',
     header: 'Email',
+    cell: ({ row }) => <span className="block max-w-48 whitespace-normal [overflow-wrap:anywhere]">{row.original.email}</span>,
     enableColumnFilter: true,
   },
   {
-    id: 'role',
-    header: 'Access level',
-    enableColumnFilter: false,
-    enableSorting: false,
-    cell: ({ row }) => (
-      <Badge variant={row.original.is_admin ? 'default' : 'outline'}>
-        {row.original.is_admin ? 'System administrator' : 'Selected projects'}
-      </Badge>
-    ),
-  },
-  {
     id: 'projects',
-    header: 'Projects',
+    header: 'Project access',
     enableColumnFilter: false,
     enableSorting: false,
     cell: ({ row }) => {
       if (row.original.is_admin) {
-        return <Badge>All projects</Badge>;
+        return <Badge variant="info" className="whitespace-normal">System administrator · All projects</Badge>;
       }
       const access = row.original.project_access ?? [];
       return (
-        <div className="flex max-w-sm flex-wrap gap-1">
+        <div className="flex max-w-60 flex-wrap gap-1">
           {access.map((membership) => (
-            <Badge key={membership.project_id} variant="outline" className="text-xs font-normal">
+            <Badge key={membership.project_id} variant="outline" className="max-w-full text-xs font-normal whitespace-normal [overflow-wrap:anywhere]">
               {membership.name || `Project #${membership.project_id}`}{membership.role === 'owner' && ' · Owner'}
               {membership.server_ids && ` · ${membership.server_ids.length} selected`}
             </Badge>
@@ -54,42 +45,37 @@ const columns: ColumnDef<User>[] = [
   },
   {
     accessorKey: 'last_login_at',
-    header: 'Last Login',
+    header: 'Last login',
     enableSorting: true,
-    cell: ({ row }) =>
-      row.original.last_login_at ? (
-        <DateTime date={row.original.last_login_at} format="YYYY-MM-DD HH:mm" />
-      ) : (
-        <span className="text-xs text-muted-foreground">Never</span>
-      ),
+    cell: ({ row }) => (
+      <div className="flex flex-col gap-0.5 text-xs whitespace-normal [overflow-wrap:anywhere]">
+        {row.original.last_login_at ? (
+          <DateTime date={row.original.last_login_at} format="YYYY-MM-DD HH:mm" className="tabular-nums" />
+        ) : (
+          <span className="text-muted-foreground">Never</span>
+        )}
+        <span className="text-muted-foreground">
+          {row.original.last_login_browser || 'Not recorded'} · {row.original.last_login_language || 'Not recorded'}
+        </span>
+      </div>
+    ),
   },
   {
     accessorKey: 'last_activity_at',
-    header: 'Last Activity',
+    header: 'Last activity',
     enableSorting: true,
     cell: ({ row }) =>
       row.original.last_activity_at ? (
-        <DateTime date={row.original.last_activity_at} format="YYYY-MM-DD HH:mm" />
+        <DateTime date={row.original.last_activity_at} format="YYYY-MM-DD HH:mm" className="block text-xs whitespace-normal tabular-nums" />
       ) : (
         <span className="text-xs text-muted-foreground">No activity yet</span>
       ),
   },
   {
-    id: 'browser_language',
-    header: 'Browser / Language',
-    enableSorting: false,
-    cell: ({ row }) => (
-      <div className="flex flex-col gap-1">
-        <span className="text-sm">{row.original.last_login_browser || 'Not recorded'}</span>
-        <span className="text-muted-foreground text-xs">{row.original.last_login_language || 'Not recorded'}</span>
-      </div>
-    ),
-  },
-  {
     accessorKey: 'created_at',
-    header: 'Created At',
+    header: 'Created at',
     enableSorting: true,
-    cell: ({ row }) => <DateTime date={row.original.created_at} format="YYYY-MM-DD HH:mm" />,
+    cell: ({ row }) => <DateTime date={row.original.created_at} format="YYYY-MM-DD HH:mm" className="block text-xs whitespace-normal tabular-nums" />,
   },
   {
     id: 'actions',
@@ -110,5 +96,5 @@ type Page = {
 export default function UsersList() {
   const page = usePage<Page>();
 
-  return <DataTable columns={columns} paginatedData={page.props.users} />;
+  return <DataTable responsive columns={columns} paginatedData={page.props.users} />;
 }

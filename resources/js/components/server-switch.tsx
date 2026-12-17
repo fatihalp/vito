@@ -62,7 +62,7 @@ export function ServerSwitch() {
   const trigger = (
     <Button
       variant="ghost"
-      className="px-1!"
+      className="px-2!"
       role="combobox"
       aria-expanded={open}
       aria-label={`Switch server. Current server: ${(page.props.server?.name ?? 'none')}`}
@@ -70,12 +70,12 @@ export function ServerSwitch() {
       {page.props.server ? (
         <>
           <ServerIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="hidden max-w-36 truncate sm:flex">{page.props.server?.name}</span>
+          <span className="hidden max-w-36 truncate @3xl/header:block">{page.props.server?.name}</span>
         </>
       ) : (
         <>
           <ServerIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="hidden sm:flex">Select a server</span>
+          <span className="hidden @3xl/header:block">Select a server</span>
         </>
       )}
       <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />

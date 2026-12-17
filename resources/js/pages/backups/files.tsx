@@ -293,8 +293,8 @@ export default function Files() {
             <span className="text-muted-foreground text-xs">Storage</span>
             <div className="flex min-w-0 items-center gap-1.5">
               <HardDriveIcon className="text-muted-foreground size-3.5 shrink-0" />
-              <span title={backup.storage?.profile} className="truncate text-sm font-medium">
-                {backup.storage?.profile ?? '-'}
+              <span title={backup.storage?.name} className="truncate text-sm font-medium">
+                {backup.storage?.name ?? '-'}
               </span>
             </div>
           </div>

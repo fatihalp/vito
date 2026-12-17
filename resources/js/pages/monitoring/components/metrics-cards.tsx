@@ -1,6 +1,7 @@
 import { Server } from '@/types/server';
 import { MetricsFilter } from '@/types/metric';
 import { ResourceUsageChart } from '@/pages/monitoring/components/resource-usage-chart';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMetrics } from '@/pages/monitoring/components/use-metrics';
 import { WifiOffIcon } from 'lucide-react';
@@ -19,7 +20,15 @@ export default function MetricsCards({ server, filter, metric }: { server: Serve
   }
 
   return (
-    <div className={metric ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-6 lg:grid-cols-3'}>
+    <div className={metric ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-4 lg:grid-cols-3'} aria-busy={query.isFetching}>
+      {query.isError && (
+        <div role="status" className="col-span-full flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm">
+          <span>{query.data ? 'Metrics could not be refreshed. Showing the last available readings.' : 'Server metrics could not be loaded.'}</span>
+          <Button variant="outline" size="sm" disabled={query.isFetching} onClick={() => void query.refetch()}>
+            {query.isFetching ? 'Retrying…' : 'Retry'}
+          </Button>
+        </div>
+      )}
       {query.isLoading && (
         <>
           {metric ? (
@@ -37,7 +46,7 @@ export default function MetricsCards({ server, filter, metric }: { server: Serve
         <>
           {(!metric || metric === 'load') && (
             <ResourceUsageChart
-              title={'CPU Load'}
+              title={'CPU load'}
               label="CPU load"
               dataKey="load"
               color="var(--color-chart-1)"
@@ -48,7 +57,7 @@ export default function MetricsCards({ server, filter, metric }: { server: Serve
           )}
           {(!metric || metric === 'memory') && (
             <ResourceUsageChart
-              title={'Memory Usage'}
+              title={'Memory usage'}
               label="Memory usage"
               dataKey="memory_used_percent"
               color="var(--color-chart-2)"
@@ -61,7 +70,7 @@ export default function MetricsCards({ server, filter, metric }: { server: Serve
           )}
           {(!metric || metric === 'disk') && (
             <ResourceUsageChart
-              title={'Disk Usage'}
+              title={'Disk usage'}
               label="Disk usage"
               dataKey="disk_used_percent"
               color="var(--color-chart-3)"

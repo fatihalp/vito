@@ -75,7 +75,7 @@ export function SiteSwitch() {
   const trigger = (
     <Button
       variant="ghost"
-      className="px-1!"
+      className="px-2!"
       role="combobox"
       aria-expanded={open}
       aria-label={`Search all sites. Current site: ${currentSiteName ?? 'none'}`}
@@ -83,12 +83,12 @@ export function SiteSwitch() {
       {currentSite ? (
         <>
           <GlobeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="hidden max-w-48 truncate sm:block">{currentSiteName}</span>
+          <span className="hidden max-w-48 truncate @3xl/header:block">{currentSiteName}</span>
         </>
       ) : (
         <>
           <GlobeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="hidden sm:flex">Search sites...</span>
+          <span className="hidden @3xl/header:block">Search sites...</span>
         </>
       )}
       <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />

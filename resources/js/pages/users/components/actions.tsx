@@ -8,7 +8,7 @@ export default function UserActions({ user }: { user: User }) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <TableActionTrigger />
+        <TableActionTrigger label={`Actions for ${user.email}`} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuItem onSelect={() => dialog.userForm.open({ user })}>Edit</DropdownMenuItem>

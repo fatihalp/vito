@@ -56,22 +56,22 @@ export function TablePagination({
   const pageNumbers = useMemo(() => getPaginationPages(currentPage, lastPage), [currentPage, lastPage]);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t px-4 py-3">
-      <div className="text-muted-foreground flex items-center text-sm">
+    <div className="@container/pages flex flex-wrap items-center justify-between gap-3 border-t px-3 py-3">
+      <div className="text-muted-foreground flex items-center text-xs tabular-nums">
         {from && to && (
-          <span>
+          <span role="status">
             {total !== undefined && total !== null
-              ? `Showing ${from} to ${to} of ${total} results`
+              ? `${from}–${to} of ${total} ${total === 1 ? 'result' : 'results'}`
               : `Showing ${from} to ${to}`}
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-2">
           {perPageLabel && <span className="text-muted-foreground text-sm whitespace-nowrap">{perPageLabel}</span>}
-          <Select value={perPage} onValueChange={onPerPageChange}>
-            <SelectTrigger className="h-8 w-[70px]">
+          <Select disabled={disabled} value={perPage} onValueChange={onPerPageChange}>
+            <SelectTrigger aria-label={perPageLabel ?? 'Rows per page'} className="h-8 w-[70px]">
               <SelectValue placeholder={perPage} />
             </SelectTrigger>
             <SelectContent side="top">
@@ -82,81 +82,85 @@ export function TablePagination({
           </Select>
         </div>
 
-        <div className="flex items-center space-x-1">
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 cursor-pointer"
-            onClick={() => onPageChange(1)}
-            disabled={currentPage <= 1 || disabled}
-            title={'First page'}
-          >
-            <ChevronsLeft className="h-4 w-4" />
-          </Button>
+        {(currentPage > 1 || hasNextLink || hasLastLink || (lastPage ?? 1) > 1) && (
+          <nav aria-label="Table pagination" className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 cursor-pointer"
+              onClick={() => onPageChange(1)}
+              disabled={currentPage <= 1 || disabled}
+              title={'First page'}
+            >
+              <ChevronsLeft className="h-4 w-4" />
+            </Button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 cursor-pointer"
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage <= 1 || disabled}
-            title={'Previous page'}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 cursor-pointer"
+              onClick={() => onPageChange(currentPage - 1)}
+              disabled={currentPage <= 1 || disabled}
+              title={'Previous page'}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
 
-          <div className="flex items-center space-x-1">
-            {pageNumbers.map((p, idx) => {
-              if (p === 'ellipsis') {
+            <div className="flex items-center gap-1">
+              {pageNumbers.map((p, idx) => {
+                if (p === 'ellipsis') {
+                  return (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="flex h-8 w-8 items-center justify-center @max-lg/pages:hidden text-xs text-muted-foreground select-none"
+                    >
+                      ...
+                    </span>
+                  );
+                }
+
+                const isCurrent = p === currentPage;
+
                 return (
-                  <span
-                    key={`ellipsis-${idx}`}
-                    className="flex h-8 w-8 items-center justify-center text-xs text-muted-foreground select-none"
+                  <Button
+                    key={p}
+                    aria-label={`Page ${p}`}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    variant={isCurrent ? 'default' : 'outline'}
+                    size="sm"
+                    className={cn('h-8 min-w-8 px-2.5 text-xs font-medium cursor-pointer', isCurrent ? 'pointer-events-none font-semibold' : '@max-lg/pages:hidden')}
+                    onClick={() => onPageChange(p)}
+                    disabled={disabled}
                   >
-                    ...
-                  </span>
+                    {p}
+                  </Button>
                 );
-              }
+              })}
+            </div>
 
-              const isCurrent = p === currentPage;
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 cursor-pointer"
+              onClick={() => onPageChange(currentPage + 1)}
+              disabled={(lastPage ? currentPage >= lastPage : !hasNextLink) || disabled}
+              title={'Next page'}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
 
-              return (
-                <Button
-                  key={p}
-                  variant={isCurrent ? 'default' : 'outline'}
-                  size="sm"
-                  className={cn('h-8 min-w-8 px-2.5 text-xs font-medium cursor-pointer', isCurrent && 'pointer-events-none font-semibold')}
-                  onClick={() => onPageChange(p)}
-                  disabled={disabled}
-                >
-                  {p}
-                </Button>
-              );
-            })}
-          </div>
-
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 cursor-pointer"
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={(lastPage ? currentPage >= lastPage : !hasNextLink) || disabled}
-            title={'Next page'}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 cursor-pointer"
-            onClick={() => onPageChange(lastPage || currentPage + 1)}
-            disabled={(lastPage ? currentPage >= lastPage : !hasLastLink) || disabled}
-            title={'Last page'}
-          >
-            <ChevronsRight className="h-4 w-4" />
-          </Button>
-        </div>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 cursor-pointer"
+              onClick={() => onPageChange(lastPage || currentPage + 1)}
+              disabled={(lastPage ? currentPage >= lastPage : !hasLastLink) || disabled}
+              title={'Last page'}
+            >
+              <ChevronsRight className="h-4 w-4" />
+            </Button>
+          </nav>
+        )}
       </div>
     </div>
   );

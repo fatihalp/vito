@@ -79,7 +79,7 @@ export default function AppWithDeployment() {
     site_id: site.id,
     name,
     content: '',
-    configs: { restart_workers: false },
+    configs: { restart_workers: false, reload_php_fpm: true },
     created_at: '',
     updated_at: '',
   });
@@ -142,7 +142,7 @@ export default function AppWithDeployment() {
       <Container className="gap-4">
         {site.status === 'installation_failed' && <SiteBanners site={site} includeAppDebug />}
 
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="flex min-w-0 flex-col gap-4">
             {site.is_proxied_site_type && (
               <ProxiedAppCard site={site} initialWorker={page.props.worker} />
@@ -171,9 +171,9 @@ export default function AppWithDeployment() {
                               <span className="text-foreground truncate font-medium">{site.repository}</span>
                             )}
                             {site.branch && (
-                              <Badge variant="outline" className="shrink-0 gap-1 font-mono font-normal">
+                              <Badge variant="outline" className="max-w-32 gap-1 font-mono font-normal">
                                 <GitBranchIcon className="size-3" />
-                                {site.branch}
+                                <span className="truncate" title={site.branch}>{site.branch}</span>
                               </Badge>
                             )}
                           </>
@@ -181,7 +181,7 @@ export default function AppWithDeployment() {
                           <span>{formatSiteType(site.type)} site</span>
                         )}
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {site.status !== 'installation_failed' && <SiteBanners site={site} compact includeAppDebug />}
                         <Deploy site={site} />
                         {site.modern_deployment ? (
@@ -309,7 +309,7 @@ export default function AppWithDeployment() {
                   </CardContent>
                   <CardFooter className="justify-end border-t p-2">
                     <Button variant="ghost" size="sm" asChild>
-                      <Link href={`/servers/${site.server_id}/sites/${site.id}/deployments`}>All</Link>
+                      <Link href={`/servers/${site.server_id}/sites/${site.id}/deployments`}>All deployments</Link>
                     </Button>
                   </CardFooter>
                 </Card>
@@ -319,9 +319,9 @@ export default function AppWithDeployment() {
             <Deferred data={['overviewWorkers', 'overviewCronJobs']} fallback={<WorkersCronJobsSkeleton />}>
               <section className="grid gap-4 md:grid-cols-2" aria-label={'Site automation'}>
                 <Card>
-                  <CardHeader className="flex-row items-center justify-between gap-3">
+                  <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <div className="bg-muted text-muted-foreground flex size-8 items-center justify-center rounded-lg">
+                      <div className="bg-brand/10 text-brand flex size-8 items-center justify-center rounded-lg">
                         <ListEndIcon className="size-4" />
                       </div>
                       <div>
@@ -330,7 +330,7 @@ export default function AppWithDeployment() {
                       </div>
                     </div>
                     <Button variant="ghost" size="icon" className="size-8" asChild>
-                      <Link href={`/servers/${site.server_id}/sites/${site.id}/workers`} aria-label={'Manage services'}>
+                      <Link href={`/servers/${site.server_id}/sites/${site.id}/workers`} aria-label="Manage background processes">
                         <SettingsIcon className="size-4" />
                       </Link>
                     </Button>
@@ -356,9 +356,9 @@ export default function AppWithDeployment() {
                 </Card>
 
                 <Card>
-                  <CardHeader className="flex-row items-center justify-between gap-3">
+                  <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <div className="bg-muted text-muted-foreground flex size-8 items-center justify-center rounded-lg">
+                      <div className="bg-brand/10 text-brand flex size-8 items-center justify-center rounded-lg">
                         <CalendarClockIcon className="size-4" />
                       </div>
                       <div>
@@ -395,8 +395,8 @@ export default function AppWithDeployment() {
             </Deferred>
           </div>
 
-          <Card className="overflow-hidden lg:sticky lg:top-4">
-            <CardHeader className="flex-row items-center justify-between gap-3 p-4">
+          <Card className="overflow-hidden xl:sticky xl:top-4">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 p-4">
               <CardTitle>Site details</CardTitle>
               {site.source_control_id && (
                 <div className="flex items-center gap-2">

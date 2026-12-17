@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
 
 export default function HeaderContainer({ children }: { children: ReactNode }) {
-  return <div className="flex items-start justify-between gap-2">{children}</div>;
+  return <div className="flex flex-wrap items-start justify-between gap-3">{children}</div>;
 }

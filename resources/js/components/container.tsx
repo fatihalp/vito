@@ -7,5 +7,5 @@ export default function Container({ className, children }: { className?: string;
     .filter((c) => !['max-w-4xl', 'max-w-5xl', 'max-w-6xl', 'max-w-7xl'].includes(c))
     .join(' ');
 
-  return <div className={cn('flex w-full max-w-none min-w-0 flex-col gap-4 px-4 py-4 lg:px-5', filteredClassName)}>{children}</div>;
+  return <div className={cn('flex w-full max-w-none min-w-0 flex-col gap-5 p-4 lg:p-6', filteredClassName)}>{children}</div>;
 }

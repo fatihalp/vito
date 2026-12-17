@@ -45,7 +45,7 @@ const NameCell = ({ row, value }: CellRenderProps) => {
       <div className="flex flex-wrap items-center gap-1.5">
         <Link
           href={`/servers/${id}`}
-          className={cn('font-medium hover:underline', isSelf && 'text-primary font-semibold')}
+          className={cn('font-medium hover:underline', isSelf && 'text-brand font-semibold')}
         >
           {name}
         </Link>
@@ -106,7 +106,7 @@ const metricCell = (threshold: number) =>
     }
 
     return (
-      <span className={cn('font-mono text-sm', numeric > threshold ? 'font-semibold text-neutral-500' : 'text-foreground')}>
+      <span className={cn('font-mono text-sm', numeric > threshold ? 'font-semibold text-warning' : 'text-foreground')}>
         {numeric.toFixed(1)}%
       </span>
     );
@@ -328,7 +328,7 @@ export default function Servers() {
       <Head title={'Servers'} />
 
       <Container>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Heading title={'Servers'} />
           <div className="flex flex-wrap items-center gap-2">
             {advanced && <Button
@@ -351,6 +351,7 @@ export default function Servers() {
           </div>
         </div>
         <VitoTable
+          responsive
           fitContent
           toolbarClassName="[&_input]:h-8 [&_input]:max-w-56"
           columnWidths={advanced ? { name: '30%', monthly_cost: '18%', php_versions: '16%', cpu_usage_percent: '12%', memory_used_percent: '12%', disk_used_percent: '12%' } : { name: '65%', ip: '35%' }}

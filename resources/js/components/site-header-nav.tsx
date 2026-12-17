@@ -94,7 +94,7 @@ export function SiteHeaderNav({ site, server }: { site: Site | null; server: Ser
   const otherActive = otherItems.some((item) => isActive(currentPath, item));
 
   return (
-    <nav aria-label="Site navigation" className="bg-muted/30 flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-b px-2">
+    <nav aria-label="Site navigation" className="bg-card flex min-h-12 flex-wrap items-center gap-1 border-b px-3 py-1.5">
       <Tooltip>
         <TooltipTrigger asChild>
           <Link
@@ -122,7 +122,7 @@ export function SiteHeaderNav({ site, server }: { site: Site | null; server: Ser
             key={item.title}
             variant="ghost"
             size="sm"
-            className={cn('relative shrink-0 rounded-none px-3', active && 'text-foreground after:bg-primary after:absolute after:inset-x-2 after:bottom-[-7px] after:h-0.5')}
+            className={cn('shrink-0 px-3 text-muted-foreground hover:text-foreground', active && 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand')}
             asChild
           >
             <Link href={item.href} aria-current={active ? 'page' : undefined}>
@@ -140,7 +140,7 @@ export function SiteHeaderNav({ site, server }: { site: Site | null; server: Ser
           <Button
             variant="ghost"
             size="sm"
-            className={cn('relative shrink-0 rounded-none px-3', otherActive && 'text-foreground after:bg-primary after:absolute after:inset-x-2 after:bottom-[-7px] after:h-0.5')}
+            className={cn('shrink-0 px-3 text-muted-foreground hover:text-foreground', otherActive && 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand')}
           >
             Others
             <ChevronDownIcon />

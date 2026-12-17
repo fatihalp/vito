@@ -96,7 +96,7 @@ export default function HostedDomains() {
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline">
+                <Button variant="outline" aria-label="SSL actions">
                   {page.props.site.ssl_enabled ? <LockIcon /> : <LockOpenIcon />}
                   <EllipsisVerticalIcon />
                 </Button>
@@ -157,7 +157,7 @@ export default function HostedDomains() {
             </DropdownMenu>
             <Button onClick={() => dialog.createHostedDomain.open({ site: page.props.site })}>
               <PlusIcon />
-              <span className="hidden lg:block">Add Domain</span>
+              Add domain
             </Button>
           </div>
         </HeaderContainer>
@@ -165,6 +165,7 @@ export default function HostedDomains() {
         <SiteBanners site={page.props.site} />
 
         <VitoTable
+          responsive
           tableData={page.props.hostedDomains}
           cellRenderers={{
             certificate: ({ row }: CellRenderProps) => <CertificateCell row={row as unknown as HostedDomain} />,

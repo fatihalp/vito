@@ -9,7 +9,7 @@ export interface TableActionTriggerProps extends React.ComponentPropsWithoutRef<
 }
 
 export const TableActionTrigger = forwardRef<HTMLButtonElement, TableActionTriggerProps>(
-  ({ className, label = 'Actions', iconOnly = true, variant = 'outline', children, ...props }, ref) => {
+  ({ className, label = 'Actions', iconOnly = true, variant = iconOnly ? 'ghost' : 'outline', children, ...props }, ref) => {
     return (
       <Button
         ref={ref}
@@ -17,7 +17,7 @@ export const TableActionTrigger = forwardRef<HTMLButtonElement, TableActionTrigg
         size={iconOnly ? 'icon' : 'sm'}
         className={cn(
           iconOnly
-            ? 'size-8 p-0 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer shadow-2xs'
+            ? 'size-8 p-0 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer data-[state=open]:bg-accent'
             : 'h-8 px-2.5 text-xs font-medium gap-1 border shadow-2xs hover:bg-accent text-foreground shrink-0 cursor-pointer',
           className
         )}

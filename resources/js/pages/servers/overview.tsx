@@ -35,7 +35,7 @@ export default function ServerOverview() {
   const recentSites = matchedRecentSites.length > 0 ? matchedRecentSites : sites.slice(0, 5);
 
   return (
-    <Container className="space-y-5">
+    <Container>
       <ServerBanners server={server} />
 
       <MetricsCards server={server} />
@@ -45,7 +45,7 @@ export default function ServerOverview() {
         <CardHeader className="flex-row items-center justify-between gap-4 border-b px-4 py-3">
           <CardTitle className="text-sm font-semibold">Recent sites</CardTitle>
           <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs" asChild>
-            <Link href={`/servers/${server.id}/sites`}>All</Link>
+            <Link href={`/servers/${server.id}/sites`}>All sites</Link>
           </Button>
         </CardHeader>
         <CardContent className="p-0">
@@ -63,23 +63,23 @@ export default function ServerOverview() {
               {recentSites.map((site) => (
                 <div
                   key={site.id}
-                  className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 transition-colors"
+                  className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors"
                 >
                   <Link
                     href={`/servers/${server.id}/sites/${site.id}`}
-                    className="flex min-w-0 flex-1 items-center gap-3"
+                    className="flex min-w-0 flex-1 basis-48 items-center gap-3"
                     prefetch
                   >
                     <span className="truncate text-sm font-medium">{site.domain}</span>
                   </Link>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Badge variant={site.status_color} className="text-[10px] px-1.5 py-0">{site.status}</Badge>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Badge variant={site.status_color} className="text-xs">{site.status}</Badge>
                     {[
                       { label: 'Deployments', path: 'deployments' },
                       { label: 'Resources', path: 'resources' },
                       { label: 'Workers', path: 'workers' },
                     ].map((shortcut) => (
-                      <Button key={shortcut.path} variant="ghost" size="sm" asChild>
+                      <Button key={shortcut.path} className="text-muted-foreground hover:text-foreground px-2" variant="ghost" size="sm" asChild>
                         <Link href={`/servers/${server.id}/sites/${site.id}/${shortcut.path}`} aria-label={`${site.domain}: ${shortcut.label}`} prefetch>
                           {shortcut.label}
                         </Link>

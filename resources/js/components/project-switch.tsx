@@ -61,13 +61,13 @@ export function ProjectSwitch() {
   const trigger = (
     <Button
       variant="ghost"
-      className="px-1!"
+      className="px-2!"
       role="combobox"
       aria-expanded={open}
       aria-label={`Switch project. Current project: ${(isAllProjects ? 'All Projects' : (currentProject?.name ?? 'none'))}`}
     >
       <Layers3Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <span className="hidden max-w-36 truncate sm:flex">{isAllProjects ? "All Projects" : currentProject?.name}</span>
+      <span className="hidden max-w-36 truncate @3xl/header:block">{isAllProjects ? "All Projects" : currentProject?.name}</span>
       <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
     </Button>
   );

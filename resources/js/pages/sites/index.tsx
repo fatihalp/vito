@@ -9,6 +9,7 @@ import { Server } from '@/types/server';
 import type { Site, SiteDiskUsage } from '@/types/site';
 import ServerLayout from '@/layouts/server/layout';
 import Layout from '@/layouts/app/layout';
+import Heading from '@/components/heading';
 import Container from '@/components/container';
 import { asRow } from '@/lib/inertia-table';
 import { Button } from '@/components/ui/button';
@@ -137,8 +138,20 @@ export default function Sites() {
   return (
     <Comp>
       <Head title={`Sites ${(page.props.server ? ' - ' + page.props.server.name : '')}`} />
-      <Container className="py-3">
+      <Container>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Heading title="Sites" />
+          {!page.props.server?.is_self && (
+            <Button asChild>
+              <Link href={page.props.server ? `/servers/${page.props.server.id}/sites/create` : '/sites/create'}>
+                <PlusIcon />
+                Create site
+              </Link>
+            </Button>
+          )}
+        </div>
         <VitoTable
+          responsive
           fitContent
           toolbarClassName="[&_input]:h-8 [&_input]:min-w-36 [&_input]:max-w-56 [&_input]:text-sm"
           tableData={{ ...page.props.sites, columns: page.props.sites.columns.filter((column) => column.hidden || ['domain', 'server.project.name', 'created_at', ...(advanced ? ['type', 'disk_usage', 'branch', 'last_deployed_at'] : [])].includes(column.name)).map((column) => ({ ...column, fit: false })) }}
@@ -147,6 +160,7 @@ export default function Sites() {
           groupBy={page.props.groupBy}
           toolbar={
             <>
+              <PanelViewToggle label="Site view" />
               {!page.props.server && (
                 <Select
                   value={page.props.groupBy ?? 'none'}
@@ -201,23 +215,6 @@ export default function Sites() {
                   {gitStatusChecking === 1 ? `Checking ${gitStatusChecking} site` : `Checking ${gitStatusChecking} sites`}
                 </span>
               )}
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                <PanelViewToggle label="Site view" />
-                {!page.props.server?.is_self && (
-                    <Button asChild>
-                      <Link
-                        href={
-                          page.props.server
-                            ? `/servers/${page.props.server.id}/sites/create`
-                            : "/sites/create"
-                        }
-                      >
-                        <PlusIcon />
-                        Create site
-                      </Link>
-                    </Button>
-                )}
-              </div>
             </>
           }
           cellRenderers={{
