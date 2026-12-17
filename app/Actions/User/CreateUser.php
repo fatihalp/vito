@@ -4,13 +4,24 @@ namespace App\Actions\User;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class CreateUser
 {
-    
+    public function createWithAccess(array $input): User
+    {
+        return DB::transaction(function () use ($input): User {
+            $user = $this->create($input);
+            app(SyncProjectAccess::class)->handle($user, $input);
+            $user->save();
+
+            return $user;
+        });
+    }
+
     public function create(array $input): User
     {
         Validator::make($input, [

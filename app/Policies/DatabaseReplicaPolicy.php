@@ -15,31 +15,31 @@ class DatabaseReplicaPolicy
 
     public function viewAny(User $user, Server $server): bool
     {
-        return $this->hasServerReadAccess($user, $server);
+        return $this->hasWriteAccess($user, $server->project) && $this->hasServerReadAccess($user, $server);
     }
 
     public function view(User $user, DatabaseReplica $replica): bool
     {
-        return $this->hasServerReadAccess($user, $replica->primary);
+        return $replica->primary && $this->viewAny($user, $replica->primary);
     }
 
     public function create(User $user, Server $server): bool
     {
-        return $this->hasServerWriteAccess($user, $server) && $server->isReady();
+        return $this->canManageCluster($user, $server) && $server->isReady();
     }
 
     public function manage(User $user, Server $server): bool
     {
-        return $this->hasServerWriteAccess($user, $server);
+        return $this->canManageCluster($user, $server);
     }
 
     public function update(User $user, DatabaseReplica $replica): bool
     {
-        return $this->hasServerWriteAccess($user, $replica->primary);
+        return $this->canManageCluster($user, $replica->primary);
     }
 
     public function delete(User $user, DatabaseReplica $replica): bool
     {
-        return $this->hasServerWriteAccess($user, $replica->primary);
+        return $this->canManageCluster($user, $replica->primary);
     }
 }

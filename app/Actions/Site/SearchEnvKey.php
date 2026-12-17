@@ -17,7 +17,9 @@ class SearchEnvKey
         ])->validate();
 
         $sites = Site::query()
-            ->whereHas('server', fn ($query) => $query->whereIn('project_id', $user->allProjects()->whereIn('id', $projectIds)->pluck('id')))
+            ->whereHas('server', fn ($query) => $query->applyServerRestrictions($user->serverRestrictions())
+                ->withoutTrashed()
+                ->whereIn('project_id', $user->allProjects()->whereIn('id', $projectIds)->pluck('id')))
             ->with('server')
             ->orderBy('domain')
             ->get();

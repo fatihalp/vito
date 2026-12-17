@@ -44,6 +44,7 @@ const columns: ColumnDef<User>[] = [
           {access.map((membership) => (
             <Badge key={membership.project_id} variant="outline" className="text-xs font-normal">
               {membership.name || `Project #${membership.project_id}`}{membership.role === 'owner' && ' · Owner'}
+              {membership.server_ids && ` · ${membership.server_ids.length} selected`}
             </Badge>
           ))}
           {access.length === 0 && <span className="text-muted-foreground text-xs">No assigned projects</span>}

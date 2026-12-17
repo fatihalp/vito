@@ -45,7 +45,7 @@ class NetworkController extends Controller
         $this->authorize('viewAny', [Network::class, $project]);
 
         return Inertia::render('networks/index', [
-            'networks' => NetworkTable::make(Network::query()->whereIn('project_id', app(GetProjectScope::class)->ids(user())))->simplePaginate(),
+            'networks' => NetworkTable::make(Network::query()->whereIn('project_id', app(GetProjectScope::class)->unrestrictedIds(user())))->simplePaginate(),
             'servers' => $this->serversPayload($project),
         ]);
     }

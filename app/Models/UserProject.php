@@ -14,11 +14,13 @@ class UserProject extends AbstractModel
         'user_id',
         'email',
         'role',
+        'server_ids',
     ];
 
     protected $casts = [
         'project_id' => 'integer',
         'user_id' => 'integer',
+        'server_ids' => 'array',
         'role' => UserRole::class,
         'is_starred' => 'boolean',
     ];

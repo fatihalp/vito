@@ -2,6 +2,7 @@ import { Project } from '@/types/project';
 
 export interface UserProjectAccess {
   project_id: number;
+  server_ids: number[] | null;
   name: string | null;
   role: string;
   role_color: string;

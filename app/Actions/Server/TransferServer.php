@@ -2,6 +2,7 @@
 
 namespace App\Actions\Server;
 
+use App\Actions\User\SyncProjectAccess;
 use App\Models\NetworkServer;
 use App\Models\Project;
 use App\Models\Server;
@@ -35,6 +36,7 @@ class TransferServer
                 ]);
             }
 
+            app(SyncProjectAccess::class)->revokeServer($server);
             $server->mcpTokens()->delete();
             $server->project_id = $project->id;
             $server->save();

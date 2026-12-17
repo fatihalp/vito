@@ -266,7 +266,8 @@ class EventsHandler implements WebSocketHandler
             ->whereIn('id', array_unique($userIds))
             ->when($projectId !== null, fn (Builder $query) => $query->whereHas(
                 'projects',
-                fn (Builder $query) => $query->where('projects.id', $projectId),
+                fn (Builder $query) => $query->where('projects.id', $projectId)
+                    ->where(fn (Builder $access) => $access->whereNull('user_project.server_ids')->orWhere('users.is_admin', true)),
             ))
             ->pluck('id')
             ->map(fn (mixed $id): int => (int) $id)

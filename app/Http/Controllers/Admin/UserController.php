@@ -35,7 +35,8 @@ class UserController extends Controller
 
         return Inertia::render('users/index', [
             'users' => UserResource::collection($getUsers->get(user())),
-            'projects' => Project::query()->orderBy('name')->get(['id', 'name']),
+            'projects' => Project::query()->with(['servers' => fn ($servers) => $servers
+                ->where('is_self', false)->orderBy('name')->select(['id', 'project_id', 'name'])])->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -52,7 +53,7 @@ class UserController extends Controller
     {
         $this->authorize('create', User::class);
 
-        app(CreateUser::class)->create($request->all());
+        app(CreateUser::class)->createWithAccess($request->all());
 
         return to_route('users')->with('success', 'User created successfully.');
     }

@@ -13,7 +13,7 @@ class CiRunnerPolicy
 
     public function viewAny(User $user, Site $site, Server $server): bool
     {
-        return $site->server_id === $server->id && $this->hasReadAccess($user, $server->project);
+        return $site->server_id === $server->id && $this->canAccessServer($user, $server);
     }
 
     public function configure(User $user, Site $site, Server $server): bool
