@@ -26,7 +26,7 @@ class SslPolicy
 
     public function downloadCsr(User $user, Ssl $ssl, Server $server): bool
     {
-        return $this->hasReadAccess($user, $server->project) &&
+        return $this->canAccessServer($user, $server) &&
             $server->isReady() &&
             $ssl->server_id === $server->id;
     }

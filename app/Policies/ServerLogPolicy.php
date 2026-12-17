@@ -15,14 +15,14 @@ class ServerLogPolicy
 
     public function viewAny(User $user, Server $server): bool
     {
-        return $this->hasReadAccess($user, $server->project);
+        return $this->canAccessServer($user, $server);
     }
 
     public function view(User $user, ServerLog $serverLog): bool
     {
         $server = $serverLog->server;
 
-        return $this->hasReadAccess($user, $server->project);
+        return $this->canAccessServer($user, $server);
     }
 
     public function create(User $user, Server $server): bool

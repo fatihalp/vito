@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\User\SyncProjectAccess;
 use App\Traits\HasFeatures;
 
 use App\Actions\Network\ResyncNetworkSiblings;
@@ -98,6 +99,10 @@ class Server extends AbstractModel
     {
         parent::boot();
 
+        static::addGlobalScope('serverAccess', function (Builder $query): void {
+            $query->applyServerRestrictions(request()->attributes->get('server_restrictions', []));
+        });
+
         static::deleting(function (Server $server): void {
             if ($server->is_self) {
                 throw new \RuntimeException('The server hosting Vito cannot be deleted.');
@@ -112,6 +117,7 @@ class Server extends AbstractModel
 
         static::deleting(function (Server $server): void {
             DB::transaction(function () use ($server): void {
+                app(SyncProjectAccess::class)->revokeServer($server);
                 $server->siteResources()->delete();
                 $server->sites()->each(function (Site $site): void {
                     $site->resources()->delete();
@@ -325,6 +331,15 @@ class Server extends AbstractModel
         $users = array_merge($users, $isolatedUsernames, $siteUsernames);
 
         return array_values(array_unique(array_filter($users, fn ($u) => is_string($u) && $u !== '')));
+    }
+
+    public function scopeApplyServerRestrictions(Builder $query, array $restrictions): void
+    {
+        foreach ($restrictions as $projectId => $serverIds) {
+            $query->where(fn (Builder $servers) => $servers
+                ->where('servers.project_id', '!=', $projectId)
+                ->orWhereIn('servers.id', $serverIds));
+        }
     }
 
     public function scopeForResource(Builder $query): Builder

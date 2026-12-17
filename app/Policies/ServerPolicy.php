@@ -23,7 +23,7 @@ class ServerPolicy
 
     public function view(User $user, Server $server): bool
     {
-        return $this->hasReadAccess($user, $server->project);
+        return $this->canAccessServer($user, $server);
     }
 
     public function checkPhpVersions(User $user): bool

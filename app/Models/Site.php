@@ -87,6 +87,12 @@ class Site extends AbstractModel
     {
         parent::boot();
 
+        static::addGlobalScope('serverAccess', function (Builder $query): void {
+            if (request()->attributes->get('server_restrictions')) {
+                $query->whereHas('server');
+            }
+        });
+
         static::deleting(function (Site $site): void {
             if ($site->isSelf()) {
                 throw new RuntimeException('The Vito application site cannot be deleted.');

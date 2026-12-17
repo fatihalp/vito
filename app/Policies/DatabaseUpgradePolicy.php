@@ -15,31 +15,31 @@ class DatabaseUpgradePolicy
 
     public function viewAny(User $user, Server $server): bool
     {
-        return $this->hasServerReadAccess($user, $server);
+        return $this->hasWriteAccess($user, $server->project) && $this->hasServerReadAccess($user, $server);
     }
 
     public function view(User $user, DatabaseUpgrade $upgrade): bool
     {
-        return $this->hasServerReadAccess($user, $upgrade->source);
+        return $upgrade->source && $this->viewAny($user, $upgrade->source);
     }
 
     public function create(User $user, Server $server): bool
     {
-        return $this->hasServerWriteAccess($user, $server) && $server->isReady();
+        return $this->canManageCluster($user, $server) && $server->isReady();
     }
 
     public function finish(User $user, DatabaseUpgrade $upgrade): bool
     {
-        return $this->hasOwnerAccess($user, $upgrade->source->project);
+        return $this->hasOwnerAccess($user, $upgrade->source?->project);
     }
 
     public function update(User $user, DatabaseUpgrade $upgrade): bool
     {
-        return $this->hasServerWriteAccess($user, $upgrade->source);
+        return $this->canManageCluster($user, $upgrade->source);
     }
 
     public function delete(User $user, DatabaseUpgrade $upgrade): bool
     {
-        return $this->hasServerWriteAccess($user, $upgrade->source);
+        return $this->canManageCluster($user, $upgrade->source);
     }
 }

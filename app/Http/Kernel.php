@@ -13,6 +13,7 @@ use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RememberTableState;
 use App\Http\Middleware\ResolveCurrentProject;
+use App\Http\Middleware\ScopeServerAccess;
 use App\Http\Middleware\TrackUserActivity;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
@@ -53,6 +54,7 @@ class Kernel extends HttpKernel
             AuthenticateSession::class,
             ShareErrorsFromSession::class,
             PreventRequestForgery::class,
+            ScopeServerAccess::class,
             SubstituteBindings::class,
             EnsureRouteResourceOwnership::class,
             ResolveCurrentProject::class,

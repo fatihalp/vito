@@ -65,7 +65,7 @@ class WorkerController extends Controller
 
         return Inertia::render('workers/index', [
             'workers' => WorkerResource::collection(
-                $site->workers()
+                $site->workers()->whereHas('server')
                     ->with(['site:id,server_id,type_data', 'creator:id,name,email'])
                     ->latest()
                     ->simplePaginate(config('web.pagination_size'))

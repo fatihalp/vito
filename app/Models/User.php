@@ -34,6 +34,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'restrictedMemberships',
         'two_factor_recovery_codes',
         'two_factor_secret',
     ];
@@ -60,6 +61,16 @@ class User extends Authenticatable
         static::deleting(function (User $user): void {
             $user->projectMemberships()->delete();
         });
+    }
+
+    public function restrictedMemberships(): HasMany
+    {
+        return $this->projectMemberships()->whereNotNull('server_ids');
+    }
+
+    public function serverRestrictions(): array
+    {
+        return $this->isAdmin() ? [] : $this->restrictedMemberships->pluck('server_ids', 'project_id')->all();
     }
 
     public function projectMemberships(): HasMany

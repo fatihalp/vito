@@ -31,6 +31,7 @@ class UserResource extends JsonResource
                     ->values()
                     ->map(fn (UserProject $membership): array => [
                         'project_id' => $membership->project_id,
+                        'server_ids' => $membership->server_ids,
                         'name' => $membership->project?->name,
                         'role' => $membership->role->getText(),
                         'role_color' => $membership->role->getColor(),

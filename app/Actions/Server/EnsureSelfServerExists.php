@@ -46,6 +46,10 @@ class EnsureSelfServerExists
 
     public function ensure(?User $user = null, bool $force = false): ?Server
     {
+        if ($user?->serverRestrictions()) {
+            return Server::query()->where('is_self', true)->first();
+        }
+
         $cacheKey = 'vito:self_server_ensured_v4:'.($user?->id ?? 0);
 
         if (! $force && isset(self::$ensured[$cacheKey])) {

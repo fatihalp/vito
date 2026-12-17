@@ -17,12 +17,12 @@ class NetworkPolicy
 
     public function viewAny(User $user, Project $project): bool
     {
-        return $this->hasReadAccess($user, $project);
+        return $this->hasWriteAccess($user, $project);
     }
 
     public function view(User $user, Network $network): bool
     {
-        return $this->hasReadAccess($user, $network->project);
+        return $this->hasWriteAccess($user, $network->project);
     }
 
     public function create(User $user, Project $project): bool

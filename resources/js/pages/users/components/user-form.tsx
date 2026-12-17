@@ -8,12 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import InputError from '@/components/ui/input-error';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { User } from '@/types/user';
 import DateTime from '@/components/date-time';
 
 export default function UserForm({ user, open, onOpenChange }: { user?: User; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { projects } = usePage<{ projects: { id: number; name: string }[] }>().props;
+  const { projects } = usePage<{ projects: { id: number; name: string; servers: { id: number; name: string }[] }[] }>().props;
   const [search, setSearch] = useState('');
   const form = useForm({
     name: user?.name || '',
@@ -21,7 +22,7 @@ export default function UserForm({ user, open, onOpenChange }: { user?: User; op
     password: '',
     role: user?.is_admin ? 'admin' : 'user',
     must_change_password: user ? !!user.must_change_password : true,
-    project_access: (user?.project_access ?? []).map(({ project_id, role }) => ({ project_id, role })),
+    project_access: (user?.project_access ?? []).map(({ project_id, role, server_ids }) => ({ project_id, role, server_ids })),
   });
   const visibleProjects = projects.filter((project) => project.name.toLowerCase().includes(search.toLowerCase()));
   const accessErrors = Object.entries(form.errors).filter(([key]) => key.startsWith('project_access'));
@@ -37,9 +38,9 @@ export default function UserForm({ user, open, onOpenChange }: { user?: User; op
     }
   };
 
-  const setProjectAccess = (projectId: number, role: string) => {
+  const setProjectAccess = (projectId: number, role: string, serverIds: number[] = []) => {
     const access = form.data.project_access.filter((membership) => membership.project_id !== projectId);
-    form.setData('project_access', role === 'none' ? access : [...access, { project_id: projectId, role }]);
+    form.setData('project_access', role === 'none' ? access : [...access, { project_id: projectId, role: role === 'selected' ? 'user' : role, server_ids: role === 'selected' ? serverIds : null }]);
   };
 
   return (
@@ -134,7 +135,7 @@ export default function UserForm({ user, open, onOpenChange }: { user?: User; op
                 <p className="text-sm font-medium">Full access to all projects and system settings</p>
                 <p className="text-muted-foreground text-xs">Includes user management and all current and future projects. No project selection is needed. Existing project memberships are kept.</p>
               </div>
-            ) : user ? (
+            ) : (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-col gap-1">
@@ -149,17 +150,35 @@ export default function UserForm({ user, open, onOpenChange }: { user?: User; op
                 <div className="max-h-72 divide-y overflow-y-auto rounded-md border">
                   {visibleProjects.map((project) => {
                     const membership = form.data.project_access.find((item) => item.project_id === project.id);
+                    const selected = membership?.server_ids;
+                    const access = selected ? 'selected' : membership ? membership.role === 'owner' ? 'owner' : 'user' : 'none';
                     return (
                       <div key={project.id} className="flex flex-wrap items-center gap-3 p-3">
                         <Label htmlFor={`project-${project.id}`} className="min-w-0 flex-1 break-words">{project.name} <span className="text-muted-foreground text-xs">#{project.id}</span></Label>
-                        <Select value={membership ? membership.role === 'owner' ? 'owner' : 'user' : 'none'} onValueChange={(role) => setProjectAccess(project.id, role)}>
+                        <Select value={access} onValueChange={(role) => setProjectAccess(project.id, role)}>
                           <SelectTrigger id={`project-${project.id}`} className="w-44" aria-label={`Access to ${project.name}`}><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="none">No access</SelectItem>
-                            <SelectItem value="user">Project access</SelectItem>
+                            <SelectItem value="selected" disabled={!project.servers.length}>Selected servers</SelectItem>
+                            <SelectItem value="user">All servers</SelectItem>
                             <SelectItem value="owner">Project owner</SelectItem>
                           </SelectContent>
                         </Select>
+                        {selected && (
+                          <fieldset className="grid w-full gap-3 rounded-md bg-muted/40 p-3">
+                            <legend className="sr-only">Servers in {project.name}</legend>
+                            <p className="text-muted-foreground text-xs">Manage only checked servers. New servers and project-wide changes are excluded.</p>
+                            {project.servers.map((server) => (
+                              <Label key={server.id} className="flex min-w-0 items-center gap-2">
+                                <Checkbox checked={selected.includes(server.id)} onCheckedChange={(checked) => setProjectAccess(project.id, 'selected',
+                                  checked ? [...selected, server.id] : selected.filter((id) => id !== server.id))} />
+                                <span className="truncate">{server.name}</span>
+                                <span className="text-muted-foreground text-xs">#{server.id}</span>
+                              </Label>
+                            ))}
+                            {!selected.length && <p className="text-muted-foreground text-xs">No servers selected. This member will have no server access.</p>}
+                          </fieldset>
+                        )}
                       </div>
                     );
                   })}
@@ -167,7 +186,7 @@ export default function UserForm({ user, open, onOpenChange }: { user?: User; op
                 </div>
                 <p className="text-muted-foreground text-xs">Changes apply when you save. A project must keep at least one owner.</p>
               </>
-            ) : <p className="text-muted-foreground text-sm">Create the account first, then edit it to select its projects.</p>}
+            )}
             {accessErrors.map(([key, message]) => <InputError key={key} message={message} />)}
           </section>
         </Form>

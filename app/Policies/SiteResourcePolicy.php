@@ -16,7 +16,7 @@ class SiteResourcePolicy
 
     public function viewAny(User $user, Site $site, Server $server): bool
     {
-        return $site->server_id === $server->id && $this->hasReadAccess($user, $server->project);
+        return $site->server_id === $server->id && $this->canAccessServer($user, $server);
     }
 
     public function create(User $user, Site $site, Server $server, ?SiteResourceType $type): bool
@@ -38,7 +38,7 @@ class SiteResourcePolicy
     {
         return $resource->site_id === $site->id &&
             $site->server_id === $server->id &&
-            $this->hasReadAccess($user, $server->project);
+            $this->canAccessServer($user, $server);
     }
 
     public function update(User $user, SiteResource $resource, Site $site, Server $server): bool

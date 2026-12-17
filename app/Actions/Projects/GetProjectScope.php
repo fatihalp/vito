@@ -22,6 +22,11 @@ class GetProjectScope
             ->pluck('id')->all();
     }
 
+    public function unrestrictedIds(User $user): array
+    {
+        return array_diff($this->ids($user), array_keys($user->serverRestrictions()));
+    }
+
     public function projectId(User $user, ?int $existingProjectId = null): int
     {
         if ($existingProjectId !== null) {
