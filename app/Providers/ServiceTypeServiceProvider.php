@@ -7,7 +7,6 @@ use App\Services\Database\Postgresql;
 use App\Services\Fail2ban\Fail2ban;
 use App\Services\Firewall\Ufw;
 use App\Services\Monitoring\RemoteMonitor\RemoteMonitor;
-use App\Services\Monitoring\VitoAgent\VitoAgent;
 use App\Services\NodeJS\NodeJS;
 use App\Services\PHP\PHP;
 use App\Services\ProcessManager\Supervisor;
@@ -137,12 +136,6 @@ class ServiceTypeServiceProvider extends ServiceProvider
 
     private function monitoring(): void
     {
-        RegisterServiceType::make(VitoAgent::id())
-            ->type(VitoAgent::type())
-            ->label('VitoAgent')
-            ->handler(VitoAgent::class)
-            ->register();
-
         RegisterServiceType::make(RemoteMonitor::id())
             ->type(RemoteMonitor::type())
             ->label('RemoteMonitor')

@@ -22,17 +22,10 @@ class UninstallJob implements ShouldQueue
 
     public function handle(): void
     {
-        $succeeded = false;
-
-        $this->run("server-{$this->service->server_id}", function () use (&$succeeded) {
+        $this->run("server-{$this->service->server_id}", function (): void {
             $this->service->handler()->uninstall();
             $this->finalizeDeletion();
-            $succeeded = true;
         });
-
-        if ($succeeded) {
-            UpdateVitoAgentConfigJob::dispatchFor($this->service);
-        }
     }
 
     public function failed(Throwable $e): void
@@ -45,7 +38,6 @@ class UninstallJob implements ShouldQueue
 
         if (in_array($this->previousStatus, [ServiceStatus::FAILED, ServiceStatus::INSTALLATION_FAILED], true)) {
             $this->finalizeDeletion();
-            UpdateVitoAgentConfigJob::dispatchFor($this->service);
 
             return;
         }

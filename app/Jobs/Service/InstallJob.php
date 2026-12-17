@@ -30,8 +30,7 @@ class InstallJob implements ShouldQueue
 
     public function handle(): void
     {
-        $succeeded = false;
-        $this->run("server-{$this->service->server_id}", function () use (&$succeeded) {
+        $this->run("server-{$this->service->server_id}", function (): void {
             Log::info("Installing service ID {$this->service->id} on server ID {$this->service->server_id}");
 
             $this->service->newLog();
@@ -49,12 +48,7 @@ class InstallJob implements ShouldQueue
             $this->service->save();
             $this->broadcastServiceUpdate('service.updated');
             Log::info("Service ID {$this->service->id} installed successfully");
-            $succeeded = true;
         });
-
-        if ($succeeded) {
-            UpdateVitoAgentConfigJob::dispatchFor($this->service);
-        }
     }
 
     public function failed(\Throwable $e): void
