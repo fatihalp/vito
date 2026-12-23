@@ -24,7 +24,7 @@ class ExecuteCommandJob implements ShouldQueue
         protected Command $command,
         protected ServerLog $log,
     ) {
-        $this->onQueue('ssh');
+        $this->onQueue('ssh-commands');
     }
 
     public function handle(): void
@@ -49,6 +49,11 @@ class ExecuteCommandJob implements ShouldQueue
             $this->execution->save();
             $this->broadcastExecutionUpdate();
         });
+    }
+
+    protected function whenLocked(): void
+    {
+        $this->release(2);
     }
 
     public function failed(Throwable $e): void
