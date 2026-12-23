@@ -107,7 +107,7 @@ Short summaries of the former `docs/` files. Read the code for details.
 
 ### Server MCP Access
 
-Open **Settings → MCP Access** on the managed server to generate a bearer token. **Setup** displays the active token and ready-to-copy configuration for Codex, Claude Code, and Antigravity. Keep copied configuration in private local files. Tokens issued before encrypted storage need a one-time rotation to enable reveal. Tokens are personal: each project owner or system administrator has their own token per server and can only see, rotate or revoke their own. Rotating or revoking a token invalidates it. Transferring a server revokes all of its tokens. Every tool call is recorded in `server_mcp_logs` (user, tool, arguments with `.env` values and deployment scripts redacted, status, IP) and shown under **MCP Activity**; entries are pruned after 90 days.
+Open **Settings → MCP Access** on the managed server to generate a bearer token. **Setup** displays the active token and ready-to-copy configuration for Codex, Claude Code, and Antigravity. Keep copied configuration in private local files. Tokens issued before encrypted storage need a one-time rotation to enable reveal. Tokens are personal: each project owner or system administrator has their own token per server and can only see, rotate or revoke their own. Rotating or revoking a token invalidates it. Transferring a server revokes all of its tokens. Every tool call is recorded in `server_mcp_logs` (user, tool, arguments with `.env` values, deployment scripts and vhost contents redacted, status, IP) and shown under **MCP Activity**; entries are pruned after 90 days.
 
 Copy the Codex configuration from **Setup** into your local `~/.codex/config.toml`. It includes the URL and the active token. The example below uses placeholders. Keep token values out of chat and version control.
 
@@ -129,7 +129,12 @@ A token reaches one server only. Every tool that changes a site needs `site_id` 
 - Workers: `list-workers`, `create-worker`, `update-worker`, `manage-worker`, `worker-logs`. Editing a worker queues a restart.
 - Cron jobs: `list-cron-jobs`, `create-cron-job`, `delete-cron-job`.
 - Domains: `add-domain` and `enable-ssl`. DNS records are configured in the panel.
-- Not available through MCP: deleting sites or databases, DNS, server services, firewall, shared Redis, and other servers.
+- Nginx: `nginx-status`, `test-nginx`, `read-vhost`, `nginx-logs`, `update-vhost`, `reload-nginx`. Servers without Nginx are rejected.
+  - `update-vhost` needs a site with a dedicated system user and the revision returned by `read-vhost`. It writes the file, runs `nginx -t` and reloads; if the test or the reload fails, the previous file is restored.
+  - `ValidateNginxVhostChange` keeps a vhost inside its own site: headers, limits, timeouts, redirects and locations can be changed, while directives that select files, upstreams, certificates, logs or host names (`root`, `alias`, `proxy_pass`, `listen`, `server_name`, …) are only accepted as they already exist in the current vhost. Extend its allowlists only with directives that cannot reach another site.
+  - When `regenerated_by_panel` is true, the panel rewrites the vhost on later domain, SSL or site changes and manual edits are lost.
+  - `reload-nginx` reloads the whole server and only after a passing test. There is no stop or restart.
+- Not available through MCP: deleting sites or databases, DNS, server services other than testing and reloading Nginx, firewall, shared Redis, and other servers.
 
 Example deploy prompt
 

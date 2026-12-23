@@ -12,6 +12,14 @@ use App\Services\HasLogs;
 
 class Nginx extends AbstractWebserver implements HasLogs
 {
+    public const string CONFIG_ACCEPTED = 'VITO_NGINX_ACCEPTED';
+
+    public const string CONFIG_INVALID = 'VITO_NGINX_INVALID';
+
+    public const string RELOAD_FAILED = 'VITO_NGINX_RELOAD_FAILED';
+
+    public const string VHOST_CHANGED = 'VITO_NGINX_VHOST_CHANGED';
+
     public static function id(): string
     {
         return 'nginx';
@@ -147,6 +155,45 @@ class Nginx extends AbstractWebserver implements HasLogs
         );
     }
 
+    public function replaceVHost(Site $site, string $vhost, string $currentHash): array
+    {
+        $stagedPath = '/etc/nginx/.vito-vhost-'.$site->id;
+
+        $this->service->server->ssh()->write($stagedPath, $vhost, 'root');
+
+        return $this->checkResult($this->service->server->ssh()->exec(
+            view('ssh.services.webserver.nginx.replace-vhost', [
+                'path' => '/etc/nginx/sites-available/'.$site->domain,
+                'stagedPath' => $stagedPath,
+                'currentHash' => $currentHash,
+            ]),
+            'replace-vhost',
+            $site->id
+        ));
+    }
+
+    public function testConfig(): array
+    {
+        return $this->checkResult($this->service->server->ssh()->exec(
+            view('ssh.services.webserver.nginx.check', ['reload' => false]),
+        ));
+    }
+
+    public function reloadTestedConfig(): array
+    {
+        return $this->checkResult($this->service->server->ssh()->exec(
+            view('ssh.services.webserver.nginx.check', ['reload' => true]),
+            'reload-nginx'
+        ));
+    }
+
+    private function checkResult(string $output): array
+    {
+        [$status, $details] = [...explode("\n", $output, 2), ''];
+
+        return ['status' => trim($status), 'output' => mb_scrub(trim($details), 'UTF-8')];
+    }
+
     
     public function deleteSite(Site $site): void
     {
@@ -261,6 +308,11 @@ class Nginx extends AbstractWebserver implements HasLogs
         return $version === '' ? null : $version;
     }
 
+    public static function siteLogPath(Site $site, string $type): string
+    {
+        return '/var/log/nginx/'.$site->domain.'-'.$type.'.log';
+    }
+
     public function logs(): array
     {
         $logs = [
@@ -290,7 +342,7 @@ class Nginx extends AbstractWebserver implements HasLogs
                 serviceLabel: 'NGINX',
                 label: $site->domain.' error log',
                 source: ServiceLog::SOURCE_FILE,
-                target: '/var/log/nginx/'.$site->domain.'-error.log',
+                target: self::siteLogPath($site, 'error'),
             );
         }
 
