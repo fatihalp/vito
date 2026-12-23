@@ -137,8 +137,8 @@ Example deploy prompt
 
 ### Queue Workers
 
-- Horizon queues: `ssh` (2 workers, operations), `ssh-checks` (1 worker, lower priority; replica health, APP_DEBUG, PHP scans, service refreshes), `default` (1), and one each for certbot and the two storage-migration queues. Seven workers maximum.
-- Env: `HORIZON_DEFAULT_MAX_PROCESSES=1`, `HORIZON_SSH_MAX_PROCESSES=2`, `HORIZON_SSH_CHECKS_MAX_PROCESSES=1`.
+- Horizon queues: `ssh` (2 workers, operations), `ssh-commands` (2 workers; site commands and manual cron runs, so they never wait behind long operations), `ssh-checks` (1 worker, lower priority; replica health, APP_DEBUG, PHP scans, service refreshes), `site-sizes` (2), `default` (1), and one each for certbot and the two storage-migration queues. Eleven workers maximum.
+- Env: `HORIZON_DEFAULT_MAX_PROCESSES=1`, `HORIZON_SSH_MAX_PROCESSES=2`, `HORIZON_SSH_COMMANDS_MAX_PROCESSES=2`, `HORIZON_SSH_CHECKS_MAX_PROCESSES=1`.
 - SSH jobs on the same server are serialized by `UniqueQueue` locks. Lock lifetime and queue `retry_after` must exceed every job timeout, or a running job gets delivered twice.
 - After changing queue config, run `php artisan config:cache` and `php artisan horizon:terminate`. Never clear the queues.
 

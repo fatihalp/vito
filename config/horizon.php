@@ -36,6 +36,7 @@ return [
     'waits' => [
         'redis:default' => 60,
         'ssh:ssh' => 60,
+        'ssh:ssh-commands' => 15,
         'ssh:ssh-checks' => 120,
         'ssh:site-sizes' => 120,
     ],
@@ -103,6 +104,18 @@ return [
             'tries' => env('HORIZON_SSH_TRIES', 1),
             'timeout' => env('HORIZON_SSH_TIMEOUT', 1200),
             'nice' => env('HORIZON_SSH_NICE', 0),
+        ],
+
+        'ssh-commands' => [
+            'connection' => 'ssh',
+            'queue' => ['ssh-commands'],
+            'balance' => 'simple',
+            'maxProcesses' => env('HORIZON_SSH_COMMANDS_MAX_PROCESSES', 2),
+            'memory' => 128,
+            'tries' => 1,
+            'timeout' => env('HORIZON_SSH_TIMEOUT', 1200),
+            'sleep' => 1,
+            'nice' => 0,
         ],
 
         'site-sizes' => [

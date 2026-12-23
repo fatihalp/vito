@@ -24,7 +24,7 @@ class ExecuteCronJobJob implements ShouldQueue
         protected CronJob $cronJob,
         protected ServerLog $log,
     ) {
-        $this->onQueue('ssh');
+        $this->onQueue('ssh-commands');
     }
 
     public function handle(): void
@@ -59,6 +59,11 @@ class ExecuteCronJobJob implements ShouldQueue
             $this->execution->save();
             $this->broadcastExecutionUpdate();
         });
+    }
+
+    protected function whenLocked(): void
+    {
+        $this->release(2);
     }
 
     public function failed(Throwable $e): void
