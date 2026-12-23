@@ -1,0 +1,5 @@
+allow all;
+default_type text/plain;
+add_header Cache-Control "no-store" always;
+alias /var/lib/vito/verify/{{verification_key}}/;
+try_files $uri =404;

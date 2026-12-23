@@ -34,11 +34,6 @@ interface SiteType
     public function vhostData(): array;
 
     
-    public function supportedWebservers(): ?array;
-
-    public function vhostTemplate(string $webserver): ?string;
-
-    
     public function deploymentEnvironment(): array;
 
     public function afterDeploy(Deployment $deployment): void;

@@ -108,17 +108,6 @@ abstract class AbstractSiteType implements SiteType
         return File::exists($path) ? File::get($path) : '';
     }
 
-    
-    public function supportedWebservers(): ?array
-    {
-        return null;
-    }
-
-    public function vhostTemplate(string $webserver): ?string
-    {
-        return null;
-    }
-
     public function installationSteps(): array
     {
         return [
