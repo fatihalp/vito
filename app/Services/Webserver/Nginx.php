@@ -8,9 +8,11 @@ use App\DTOs\ServiceLog;
 use App\Exceptions\SSLCreationException;
 use App\Models\Site;
 use App\Models\Ssl;
+use App\Services\AbstractService;
 use App\Services\HasLogs;
+use Closure;
 
-class Nginx extends AbstractWebserver implements HasLogs
+class Nginx extends AbstractService implements HasLogs
 {
     public const string CONFIG_ACCEPTED = 'VITO_NGINX_ACCEPTED';
 
@@ -35,7 +37,33 @@ class Nginx extends AbstractWebserver implements HasLogs
         return 'nginx';
     }
 
-    
+    public function creationRules(array $input): array
+    {
+        return [
+            'name' => [
+                'required',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if ($this->service->server->webserver()) {
+                        $fail('You already have a webserver service on the server.');
+                    }
+                },
+            ],
+        ];
+    }
+
+    public function deletionRules(): array
+    {
+        return [
+            'service' => [
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if ($this->service->server->sites()->exists()) {
+                        $fail('Cannot uninstall webserver while you have websites using it.');
+                    }
+                },
+            ],
+        ];
+    }
+
     public function install(): void
     {
         $this->service->server->ssh()
@@ -112,7 +140,6 @@ class Nginx extends AbstractWebserver implements HasLogs
         $this->service->server->ssh()->exec(
             view('ssh.services.webserver.nginx.create-vhost', [
                 'domain' => $site->domain,
-                'vhost' => $this->generateVhost($site),
             ]),
             'create-vhost',
             $site->id
@@ -120,7 +147,7 @@ class Nginx extends AbstractWebserver implements HasLogs
     }
 
     
-    public function updateVHost(Site $site, ?string $vhost = null, bool $restart = false): void
+    public function updateVHost(Site $site, ?string $vhost = null): void
     {
         if (! $vhost && ! $site->vhost_generation_enabled) {
             return;
@@ -135,12 +162,6 @@ class Nginx extends AbstractWebserver implements HasLogs
             $vhost,
             'root'
         );
-
-        if ($restart) {
-            $this->service->server->systemd()->restart('nginx');
-
-            return;
-        }
 
         $this->service->server->systemd()->reload('nginx');
     }
@@ -192,27 +213,6 @@ class Nginx extends AbstractWebserver implements HasLogs
         [$status, $details] = [...explode("\n", $output, 2), ''];
 
         return ['status' => trim($status), 'output' => mb_scrub(trim($details), 'UTF-8')];
-    }
-
-    
-    public function deleteSite(Site $site): void
-    {
-        $this->service->server->ssh()->exec(
-            view('ssh.services.webserver.nginx.remove-basic-auth-file', [
-                'path' => $site->htpasswdPath(),
-            ]),
-            'remove-basic-auth-file',
-            $site->id
-        );
-        $this->service->server->ssh()->exec(
-            view('ssh.services.webserver.nginx.delete-site', [
-                'domain' => $site->domain,
-                'path' => $site->basePath(),
-            ]),
-            'delete-vhost',
-            $site->id
-        );
-        $this->service->reload();
     }
 
     

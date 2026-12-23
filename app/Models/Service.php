@@ -10,7 +10,7 @@ use App\Services\Firewall\Firewall;
 use App\Services\PHP\PHP;
 use App\Services\ProcessManager\ProcessManager;
 use App\Services\ServiceInterface;
-use App\Services\Webserver\Webserver;
+use App\Services\Webserver\Nginx;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -68,7 +68,7 @@ class Service extends AbstractModel
         return (bool) config("service.services.{$this->name}.handler");
     }
 
-    public function handler(): ServiceInterface|Webserver|PHP|Firewall|Database|ProcessManager
+    public function handler(): ServiceInterface|Nginx|PHP|Firewall|Database|ProcessManager
     {
         $name = $this->name;
         $handler = config("service.services.$name.handler");

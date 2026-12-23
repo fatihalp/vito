@@ -7,11 +7,7 @@ server {
 
     {{#verification_key}}
     location ^~ /.well-known/vito/{{verification_key}}/ {
-        allow all;
-        default_type text/plain;
-        add_header Cache-Control "no-store" always;
-        alias /var/lib/vito/verify/{{verification_key}}/;
-        try_files $uri =404;
+        {{> verification}}
     }
     {{/verification_key}}
 
@@ -23,18 +19,7 @@ server {
 
 {{#server_blocks}}
 server {
-    {{#listen_80}}
-    listen 80;
-    listen [::]:80;
-
-    {{/listen_80}}
-    {{#listen_443}}
-    listen 443 ssl;
-    listen [::]:443 ssl;
-
-    ssl_certificate {{ssl_certificate_path}};
-    ssl_certificate_key {{ssl_certificate_key_path}};
-    {{/listen_443}}
+    {{> listen}}
 
     server_name{{#domains}} {{name}}{{/domains}};
     root {{root}};
@@ -49,11 +34,7 @@ server {
 
     {{#verification_key}}
     location ^~ /.well-known/vito/{{verification_key}}/ {
-        allow all;
-        default_type text/plain;
-        add_header Cache-Control "no-store" always;
-        alias /var/lib/vito/verify/{{verification_key}}/;
-        try_files $uri =404;
+        {{> verification}}
     }
     {{/verification_key}}
 
@@ -68,18 +49,7 @@ server {
 
 {{#redirect_blocks}}
 server {
-    {{#listen_80}}
-    listen 80;
-    listen [::]:80;
-
-    {{/listen_80}}
-    {{#listen_443}}
-    listen 443 ssl;
-    listen [::]:443 ssl;
-
-    ssl_certificate {{ssl_certificate_path}};
-    ssl_certificate_key {{ssl_certificate_key_path}};
-    {{/listen_443}}
+    {{> listen}}
 
     server_name{{#domains}} {{name}}{{/domains}};
 
@@ -90,11 +60,7 @@ server {
 
     {{#verification_key}}
     location ^~ /.well-known/vito/{{verification_key}}/ {
-        allow all;
-        default_type text/plain;
-        add_header Cache-Control "no-store" always;
-        alias /var/lib/vito/verify/{{verification_key}}/;
-        try_files $uri =404;
+        {{> verification}}
     }
     {{/verification_key}}
 

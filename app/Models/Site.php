@@ -11,7 +11,7 @@ use App\Exceptions\SourceControlIsNotConnected;
 use App\Exceptions\SSHError;
 use App\Helpers\SiteShellEnvironment;
 use App\Helpers\SSH;
-use App\Services\Webserver\Webserver;
+use App\Services\Webserver\Nginx;
 use App\SiteTypes\AbstractSiteType;
 use App\SiteTypes\PHPSite;
 use App\SiteTypes\SiteType;
@@ -486,7 +486,7 @@ class Site extends AbstractModel
         ];
     }
 
-    private function phpSetting(string $key): ?int
+    public function phpSetting(string $key): ?int
     {
         $value = data_get($this->type_data, "php.{$key}");
 
@@ -765,7 +765,7 @@ class Site extends AbstractModel
             ]);
     }
 
-    public function webserver(): Webserver
+    public function webserver(): Nginx
     {
         
         $webserver = $this->server->webserver();
