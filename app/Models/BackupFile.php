@@ -74,7 +74,7 @@ class BackupFile extends AbstractModel
                 ->where('id', '<', $oldestKept->id)
                 ->whereNotIn('status', [BackupFileStatus::CREATING, BackupFileStatus::DELETING, BackupFileStatus::DELETE_FAILED, BackupFileStatus::RESTORING])
                 ->get()
-                ->each(fn (BackupFile $file) => app(ManageBackupFile::class)->delete($file));
+                ->each(fn (BackupFile $file) => rescue(fn () => app(ManageBackupFile::class)->delete($file)));
         });
     }
 

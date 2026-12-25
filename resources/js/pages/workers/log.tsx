@@ -79,10 +79,7 @@ function WorkerLogContent() {
         history: (response.data.history ?? []) as WorkerLog[],
       };
     },
-    initialData: {
-      logs: '',
-      history: page.props.history ?? [],
-    },
+    placeholderData: (previous) => previous,
     refetchInterval: autoRefresh ? 2500 : false,
   });
 
@@ -135,7 +132,7 @@ function WorkerLogContent() {
   const isStopped = worker.status === 'stopped';
   const isTransitioning = ['starting', 'stopping', 'restarting', 'creating', 'deleting'].includes(worker.status);
   const hasDistinctCommand = worker.name && worker.command && worker.name !== worker.command;
-  const historyList = query.data?.history ?? [];
+  const historyList = query.data?.history ?? page.props.history ?? [];
 
   return (
     <>
@@ -297,14 +294,12 @@ function WorkerLogContent() {
           </div>
 
           {activeTab === 'output' ? (
-            <LogOutput className="h-[calc(100vh-230px)] min-h-[500px] w-full flex-1 rounded-none border-0 p-4 font-mono text-xs sm:text-sm">
-              {query.isLoading && "Loading worker logs..."}
-              {query.isError && <span className="text-destructive">Failed to load worker logs.</span>}
-              {!query.isLoading && !query.isError && (query.data?.logs || (
+            <LogOutput className="h-[calc(100vh-230px)] min-h-[500px] w-full flex-1 rounded-none border-0 p-4 font-mono text-xs sm:text-sm" isLoading={query.isLoading} error={query.isError ? 'Failed to load worker logs.' : null}>
+              {query.data?.logs || (
                 <span className="text-muted-foreground flex items-center gap-2">
                   <TerminalIcon className="size-4" /> No log output available for this worker.
                 </span>
-              ))}
+              )}
             </LogOutput>
           ) : (
             <div className="h-[calc(100vh-230px)] min-h-[500px] w-full flex-1 overflow-y-auto p-4 flex flex-col gap-2">

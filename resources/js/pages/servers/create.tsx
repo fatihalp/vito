@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { ServerProvider } from '@/types/server-provider';
 import ConnectServerProvider from '@/pages/server-providers/components/connect-server-provider';
 import axios from 'axios';
+import { useLatestRequest } from '@/hooks/use-latest-request';
 import { Form, FormField, FormFields } from '@/components/ui/form';
 import { DataTable } from '@/components/data-table';
 import { useConfigs, usePublicKeyText } from '@/stores/bootstrap-store';
@@ -392,6 +393,9 @@ export default function CreateServerPage({
     }
   };
 
+  const beginRegions = useLatestRequest();
+  const beginPlans = useLatestRequest();
+
   const fetchServerProviders = async () => {
     try {
       const response = await axios.get<ServerProvider[] | { data?: ServerProvider[] }>("/settings/server-providers/json");
@@ -405,28 +409,21 @@ export default function CreateServerPage({
     }
   };
 
-  const fetchPlans = async (serverProvider: number, region: string) => {
-    try {
-      const res = await axios.get(
-        `/settings/server-providers/${serverProvider}/regions/${encodeURIComponent(String(region))}/plans`,
-      );
-      setPlans(res.data || {});
-    } catch (error) {
-      toast.error(requestErrorMessage(error, 'Could not fetch plans'));
-    }
-  };
-
   const selectRegion = async (region: string, providerId = form.data.server_provider) => {
-    form.setData('region', region);
-    form.setData('plan', '');
+    const isLatest = beginPlans();
+    form.setData((prev) => ({ ...prev, region, plan: '' }));
     setPlans({});
-    if (region !== '' && providerId > 0) {
-      setPlanLoading(true);
-      try {
-        await fetchPlans(providerId, region);
-      } finally {
-        setPlanLoading(false);
-      }
+    setPlanLoading(false);
+    if (region === '' || providerId <= 0) return;
+
+    setPlanLoading(true);
+    try {
+      const res = await axios.get(`/settings/server-providers/${providerId}/regions/${encodeURIComponent(region)}/plans`);
+      if (isLatest()) setPlans(res.data || {});
+    } catch (error) {
+      if (isLatest()) toast.error(requestErrorMessage(error, 'Could not fetch plans'));
+    } finally {
+      if (isLatest()) setPlanLoading(false);
     }
   };
 
@@ -435,12 +432,16 @@ export default function CreateServerPage({
   };
 
   const fetchRegions = async (serverProvider: number, providerName?: string) => {
+    const isLatest = beginRegions();
+    const regionIsUntouched = beginPlans();
+    setPlanLoading(false);
     setRegionLoading(true);
     setRegionsError(null);
     try {
       const regionsRes = await axios.get(
         `/settings/server-providers/${serverProvider}/regions`,
       );
+      if (!isLatest()) return;
       const data = regionsRes.data || {};
       if (Object.keys(data).length === 0) {
         setRegions({});
@@ -456,7 +457,7 @@ export default function CreateServerPage({
           if (validLatencies.length > 0) {
             validLatencies.sort((a, b) => a[1] - b[1]);
             const bestRegion = validLatencies[0][0];
-            if (data[bestRegion]) {
+            if (data[bestRegion] && isLatest() && regionIsUntouched()) {
               await selectRegion(bestRegion, serverProvider);
             }
           }
@@ -465,12 +466,13 @@ export default function CreateServerPage({
         }
       }
     } catch (error) {
+      if (!isLatest()) return;
       const msg = requestErrorMessage(error, 'Could not fetch regions from provider');
       setRegions({});
       setRegionsError(msg);
       toast.error(msg);
     } finally {
-      setRegionLoading(false);
+      if (isLatest()) setRegionLoading(false);
     }
   };
 

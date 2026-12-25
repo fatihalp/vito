@@ -128,17 +128,9 @@ class MonitoringController extends Controller
     {
         $this->authorize('update', $server);
 
-        $request->validate([
-            'pid' => ['required', 'integer', 'min:2'],
-        ]);
+        $pid = app(KillProcess::class)->handle($server, $request->only(['pid', 'user']));
 
-        $success = app(KillProcess::class)->handle($server, (int) $request->input('pid'));
-
-        if (! $success) {
-            return back()->with('error', 'Failed to terminate process #' . $request->input('pid'));
-        }
-
-        return back()->with('success', 'Process #' . $request->input('pid') . ' terminated successfully.');
+        return back()->with('success', "Process #{$pid} terminated successfully.");
     }
 
     #[Post('/processes/kill-user', name: 'monitoring.processes.kill-user')]
@@ -146,18 +138,9 @@ class MonitoringController extends Controller
     {
         $this->authorize('update', $server);
 
-        $request->validate([
-            'user' => ['required', 'string', 'max:64'],
-        ]);
+        $user = app(KillUserProcesses::class)->handle($server, $request->only('user'));
 
-        $targetUser = $request->input('user');
-        $success = app(KillUserProcesses::class)->handle($server, $targetUser);
-
-        if (! $success) {
-            return back()->with('error', 'Failed to terminate processes for user: ' . $targetUser);
-        }
-
-        return back()->with('success', 'All processes for user "' . $targetUser . '" terminated.');
+        return back()->with('success', "All processes for user \"{$user}\" terminated.");
     }
 
     #[Get('/information', name: 'monitoring.information')]
@@ -209,14 +192,7 @@ class MonitoringController extends Controller
     {
         $this->authorize('update', $server);
 
-        $logs = app(GetLogRotationData::class)->handle($server);
-        $clearServiceLog = app(ClearServiceLog::class);
-
-        foreach ($logs as $log) {
-            if ($log['clearable'] ?? false) {
-                $clearServiceLog->run($server, ['key' => $log['key']]);
-            }
-        }
+        app(ClearServiceLog::class)->clearAll($server);
 
         return back()->with('success', 'All clearable log files cleared successfully.');
     }

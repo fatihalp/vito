@@ -32,11 +32,7 @@ class ActivateServerSslJob implements ShouldQueue
 
             $pkPath = $this->ssl->csr_data['pk_path'];
 
-            $ssh->write($basePath.'/cert.pem', $this->ssl->certificate, 'root');
-
-            if ($this->ssl->ca) {
-                $ssh->write($basePath.'/ca.pem', $this->ssl->ca, 'root');
-            }
+            $ssh->write($basePath.'/cert.pem', $this->ssl->certificateChain(), 'root');
 
             $result = $ssh->exec(view('ssh.ssl.activate-ssl', [
                 'passphrase' => $this->ssl->csr_passphrase,
@@ -50,7 +46,6 @@ class ActivateServerSslJob implements ShouldQueue
 
             $this->ssl->certificate_path = $basePath.'/cert.pem';
             $this->ssl->pk_path = $pkPath;
-            $this->ssl->ca_path = $this->ssl->ca ? $basePath.'/ca.pem' : null;
             $this->ssl->type = 'custom';
             $this->ssl->status = SslStatus::CREATED;
             $this->ssl->save();

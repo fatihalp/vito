@@ -37,7 +37,7 @@ class RunBackup
 
         $file = new BackupFile([
             'backup_id' => $backup->id,
-            'name' => Str::of($backupName)->slug().'-'.now()->format('YmdHis'),
+            'name' => Str::of($backupName)->slug().'-'.now()->format('YmdHis').'-'.$backup->id,
             'status' => BackupFileStatus::CREATING,
             'type' => $backup->type === BackupType::PGBACKREST ? ($pgBackRestType ?? 'incr') : null,
         ]);

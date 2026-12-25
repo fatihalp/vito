@@ -125,10 +125,10 @@ export default function HetznerRegionSelect({
                     }}
                   >
                     <TableCell>
-                      <div className="grid gap-1">
+                      <button type="button" className="grid cursor-pointer gap-1 text-left" aria-pressed={selected}>
                         <span className="font-medium">{region.code}</span>
                         <span className="text-muted-foreground text-xs">{region.value}</span>
-                      </div>
+                      </button>
                     </TableCell>
                     <TableCell>
                       {region.city}, {region.country}

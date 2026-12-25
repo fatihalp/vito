@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQueryState } from '@/hooks/use-query-state';
-import { ChevronRightIcon, FileTextIcon, ListIcon, LoaderCircleIcon, SearchIcon } from 'lucide-react';
+import { ChevronRightIcon, FileTextIcon, ListIcon, SearchIcon } from 'lucide-react';
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -77,10 +78,11 @@ export default function ServiceLogViewer({ content, isLoading, error, hasSelecti
         </div>
       )}
       {error && <div className="bg-destructive/5 text-destructive border-b p-4 text-sm" role="alert">{error}</div>}
-      {!hasSelection || (!content && isLoading) || !entries.length ? (
+      {hasSelection && isLoading && !content ? (
+        <LinesSkeleton label="Loading log" lines={10} className="min-h-80 p-4" />
+      ) : !hasSelection || !entries.length ? (
         <div className="text-muted-foreground flex min-h-80 items-center justify-center gap-2 p-6 text-center text-sm" role="status">
-          {isLoading && <LoaderCircleIcon className="size-4 animate-spin" />}
-          {!hasSelection ? "Choose a service and log to get started." : isLoading ? "Loading log…" : error ? "Refresh to try again." : "This log is empty."}
+          {!hasSelection ? "Choose a service and log to get started." : error ? "Refresh to try again." : "This log is empty."}
         </div>
       ) : (
         <ScrollArea className="h-[65vh] min-h-80 w-full">

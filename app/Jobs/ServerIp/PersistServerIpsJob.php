@@ -105,7 +105,8 @@ class PersistServerIpsJob implements ShouldQueue
             }
 
             $this->server->ipAddresses()
-                ->where('status', IpAddressStatus::CONFIGURING)
+                ->where('is_managed', true)
+                ->whereIn('status', [IpAddressStatus::CONFIGURING, IpAddressStatus::FAILED])
                 ->update(['status' => IpAddressStatus::CONFIGURED]);
         });
 

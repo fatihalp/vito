@@ -64,7 +64,9 @@ export default function WorkerLogsDialog({ open, onOpenChange, serverId, workerI
         </DialogHeader>
 
         {activeTab === 'output' ? (
-          <LogOutput>{query.isLoading ? "Loading..." : (query.data?.logs || "No log output available.")}</LogOutput>
+          <LogOutput isLoading={query.isLoading} error={query.isError ? 'Failed to load worker logs.' : null}>
+            {query.data?.logs || 'No log output available.'}
+          </LogOutput>
         ) : (
           <div className="max-h-[500px] min-h-[300px] overflow-y-auto flex flex-col gap-2 p-1">
             {historyList.length === 0 ? (

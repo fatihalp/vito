@@ -19,7 +19,9 @@ class RestartSiteWorkers
     public function restart(Site $site, ?ServerLog $log = null): void
     {
         $processManager = $site->server->processManager();
-        $workers = $site->loadMissing('workers.site')->workers;
+        $workers = $site->loadMissing('workers.site')->workers
+            ->where('server_id', $site->server_id)
+            ->whereNotIn('status', [WorkerStatus::CREATING, WorkerStatus::DELETING]);
 
         if ($processManager === null || $workers->isEmpty()) {
             return;

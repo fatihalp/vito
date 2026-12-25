@@ -41,7 +41,6 @@ const PgBackRestRestore = lazy(() => import('@/pages/backups/components/pgbackre
 const RestoreToServer = lazy(() => import('@/pages/backups/components/restore-to-server'));
 const BackupLogsDialog = lazy(() => import('@/pages/backups/components/backup-logs-dialog'));
 const SiteFeatureAction = lazy(() => import('@/pages/site-features/components/feature-action'));
-const ServerFeatureAction = lazy(() => import('@/pages/server-features/components/feature-action'));
 const Fail2banForm = lazy(() => import('@/pages/security/components/fail2ban-form'));
 const PhpSettingsDialog = lazy(() => import('@/pages/site-settings/components/php-settings-dialog'));
 const CreateNetwork = lazy(() => import('@/pages/networks/components/create-network'));
@@ -112,7 +111,6 @@ export const dialogs = {
   databaseReplicaPromote: PromoteDatabaseReplica,
   databaseUpgradeCreate: CreateDatabaseUpgrade,
   siteFeatureAction: SiteFeatureAction,
-  serverFeatureAction: ServerFeatureAction,
   fail2banForm: Fail2banForm,
   phpSettings: PhpSettingsDialog,
   networkCreate: CreateNetwork,

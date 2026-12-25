@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLatestRequest } from '@/hooks/use-latest-request';
 import { Input } from '@/components/ui/input';
 import { Combobox } from '@/components/ui/combobox';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ interface SelectBranchProps {
 
 export default function SelectBranch({ sourceControlId, repository, value, onValueChange, placeholder = 'Enter branch' }: SelectBranchProps) {
   const [branches, setBranches] = useState<string[]>([]);
+  const beginRequest = useLatestRequest();
   const [gettingBranches, setGettingBranches] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
 
@@ -23,8 +25,10 @@ export default function SelectBranch({ sourceControlId, repository, value, onVal
   };
 
   const fetchBranches = async (useCache: boolean = true) => {
+    const isLatest = beginRequest();
     setBranches([]);
     setError(undefined);
+    setGettingBranches(false);
 
     if (!sourceControlId || !repository) {
       return;
@@ -39,6 +43,7 @@ export default function SelectBranch({ sourceControlId, repository, value, onVal
         { headers: { Accept: 'application/json' } },
       );
       const data = await response.json();
+      if (!isLatest()) return;
 
       if (!response.ok) {
         throw new Error(data?.message || 'Failed to fetch branches.');
@@ -52,10 +57,11 @@ export default function SelectBranch({ sourceControlId, repository, value, onVal
         onValueChange('');
       }
     } catch (error) {
+      if (!isLatest()) return;
       setError(error instanceof Error ? error.message : 'Failed to fetch branches.');
       setBranches([]);
     } finally {
-      setGettingBranches(false);
+      if (isLatest()) setGettingBranches(false);
     }
   };
 
@@ -84,7 +90,7 @@ export default function SelectBranch({ sourceControlId, repository, value, onVal
             onValueChange={onValueChange}
           />
         )}
-        <Button variant="outline" type="button" disabled={gettingBranches || !sourceControlId || !repository} onClick={refresh}>
+        <Button variant="outline" type="button" disabled={gettingBranches || !sourceControlId || !repository} onClick={refresh} aria-label="Refresh branches">
           <RefreshCw className={gettingBranches ? 'animate-spin' : ''} />
         </Button>
       </div>

@@ -44,17 +44,12 @@ class ServerController extends Controller
 
         $result = app(GetAccessibleServers::class)->get(user(), $request->input());
 
-        $serverProviders = $result['scope'] === 'all'
-            ? ServerProvider::query()->whereIn('project_id', user()->allProjects()->pluck('id'))->get()
-            : ServerProvider::getByProjectId((int) $result['scope'], user())->get();
-
         return Inertia::render('servers/index', [
             'servers' => ServerTable::make(app(CheckPhpVersions::class)->filter(clone $result['query'], $request->input()))
                 ->withGrouping($result['groupBy'])
                 ->withScope($result['scope'])
                 ->simplePaginate(),
             'public_key' => GetBootstrap::publicKeyCommand(),
-            'server_providers' => ServerProviderResource::collection($serverProviders),
             'serverScope' => $result['scope'],
             'groupBy' => $result['groupBy'],
             'phpStatus' => $request->input('php_status', 'all'),

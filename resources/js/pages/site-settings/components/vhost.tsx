@@ -6,6 +6,7 @@ import { Editor, useMonaco } from '@/components/ui/code-editor';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import QueryError from '@/components/query-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { EyeIcon, LoaderCircleIcon, RotateCcwIcon } from 'lucide-react';
@@ -33,6 +34,7 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (!isEditable) return;
     form.put(`/servers/${site.server_id}/sites/${site.id}/settings/vhost-template`, {
       onSuccess: () => {
         handleOpenChange(false);
@@ -87,8 +89,11 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
     },
     retry: false,
     enabled: open,
+    gcTime: 0,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
+  const isEditable = query.isSuccess && !query.isFetching;
 
   const monaco = useMonaco();
 
@@ -107,7 +112,7 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
           <SheetDescription className="sr-only">Edit the Mustache template used to generate the vhost config.</SheetDescription>
         </SheetHeader>
         <Form id="update-vhost-form" className="h-full" onSubmit={submit}>
-          {query.isSuccess ? (
+          {isEditable ? (
             <Editor
               defaultLanguage="nginx"
               value={form.data.template}
@@ -117,6 +122,8 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
                 fontSize: 15,
               }}
             />
+          ) : query.isError && !query.isFetching ? (
+            <QueryError message="Failed to load the webserver template." onRetry={() => void query.refetch()} />
           ) : (
             <Skeleton className="h-full w-full rounded-none" />
           )}
@@ -136,12 +143,12 @@ export default function VHost({ site, children }: { site: Site; children: ReactN
               Reset
             </Button>
             <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={previewTemplate} disabled={previewing || query.isLoading}>
+              <Button variant="outline" onClick={previewTemplate} disabled={previewing || !isEditable}>
                 {previewing ? <LoaderCircleIcon className="animate-spin" /> : <EyeIcon />}
                 Preview
               </Button>
-              <Button form="update-vhost-form" disabled={form.processing || query.isLoading} onClick={submit}>
-                {(form.processing || query.isLoading) && <LoaderCircleIcon className="animate-spin" />}
+              <Button form="update-vhost-form" disabled={form.processing || !isEditable} onClick={submit}>
+                {form.processing && <LoaderCircleIcon className="animate-spin" />}
                 Save
               </Button>
               <SheetClose asChild>

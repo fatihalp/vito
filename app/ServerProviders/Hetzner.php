@@ -6,8 +6,6 @@ use App\DTOs\PrivateNetworkDTO;
 use App\DTOs\PrivateNetworkMemberDTO;
 use App\Exceptions\CouldNotConnectToProvider;
 use App\Exceptions\ServerProviderError;
-use App\Facades\Notifier;
-use App\Notifications\FailedToDeleteServerFromProvider;
 use App\Support\Cidr;
 use Carbon\Carbon;
 use Exception;
@@ -431,8 +429,8 @@ class Hetzner extends AbstractProvider implements AttachesPrivateNetworks
             $delete = Http::withToken($this->server->serverProvider->credentials['token'])
                 ->delete($this->apiUrl.'/servers/'.$this->server->provider_data['hetzner_id']);
 
-            if (! $delete->successful()) {
-                Notifier::send($this->server, new FailedToDeleteServerFromProvider($this->server));
+            if (! $delete->successful() && ! $delete->notFound()) {
+                $this->providerError($delete);
             }
         }
 

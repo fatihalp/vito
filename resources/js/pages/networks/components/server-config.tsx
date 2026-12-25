@@ -1,7 +1,8 @@
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
+import { TriangleAlertIcon } from 'lucide-react';
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import axios from 'axios';
 
@@ -46,12 +47,7 @@ export default function ServerConfigDialog({
         </DialogHeader>
 
         <div className="max-h-[65vh] space-y-6 overflow-y-auto p-4">
-          {!data && !error && (
-            <div className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
-              <LoaderCircleIcon className="size-4 animate-spin" />
-              Loading…
-            </div>
-          )}
+          {!data && !error && <LinesSkeleton label="Loading configuration" className="py-2" />}
 
           {error && (
             <Alert variant="destructive">

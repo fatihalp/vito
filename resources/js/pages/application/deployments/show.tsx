@@ -183,15 +183,14 @@ export default function DeploymentShow() {
               </div>
             </div>
 
-            <LogOutput key={`${deployment.id}-${displayedIndex}`} className="h-full min-h-0 w-full flex-1 rounded-none border-0 p-4">
-              {isLoading && 'Loading deployment output...'}
-              {error && <span className="text-destructive">{error}</span>}
-              {!deployment.log && (
+            <LogOutput key={`${deployment.id}-${displayedIndex}`} className="h-full min-h-0 w-full flex-1 rounded-none border-0 p-4" isLoading={isLoading} error={error}>
+              {deployment.log ? (
+                selectedOutput || (deploying ? 'Waiting for output...' : 'No output was recorded.')
+              ) : (
                 <span className="text-muted-foreground flex items-center gap-2">
                   <TerminalIcon className="size-4" /> No deployment output was recorded.
                 </span>
               )}
-              {!isLoading && !error && deployment.log && (selectedOutput || (deploying ? 'Waiting for output...' : 'No output was recorded.'))}
             </LogOutput>
           </Card>
         </div>

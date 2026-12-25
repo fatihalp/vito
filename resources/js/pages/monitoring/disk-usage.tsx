@@ -513,9 +513,9 @@ export default function DiskUsage() {
                             <TooltipProvider delayDuration={200}>
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <span className="font-mono text-xs font-medium text-foreground truncate group-hover:underline block cursor-pointer">
+                                  <button type="button" className="font-mono text-xs font-medium text-foreground truncate group-hover:underline block cursor-pointer text-left">
                                     {folder.name}/
-                                  </span>
+                                  </button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top" className="max-w-md break-all font-mono text-xs">
                                   {folder.path}
@@ -524,7 +524,7 @@ export default function DiskUsage() {
                             </TooltipProvider>
                             <button
                               type="button"
-                              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded text-muted-foreground/50 hover:text-foreground cursor-pointer ml-auto shrink-0"
+                              className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity p-1 rounded text-muted-foreground/50 hover:text-foreground cursor-pointer ml-auto shrink-0"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleCopy(folder.path);
@@ -644,7 +644,7 @@ export default function DiskUsage() {
                             </div>
                             <button
                               type="button"
-                              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded text-muted-foreground/50 hover:text-foreground cursor-pointer ml-auto shrink-0 self-center"
+                              className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity p-1 rounded text-muted-foreground/50 hover:text-foreground cursor-pointer ml-auto shrink-0 self-center"
                               onClick={() => handleCopy(file.path)}
                               aria-label={'Copy'}
                             >

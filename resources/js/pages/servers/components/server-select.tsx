@@ -1,13 +1,12 @@
-import { withQuery } from '@/lib/url';
+import PaginatedSearchList from '@/components/paginated-search-list';
+import { usePaginatedSearch } from '@/hooks/use-paginated-search';
 import { type Server } from '@/types/server';
-import { useState, useEffect, useRef, type ReactNode } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, ChevronsUpDownIcon, SettingsIcon } from 'lucide-react';
-import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
-import axios from 'axios';
 import { Link, usePage } from '@inertiajs/react';
 import { type SharedData } from '@/types';
 import { Badge } from '@/components/ui/badge';
@@ -49,110 +48,36 @@ export default function ServerSelect({
   excludeSelf = false,
 }: ServerSelectProps) {
   const page = usePage<SharedData>();
-  const [internalOpen, setInternalOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selected, setSelected] = useState<string>(value);
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-
-  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
-  const setOpen = controlledOnOpenChange || setInternalOpen;
+  const [picked, setPicked] = useState<Server>();
 
   useEffect(() => {
     setSelected(value);
   }, [value]);
 
-  
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setDebouncedQuery(query);
-    }, 300);
-
-    return () => clearTimeout(timeoutId);
-  }, [query]);
-
   const activeProjectId = projectId ?? page.props.server?.project_id ?? page.props.auth.currentProject?.id;
 
-  const { data, isFetching, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery<Server[]>({
-    queryKey: ['servers', activeProjectId, debouncedQuery, excludeSelf],
-    queryFn: async ({ pageParam = 1 }) => {
-      const response = await axios.get(
-        withQuery("/servers/json", {
-          project_id: activeProjectId,
-          query: debouncedQuery || '',
-          page: pageParam,
-          exclude_self: excludeSelf ? 1 : undefined,
-        }),
-      );
-      return response.data;
-    },
-    enabled: open || prefetch === true,
-    staleTime: Infinity,
-    gcTime: 1000 * 60 * 5,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    initialPageParam: 1,
-    getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage || !Array.isArray(lastPage)) {
-        return undefined;
-      }
-      return lastPage.length === 10 ? allPages.length + 1 : undefined;
-    },
+  const { items, query, setQuery, open, handleOpenChange, ...pagination } = usePaginatedSearch<Server>({
+    queryKey: ['servers', activeProjectId, excludeSelf],
+    url: '/servers/json',
+    params: { project_id: activeProjectId, exclude_self: excludeSelf ? 1 : undefined },
+    prefetch,
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
   });
 
-  const servers = (data?.pages.flat() ?? []).filter((s) => !excludeSelf || !s.is_self);
+  const servers = items.filter((s) => !excludeSelf || !s.is_self);
   const projectNames = new Map((page.props.auth.user.projects ?? []).map((project) => [project.id, project.name]));
   const showProjectName = (server: Server) =>
     activeProjectId === 'all' && (page.props.auth.projectScope === 'all' || server.project_id !== page.props.auth.currentProject?.id);
 
-  useEffect(() => {
-    if (!open || !hasNextPage) return;
-
-    let observer: IntersectionObserver | null = null;
-    const timeoutId = setTimeout(() => {
-      if (!loadMoreRef.current) return;
-
-      observer = new IntersectionObserver(
-        (entries) => {
-          const [entry] = entries;
-          if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
-            fetchNextPage();
-          }
-        },
-        { threshold: 0.1 },
-      );
-
-      observer.observe(loadMoreRef.current);
-    }, 100);
-
-    return () => {
-      clearTimeout(timeoutId);
-      if (observer) {
-        observer.disconnect();
-      }
-    };
-  }, [open, hasNextPage, isFetchingNextPage, fetchNextPage, debouncedQuery, servers.length]);
-
-  const handleOpenChange = (isOpen: boolean) => {
-    setOpen(isOpen);
-    if (isOpen) {
-      void refetch();
-    }
-    if (!isOpen) {
-      const commandList = document.querySelector('[data-slot="command-list"]');
-      if (commandList instanceof HTMLElement) {
-        commandList.scrollTop = 0;
-      }
-      setQuery('');
-    }
-  };
-
-  const selectedServer = servers.find((server) => String(server.id) === selected);
+  const selectedServer = [...servers, ...(picked ? [picked] : [])].find((server) => String(server.id) === selected);
 
   const handleSelect = (server: Server, currentValue: string) => {
     const newSelected = currentValue === selected ? '' : currentValue;
     setSelected(newSelected);
-    setOpen(false);
+    setPicked(server);
+    handleOpenChange(false);
 
     
     if (onValueChangeAdvanced) {
@@ -177,61 +102,46 @@ export default function ServerSelect({
           <CommandInput placeholder="Search server..." value={query} onValueChange={setQuery} />
           <CommandList data-slot="command-list" className="min-h-0 flex-1 overflow-y-auto" onWheel={(e) => e.stopPropagation()}>
             {header && <div className="border-b">{header}</div>}
-            {servers.length === 0 ? (
-              <div className="text-muted-foreground py-6 text-center text-sm">
-                {isFetching ? "Searching..." : query === '' ? "Start typing to search servers" : "No servers found."}
-              </div>
-            ) : (
-              <CommandGroup>
-                {servers.map((server: Server) => {
-                  const serverValue = String(server.id);
-                  return (
-                    <CommandItem
-                      key={`server-select-${server.id}`}
-                      value={serverValue}
-                      onSelect={() => handleSelect(server, serverValue)}
-                      className="group flex items-center justify-between gap-2 cursor-pointer"
-                    >
-                      <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <span className="truncate">
-                          {server.name}
-                          {showIp && ` (${server.ip})`}
-                        </span>
-                        {showProjectName(server) && (
-                          <Badge variant="outline" className="text-muted-foreground h-4 shrink-0 px-1.5 py-0 text-[10px] font-normal">
-                            {projectNames.get(server.project_id)}
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <Link
-                          href={`/servers/${server.id}/settings`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpen(false);
-                          }}
-                          className="text-muted-foreground hover:text-foreground hover:bg-accent/80 p-1 rounded-sm transition-colors"
-                          title={`${server.name} settings`}
-                          aria-label={`${server.name} settings`}
-                        >
-                          <SettingsIcon className="size-3.5" />
-                        </Link>
-                        <CheckIcon className={cn('size-4', selected === serverValue ? 'opacity-100' : 'opacity-0')} />
-                      </div>
-                    </CommandItem>
-                  );
-                })}
-                {hasNextPage && (
-                  <div ref={loadMoreRef} className="flex justify-center py-2">
-                    {isFetchingNextPage ? (
-                      <span className="text-muted-foreground text-xs">Loading more...</span>
-                    ) : (
-                      <span className="text-muted-foreground text-xs">Scroll for more</span>
-                    )}
-                  </div>
-                )}
-              </CommandGroup>
-            )}
+            <PaginatedSearchList label="servers" isEmpty={servers.length === 0} {...pagination}>
+              {servers.map((server: Server) => {
+                const serverValue = String(server.id);
+                return (
+                  <CommandItem
+                    key={`server-select-${server.id}`}
+                    value={serverValue}
+                    onSelect={() => handleSelect(server, serverValue)}
+                    className="group flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="truncate">
+                        {server.name}
+                        {showIp && ` (${server.ip})`}
+                      </span>
+                      {showProjectName(server) && (
+                        <Badge variant="outline" className="text-muted-foreground h-4 shrink-0 px-1.5 py-0 text-[10px] font-normal">
+                          {projectNames.get(server.project_id)}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Link
+                        href={`/servers/${server.id}/settings`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpenChange(false);
+                        }}
+                        className="text-muted-foreground hover:text-foreground hover:bg-accent/80 p-1 rounded-sm transition-colors"
+                        title={`${server.name} settings`}
+                        aria-label={`${server.name} settings`}
+                      >
+                        <SettingsIcon className="size-3.5" />
+                      </Link>
+                      <CheckIcon className={cn('size-4', selected === serverValue ? 'opacity-100' : 'opacity-0')} />
+                    </div>
+                  </CommandItem>
+                );
+              })}
+            </PaginatedSearchList>
           </CommandList>
           {footer && <div className="shrink-0 border-t">{footer}</div>}
         </Command>

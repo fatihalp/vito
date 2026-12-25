@@ -6,9 +6,8 @@ use App\DTOs\PrivateNetworkDTO;
 use App\DTOs\PrivateNetworkMemberDTO;
 use App\Enums\OperatingSystem;
 use App\Exceptions\CouldNotConnectToProvider;
-use App\Facades\Notifier;
-use App\Notifications\FailedToDeleteServerFromProvider;
 use Aws\Ec2\Ec2Client;
+use Aws\Ec2\Exception\Ec2Exception;
 use Exception;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -410,8 +409,10 @@ class AWS extends AbstractProvider implements ProvidesPrivateNetworks
                 $this->ec2Client->terminateInstances([
                     'InstanceIds' => [$this->server->provider_data['instance_id']],
                 ]);
-            } catch (Throwable) {
-                Notifier::send($this->server, new FailedToDeleteServerFromProvider($this->server));
+            } catch (Ec2Exception $e) {
+                if ($e->getAwsErrorCode() !== 'InvalidInstanceID.NotFound') {
+                    throw $e;
+                }
             }
         }
     }

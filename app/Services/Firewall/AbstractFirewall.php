@@ -9,35 +9,13 @@ abstract class AbstractFirewall extends AbstractService implements Firewall
 {
     protected function createBasicFirewallRules(): void
     {
-        $this->service->server->firewallRules()->createMany([
-            [
-                'type' => 'allow',
-                'name' => 'SSH',
-                'protocol' => 'tcp',
-                'port' => $this->service->server->port ?? 22,
-                'source' => null,
-                'mask' => null,
-                'status' => FirewallRuleStatus::READY,
-            ],
-            [
-                'type' => 'allow',
-                'name' => 'HTTP',
-                'protocol' => 'tcp',
-                'port' => '80',
-                'source' => null,
-                'mask' => null,
-                'status' => FirewallRuleStatus::READY,
-            ],
-            [
-                'type' => 'allow',
-                'name' => 'HTTPS',
-                'protocol' => 'tcp',
-                'port' => '443',
-                'source' => null,
-                'mask' => null,
-                'status' => FirewallRuleStatus::READY,
-            ],
-        ]);
-        info('rules created');
+        $ports = ['SSH' => $this->service->server->port ?? 22, 'HTTP' => 80, 'HTTPS' => 443];
+
+        foreach ($ports as $name => $port) {
+            $this->service->server->firewallRules()->firstOrCreate(
+                ['type' => 'allow', 'protocol' => 'tcp', 'port' => (string) $port, 'source' => null],
+                ['name' => $name, 'mask' => null, 'status' => FirewallRuleStatus::READY],
+            );
+        }
     }
 }

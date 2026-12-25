@@ -1,3 +1,4 @@
+import { TableSkeleton } from '@/components/table-skeleton';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import axios from 'axios';
@@ -123,10 +124,10 @@ export default function EnvSearch() {
         )}
 
         {searching && results === null && (
-          <p className="text-muted-foreground flex items-center gap-2 text-sm">
-            <LoaderCircleIcon className="size-3.5 animate-spin" />
-            Scanning server .env files. This may take a moment...
-          </p>
+          <div className="flex flex-col gap-3">
+            <p role="status" className="text-muted-foreground text-sm">Scanning server .env files. This may take a moment...</p>
+            <TableSkeleton cells={3} rows={5} />
+          </div>
         )}
 
         {results !== null && (

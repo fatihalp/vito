@@ -5,6 +5,7 @@ namespace App\Services\Webserver;
 use App\Actions\Site\EnsureSiteVerificationKey;
 use App\Actions\Webserver\GenerateNginxConfig;
 use App\DTOs\ServiceLog;
+use App\Exceptions\SSHCommandError;
 use App\Exceptions\SSLCreationException;
 use App\Models\Site;
 use App\Models\Ssl;
@@ -157,13 +158,11 @@ class Nginx extends AbstractService implements HasLogs
             $vhost = $this->generateVhost($site);
         }
 
-        $this->service->server->ssh()->write(
-            '/etc/nginx/sites-available/'.$site->domain,
-            $vhost,
-            'root'
-        );
+        $result = $this->replaceVHost($site, $vhost);
 
-        $this->service->server->systemd()->reload('nginx');
+        if ($result['status'] !== self::CONFIG_ACCEPTED) {
+            throw new SSHCommandError('Nginx rejected the configuration, so the previous vhost was restored: '.$result['output']);
+        }
     }
 
     
@@ -176,7 +175,7 @@ class Nginx extends AbstractService implements HasLogs
         );
     }
 
-    public function replaceVHost(Site $site, string $vhost, string $currentHash): array
+    public function replaceVHost(Site $site, string $vhost, ?string $currentHash = null): array
     {
         $stagedPath = '/etc/nginx/.vito-vhost-'.$site->id;
 
@@ -227,18 +226,6 @@ class Nginx extends AbstractService implements HasLogs
             'name' => $ssl->id,
             'domains' => $domains,
         ]);
-        if ($ssl->type == 'custom') {
-            $ssl->certificate_path = '/etc/ssl/'.$ssl->id.'/cert.pem';
-            $ssl->pk_path = '/etc/ssl/'.$ssl->id.'/privkey.pem';
-            $ssl->save();
-            $command = view('ssh.services.webserver.nginx.create-custom-ssl', [
-                'path' => dirname($ssl->certificate_path),
-                'certificate' => $ssl->certificate,
-                'pk' => $ssl->pk,
-                'certificatePath' => $ssl->certificate_path,
-                'pkPath' => $ssl->pk_path,
-            ]);
-        }
         $result = $this->service->server->ssh()->setLog($ssl->log)->exec(
             $command,
             'create-ssl',
@@ -247,20 +234,6 @@ class Nginx extends AbstractService implements HasLogs
         if (! $ssl->validateSetup($result)) {
             throw new SSLCreationException;
         }
-    }
-
-    
-    public function removeSSL(Ssl $ssl): void
-    {
-        if ($ssl->certificate_path) {
-            $this->service->server->ssh()->exec(
-                'sudo rm -rf '.dirname($ssl->certificate_path),
-                'remove-ssl',
-                $ssl->site_id
-            );
-        }
-
-        $this->updateVHost($ssl->site);
     }
 
     

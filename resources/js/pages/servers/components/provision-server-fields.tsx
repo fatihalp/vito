@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { useLatestRequest } from '@/hooks/use-latest-request';
 import { FormField } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -65,6 +66,8 @@ export default function ProvisionServerFields({
   const [providers, setProviders] = useState<ServerProvider[]>([]);
   const [regions, setRegions] = useState<Record<string, string>>({});
   const [plans, setPlans] = useState<Record<string, Plan>>({});
+  const beginRegions = useLatestRequest();
+  const beginPlans = useLatestRequest();
   const selected = plans[data.plan] ? fit(plans[data.plan], requirements) : null;
 
   useEffect(() => {
@@ -79,26 +82,29 @@ export default function ProvisionServerFields({
   }, [onFitChange, selected?.blocked, selected?.warnings.join(',')]);
 
   const selectProvider = (id: string) => {
+    const isLatest = beginRegions();
+    beginPlans();
     setData({ server_provider: id, region: '', plan: '' });
     setRegions({});
     setPlans({});
     axios
       .get<Record<string, string>>(`/settings/server-providers/${encodeURIComponent(String(id))}/regions`)
-      .then((response) => setRegions(response.data))
-      .catch(() => setRegions({}));
+      .then((response) => isLatest() && setRegions(response.data))
+      .catch(() => isLatest() && setRegions({}));
   };
 
   const selectRegion = (region: string) => {
+    const isLatest = beginPlans();
     setData({ region, plan: '' });
     setPlans({});
     axios
       .get<Record<string, Plan | string>>(`/settings/server-providers/${encodeURIComponent(String(data.server_provider))}/regions/${encodeURIComponent(String(region))}/plans`)
       .then((response) =>
-        setPlans(
+        isLatest() && setPlans(
           Object.fromEntries(Object.entries(response.data).map(([name, plan]) => [name, typeof plan === 'string' ? { label: plan, available: true } : plan])),
         ),
       )
-      .catch(() => setPlans({}));
+      .catch(() => isLatest() && setPlans({}));
   };
 
   return (

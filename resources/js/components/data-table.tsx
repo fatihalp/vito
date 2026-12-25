@@ -20,7 +20,6 @@ interface DataTableProps<TData, TValue> {
   modal?: boolean;
   onPageChange?: (page: number) => void;
   isFetching?: boolean;
-  isLoading?: boolean;
   searchable?: boolean;
   responsive?: boolean;
   sortable?: boolean;
@@ -35,7 +34,6 @@ export function DataTable<TData, TValue>({
   modal,
   onPageChange,
   isFetching,
-  isLoading,
   searchable,
   responsive,
   sortable = true,
@@ -221,12 +219,7 @@ export function DataTable<TData, TValue>({
         )}
       </div>
       <div className={cn('relative w-full overflow-hidden rounded-xl border bg-card shadow-xs', className, extraClasses)}>
-        {isLoading && (
-          <div className="absolute top-0 right-0 left-0 h-[2px] overflow-hidden">
-            <div className="animate-loading-bar bg-primary absolute inset-0 w-full" />
-          </div>
-        )}
-        <Table aria-busy={isLoading || isFetching} className={cn(responsive && 'responsive-table')}>
+        <Table aria-busy={isFetching} className={cn(responsive && 'responsive-table')}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

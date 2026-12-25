@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { Service } from '@/types/service';
 import { FormEvent } from 'react';
 import { useForm } from '@inertiajs/react';
@@ -72,7 +73,7 @@ export default function PhpExtensionsDialog({
             <FormField>
               <Label>Installed extensions</Label>
               {query.isPending ? (
-                <p role="status" className="text-sm text-muted-foreground">Loading installed extensions…</p>
+                <LinesSkeleton label="Loading installed extensions" lines={2} />
               ) : query.isError ? (
                 <div role="alert" className="flex items-center gap-2">
                   <p className="text-sm text-destructive">Could not load installed extensions.</p>

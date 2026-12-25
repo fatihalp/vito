@@ -72,12 +72,7 @@ abstract class AbstractDatabase extends AbstractService implements Database
         app(SyncDatabases::class)->sync($this->service->server);
     }
 
-    protected function installScript(): View
-    {
-        $version = str_replace('.', '', $this->service->version);
-
-        return view($this->getScriptView('install-'.$version));
-    }
+    abstract protected function installScript(): View;
 
     public function deletionRules(): array
     {
@@ -144,42 +139,6 @@ abstract class AbstractDatabase extends AbstractService implements Database
         );
     }
 
-    
-    public function link(string $username, string $host, array $databases, string $permission = 'admin'): void
-    {
-        $ssh = $this->service->server->ssh();
-        $version = $this->service->version;
-
-        foreach ($databases as $database) {
-            $ssh->exec(
-                view($this->getScriptView('link'), [
-                    'username' => $username,
-                    'host' => $host,
-                    'database' => $database,
-                    'version' => $version,
-                    'permission' => $permission,
-                ]),
-                'link-user-to-database'
-            );
-        }
-    }
-
-    
-    public function unlink(string $username, string $host): void
-    {
-        $version = $this->service->version;
-
-        $this->service->server->ssh()->exec(
-            view($this->getScriptView('unlink'), [
-                'username' => $username,
-                'host' => $host,
-                'version' => $version,
-            ]),
-            'unlink-user-from-databases'
-        );
-    }
-
-    
     public function runBackup(BackupFile $backupFile): void
     {
         $backupFile->database_engine = $this->service->name;

@@ -1,10 +1,10 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 
-export function RecentSitesSkeleton() {
+export function ResourceListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <div className="divide-y">
-      {[...Array(5)].map((_, i) => (
+      {[...Array(rows)].map((_, i) => (
         <div key={i} className="flex items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
             <Skeleton className="size-9 rounded-lg" />

@@ -8,6 +8,7 @@ use App\Models\Server;
 use App\Models\ServerLog;
 use App\Models\Ssl;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class InstallCustomServerSsl
 {
@@ -17,6 +18,12 @@ class InstallCustomServerSsl
         $this->validate($input);
 
         $certData = CertificateParser::parse($input['certificate']);
+
+        if (! openssl_x509_check_private_key($input['certificate'], $input['private_key'])) {
+            throw ValidationException::withMessages([
+                'private_key' => 'The private key does not match the certificate, or it is protected by a passphrase.',
+            ]);
+        }
 
         $server->ssls()
             ->whereNull('site_id')

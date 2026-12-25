@@ -19,19 +19,13 @@ import { Form, FormField, FormFields } from '@/components/ui/form';
 import ConnectDNSProvider from '@/pages/dns-providers/components/connect-dns-provider';
 import axios from 'axios';
 import { DNSProvider } from '@/types/dns-provider';
+import { useProviderDomains } from '@/hooks/use-provider-domains';
 import { errorMessage } from '@/lib/errors';
 import { toast } from 'sonner';
 
-type Domain = {
-  id: string;
-  name: string;
-  status: string;
-};
-
 export default function AddDomain({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [availableDomains, setAvailableDomains] = useState<Domain[]>([]);
-  const [loadingDomains, setLoadingDomains] = useState(false);
+  const { domains: availableDomains, loading: loadingDomains, load: loadDomains, clear: clearDomains } = useProviderDomains({ includeExisting: false });
   const [dnsProviders, setDNSProviders] = useState<DNSProvider[]>([]);
 
   const form = useForm({
@@ -41,34 +35,16 @@ export default function AddDomain({ children }: { children: ReactNode }) {
 
   const connectedProviders = dnsProviders.filter((provider) => provider.connected);
 
-  const fetchDomains = async (providerId: string, routeName: string = 'domains.available') => {
-    if (!providerId) {
-      setAvailableDomains([]);
-      return;
-    }
-
-    setLoadingDomains(true);
-    try {
-      const response = await axios.get(`/domains/${providerId}/${routeName === 'domains.refresh' ? 'refresh' : 'available'}`);
-      setAvailableDomains(response.data || []);
-    } catch (error) {
-      toast.error(errorMessage(error, 'Failed to fetch domains.'));
-      setAvailableDomains([]);
-    } finally {
-      setLoadingDomains(false);
-    }
-  };
-
   const selectProvider = async (providerId: string) => {
     form.setData('dns_provider_id', providerId);
     form.setData('provider_domain_id', '');
     form.clearErrors();
-    fetchDomains(providerId);
+    void loadDomains(providerId);
   };
 
   const refreshDomains = () => {
     form.setData('provider_domain_id', '');
-    fetchDomains(form.data.dns_provider_id, 'domains.refresh');
+    void loadDomains(form.data.dns_provider_id, true);
   };
 
   const fetchProviders = async () => {
@@ -85,7 +61,7 @@ export default function AddDomain({ children }: { children: ReactNode }) {
     form.post("/domains", {
       onSuccess: () => {
         setOpen(false);
-        setAvailableDomains([]);
+        clearDomains();
         form.reset();
       },
     });
@@ -95,8 +71,7 @@ export default function AddDomain({ children }: { children: ReactNode }) {
     if (open) {
       form.setData({ dns_provider_id: '', provider_domain_id: '' });
       form.clearErrors();
-      setAvailableDomains([]);
-      setLoadingDomains(false);
+      clearDomains();
       fetchProviders();
     }
   }, [open]);

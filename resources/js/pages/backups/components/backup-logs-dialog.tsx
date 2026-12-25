@@ -13,7 +13,6 @@ import LogOutput from '@/components/log-output';
 import DateTime from '@/components/date-time';
 import { useLogContent } from '@/hooks/use-log-content';
 import { useSocketListener } from '@/hooks/use-socket-events';
-import { isPendingLog } from '@/lib/log';
 import { cn, humanizeStep } from '@/lib/utils';
 
 type BackupLogsDialogProps = {
@@ -47,16 +46,8 @@ function SelectedLogPane({ log }: { log: ServerLog }) {
           </a>
         </Button>
       </div>
-      <LogOutput className="h-[min(460px,55vh)] rounded-none">
-        <>
-          {(isLoading || isPendingLog(content)) && (
-            <div className="flex h-full min-h-[220px] w-full items-center justify-center py-10">
-              <Loader2Icon className="text-muted-foreground size-6 animate-spin" />
-            </div>
-          )}
-          {error && <div className="text-destructive">Error: {error}</div>}
-          {!isLoading && !isPendingLog(content) && !error && (content || 'No log output yet.')}
-        </>
+      <LogOutput className="h-[min(460px,55vh)] rounded-none" isLoading={isLoading} error={error}>
+        {content || 'No log output yet.'}
       </LogOutput>
     </div>
   );

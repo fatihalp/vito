@@ -47,7 +47,6 @@ class ServerResource extends JsonResource
             'last_update_check' => $this->last_update_check,
             'status_color' => $this->status->getColor(),
             'can_power_manage' => $this->canPowerManage(),
-            'features' => $this->features(),
             'warnings' => $this->getWarnings(),
             'ssh_keys' => $this->sshKeys->map(fn ($key) => [
                 'id' => $key->id,

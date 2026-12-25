@@ -29,18 +29,13 @@ class InstallCustomServerSslJob implements ShouldQueue
             $basePath = '/etc/ssl/vito/'.$this->ssl->id;
 
             $ssh->exec('sudo mkdir -p '.$basePath);
-            $ssh->write($basePath.'/cert.pem', $this->ssl->certificate, 'root');
+            $ssh->write($basePath.'/cert.pem', $this->ssl->certificateChain(), 'root');
             $ssh->write($basePath.'/private.key', $this->ssl->pk, 'root');
-
-            if ($this->ssl->ca) {
-                $ssh->write($basePath.'/ca.pem', $this->ssl->ca, 'root');
-            }
 
             $ssh->exec('sudo chmod 600 '.$basePath.'/private.key');
 
             $this->ssl->certificate_path = $basePath.'/cert.pem';
             $this->ssl->pk_path = $basePath.'/private.key';
-            $this->ssl->ca_path = $this->ssl->ca ? $basePath.'/ca.pem' : null;
             $this->ssl->status = SslStatus::CREATED;
             $this->ssl->save();
 

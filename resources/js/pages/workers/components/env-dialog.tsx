@@ -10,7 +10,8 @@ import RadioCard from '@/components/radio-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertCircleIcon, LoaderCircleIcon, PlusIcon, RefreshCwIcon } from 'lucide-react';
+import QueryError from '@/components/query-error';
+import { AlertCircleIcon, LoaderCircleIcon, PlusIcon } from 'lucide-react';
 import { EnvVariable } from '@/types/env';
 import { generateUniqueKey } from '@/lib/env';
 import { rowId } from '@/lib/utils';
@@ -76,8 +77,11 @@ export default function WorkerEnvDialog({
     },
     retry: false,
     enabled: open,
+    gcTime: 0,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
+  const isEditable = query.isSuccess && !query.isFetching;
 
   const handleVariableChange = (index: number, updatedVariable: EnvVariable) => {
     setVariables((prev) => {
@@ -106,7 +110,7 @@ export default function WorkerEnvDialog({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (choiceMissing || !query.isSuccess) {
+    if (choiceMissing || !isEditable) {
       return;
     }
     form.transform(() => ({
@@ -146,18 +150,9 @@ export default function WorkerEnvDialog({
                 </AlertDescription>
               </Alert>
             )}
-            {query.isError ? (
-              <Alert variant="destructive">
-                <AlertCircleIcon className="size-4" />
-                <AlertDescription className="flex items-center gap-2">
-                  Failed to load the environment variables.
-                  <Button type="button" variant="outline" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
-                    <RefreshCwIcon className={query.isFetching ? 'animate-spin' : ''} />
-                    Retry
-                  </Button>
-                </AlertDescription>
-              </Alert>
-            ) : query.isSuccess ? (
+            {query.isError && !query.isFetching ? (
+              <QueryError message="Failed to load the environment variables." onRetry={() => void query.refetch()} />
+            ) : isEditable ? (
               <div className="space-y-3 py-2">
                 {variables.map((variable, index) => (
                   <EnvVariableRow
@@ -218,7 +213,7 @@ export default function WorkerEnvDialog({
             <SheetClose asChild>
               <Button variant="outline">Cancel</Button>
             </SheetClose>
-            <Button form="worker-env-form" type="submit" disabled={form.processing || !query.isSuccess || hasDuplicates || choiceMissing}>
+            <Button form="worker-env-form" type="submit" disabled={form.processing || !isEditable || hasDuplicates || choiceMissing}>
               {form.processing && <LoaderCircleIcon className="animate-spin" />}
               Save
             </Button>

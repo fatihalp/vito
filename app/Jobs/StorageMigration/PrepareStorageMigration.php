@@ -6,10 +6,12 @@ use App\Actions\Backup\ManagePgBackRest;
 use App\Actions\StorageMigration\BroadcastStorageMigrationUpdate;
 use App\Actions\StorageMigration\ManageStorageMigration;
 use App\Actions\StorageMigration\ManageStorageMigrationDatabase;
+use App\Enums\BackupFileStatus;
 use App\Enums\BackupType;
 use App\Enums\StorageMigrationItemStatus;
 use App\Enums\StorageMigrationStatus;
 use App\Models\Backup;
+use App\Models\BackupFile;
 use App\Models\StorageMigration;
 use App\Models\StorageProvider;
 use App\StorageProviders\S3;
@@ -64,14 +66,19 @@ class PrepareStorageMigration implements ShouldQueue
             }
 
             if (! app(ManageStorageMigrationDatabase::class)->ready($this->storageMigration)) {
-                dispatch(new self($this->storageMigration))
-                    ->onQueue(config('storage-migration.scan_queue'))
-                    ->delay(now()->addSeconds((int) config('storage-migration.scan_wait_delay', 5)));
+                $this->continueLater();
 
                 return;
             }
 
             $backups = $this->matchingBackups();
+
+            if ($this->hasRunningBackup($backups)) {
+                $this->continueLater();
+
+                return;
+            }
+
             $backupFiles = $this->backupFilesByKey($backups);
 
             $this->trackBackupFiles($backupFiles);
@@ -83,6 +90,21 @@ class PrepareStorageMigration implements ShouldQueue
 
             $this->scanSource($backupFiles);
         });
+    }
+
+    private function continueLater(): void
+    {
+        dispatch(new self($this->storageMigration))
+            ->onQueue(config('storage-migration.scan_queue'))
+            ->delay(now()->addSeconds((int) config('storage-migration.scan_wait_delay', 5)));
+    }
+
+    private function hasRunningBackup(Collection $backups): bool
+    {
+        return BackupFile::query()
+            ->whereIn('backup_id', $backups->modelKeys())
+            ->where('status', BackupFileStatus::CREATING)
+            ->exists();
     }
 
     public function failed(Throwable $e): void

@@ -26,6 +26,7 @@ use App\Jobs\DatabaseReplica\CheckDatabaseReplicaJob;
 use App\Jobs\DatabaseReplica\DetachDatabaseReplicaJob;
 use App\Jobs\DatabaseReplica\MonitorDatabaseReplicaSeedJob;
 use App\Jobs\DatabaseReplica\SetupDatabaseReplicaJob;
+use App\Models\Database;
 use App\Models\DatabaseReplica;
 use App\Models\PostgresCluster;
 use App\Models\Server;
@@ -33,6 +34,7 @@ use App\Models\ServerLog;
 use App\Models\ServerProvider;
 use App\Models\User;
 use App\Notifications\DatabaseReplicaFailed;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -440,6 +442,7 @@ class ManageDatabaseReplica
         }
 
         $replicaServer = Server::query()->findOrFail((int) $input['replica_server_id']);
+        Gate::forUser($user)->authorize('create', [Database::class, $replicaServer]);
         $issue = $this->candidateIssue($primary, $replicaServer);
 
         if ($issue !== null) {

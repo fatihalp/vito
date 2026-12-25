@@ -33,14 +33,16 @@ class ManageBackupFile
 
         $claimed = BackupFile::query()
             ->whereKey($file->id)
-            ->where('status', '!=', BackupFileStatus::DELETING)
+            ->whereNotIn('status', [BackupFileStatus::CREATING, BackupFileStatus::RESTORING, BackupFileStatus::DELETING])
             ->update([
                 'status' => BackupFileStatus::DELETING,
                 'message' => null,
             ]);
 
         if ($claimed === 0) {
-            return;
+            throw ValidationException::withMessages([
+                'file' => 'Wait until this backup file is no longer being created, restored or deleted.',
+            ]);
         }
 
         $file->refresh();

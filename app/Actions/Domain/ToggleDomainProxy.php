@@ -5,13 +5,23 @@ namespace App\Actions\Domain;
 use App\Models\DNSRecord;
 use App\Models\Domain;
 use App\Models\Site;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ToggleDomainProxy
 {
-    public function toggle(Site $site, string $domainName, ?bool $proxied = null): bool
+    public function toggle(Site $site, array $input): bool
     {
-        $domainName = strtolower(trim($domainName));
+        $validated = Validator::make($input, [
+            'domain' => ['required', 'string', Rule::in([$site->domain, ...$site->hostedDomains()->pluck('domain')])],
+            'proxied' => ['nullable', 'boolean'],
+        ], [
+            'domain.in' => 'The selected domain does not belong to this site.',
+        ])->validate();
+
+        $domainName = strtolower($validated['domain']);
+        $proxied = isset($validated['proxied']) ? (bool) $validated['proxied'] : null;
         $server = $site->server;
         $serverIp = $server->ip;
 
@@ -24,7 +34,7 @@ class ToggleDomainProxy
             app(UpdateDNSRecord::class)->update($dnsRecord, [
                 'type' => $dnsRecord->type,
                 'name' => $dnsRecord->name,
-                'content' => $serverIp ?: $dnsRecord->content,
+                'content' => $dnsRecord->content,
                 'ttl' => 1,
                 'proxied' => $targetProxied,
                 'priority' => $dnsRecord->priority,

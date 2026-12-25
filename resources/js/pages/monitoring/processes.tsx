@@ -81,13 +81,15 @@ export default function Processes() {
   const [search, setSearch] = useQueryState('search', '');
   const [interval, setIntervalValue] = useQueryState('interval', '0');
   const [selectedUser, setSelectedUser] = useQueryState<string>('user', 'all');
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fetchingRef = useRef(false);
 
   useEffect(() => {
     setData({ processes: page.props.processes, users: page.props.users, error: page.props.error });
   }, [page.props.processes, page.props.users, page.props.error]);
 
   const fetchProcesses = useCallback(async () => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     setLoading(true);
     try {
       const res = await fetch(`/servers/${server.id}/monitoring/processes/json`, {
@@ -100,27 +102,25 @@ export default function Processes() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to load processes');
     } finally {
+      fetchingRef.current = false;
       setLoading(false);
     }
   }, [server.id]);
 
   useEffect(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
     if (interval === '0') return;
-    timerRef.current = setInterval(fetchProcesses, parseInt(interval));
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
+    const timer = setInterval(fetchProcesses, parseInt(interval));
+    return () => clearInterval(timer);
   }, [interval, fetchProcesses]);
 
-  const killProcess = (pid: number) => {
+  const killProcess = ({ pid, user, command }: ProcessData['processes'][number]) => {
     dialog.confirm.open({
       title: 'Kill Process',
-      description: `Process #${pid} will be terminated. Do you want to proceed?`,
+      description: `Process #${pid} of ${user} will be terminated: ${command.length > 200 ? `${command.slice(0, 200)}…` : command}`,
       confirmLabel: 'Kill',
       method: 'post',
       url: `/servers/${server.id}/monitoring/processes/kill`,
-      data: { pid },
+      data: { pid, user },
     });
   };
 
@@ -161,6 +161,7 @@ export default function Processes() {
             <div className="relative">
               <SearchIcon className="text-muted-foreground absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
               <Input
+                aria-label="Filter processes"
                 placeholder="Filter command or PID..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -179,7 +180,7 @@ export default function Processes() {
             </div>
 
             <Select value={selectedUser} onValueChange={setSelectedUser}>
-              <SelectTrigger className="h-8 w-28 text-xs bg-muted/30 border-muted-foreground/20 hover:bg-muted/50">
+              <SelectTrigger aria-label="Filter by user" className="h-8 w-28 text-xs bg-muted/30 border-muted-foreground/20 hover:bg-muted/50">
                 <SelectValue placeholder="All users" />
               </SelectTrigger>
               <SelectContent>
@@ -282,7 +283,7 @@ export default function Processes() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => killProcess(p.pid)}
+                            onClick={() => killProcess(p)}
                             className="size-6 text-muted-foreground/30 hover:text-destructive hover:bg-destructive/10 opacity-40 group-hover:opacity-100 transition-opacity"
                             aria-label={`Kill PID ${p.pid}`}
                           >

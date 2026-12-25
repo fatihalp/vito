@@ -1,5 +1,6 @@
 import Container from '@/components/container';
 import Heading from '@/components/heading';
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -116,7 +117,7 @@ function SiteCiContent() {
       <p className="text-xs text-muted-foreground">Prerequisites are included automatically. One job runs at a time.{busy ? " A job is currently running." : ''}</p>
     </form>}
     {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
-    {runner?.enabled && query.isPending && <p role="status">Loading CI history…</p>}
+    {runner?.enabled && query.isPending && <LinesSkeleton label="Loading CI history" className="rounded-xl border p-6" />}
     {query.isSuccess && runs.length === 0 && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No CI jobs yet. Submit a branch, PR or commit to start.</p>}
     {runs.length > 0 && <div className="grid gap-4 xl:grid-cols-[minmax(220px,300px)_minmax(0,1fr)]">
       <div className="space-y-2 xl:hidden"><Label htmlFor="ci-run-history">CI job</Label><select id="ci-run-history" value={selected?.run_id ?? ''} onChange={(event) => { setSelectedId(event.target.value); setStage(''); }} className="h-9 w-full rounded-md border bg-background px-3 text-sm">{runs.map((run) => <option key={run.run_id} value={run.run_id}>{run.ref} · {statusLabel(run.status)} · {run.sha?.slice(0, 8) || run.run_id}</option>)}</select></div>
@@ -133,7 +134,7 @@ function SiteCiContent() {
         <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left"><th className="py-2">Stage</th><th>Result</th><th>Duration</th><th>Peak memory</th></tr></thead><tbody>{selected.stages.map((item) => <tr key={item.name} className="border-b"><th scope="row" className="py-2 text-left font-normal">{item.name}</th><td>{statusLabel(item.result)}</td><td>{item.seconds === null ? '—' : `${item.seconds.toFixed(1)}s`}</td><td>{item.peak_mem_mb === null ? '—' : `${Math.round(item.peak_mem_mb)} MiB${item.sampled_memory ? ' (sampled)' : ''}`}</td></tr>)}</tbody></table></div>
         <div className="space-y-2"><Label htmlFor="ci-log-stage">Log</Label><select id="ci-log-stage" value={stage} onChange={(event) => setStage(event.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm"><option value="">All stages</option>{selected.stages.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</select>
           {log.error && <p role="alert" className="text-sm text-destructive">{log.error}</p>}
-          {log.loading && !log.text && <p role="status" className="text-sm">Loading log…</p>}
+          {log.loading && !log.text && <LinesSkeleton label="Loading CI log" className="py-3" />}
           <pre tabIndex={0} aria-label="CI log" className="max-h-[450px] overflow-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap break-all">{log.text || (!log.loading && !log.error ? "No log output yet." : '')}</pre>
           {log.limited && <p className="text-xs text-muted-foreground">Log preview is limited to 256 KiB. Select a stage for a smaller preview.</p>}
         </div>

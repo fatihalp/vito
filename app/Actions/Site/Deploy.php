@@ -82,7 +82,7 @@ class Deploy
             'trigger' => $trigger,
             'commit_id' => $lastCommit['commit_id'] ?? null,
             'commit_data' => $lastCommit['commit_data'] ?? null,
-            'release' => $isModern ? now()->format('YmdHis') : null,
+            'release' => $isModern ? now()->format('YmdHis').'-'.Str::lower(Str::random(6)) : null,
         ]);
         $deployment->setRelation('site', $site);
         $deployment->setRelation('log', $log);

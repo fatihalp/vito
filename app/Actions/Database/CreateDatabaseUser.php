@@ -5,6 +5,7 @@ namespace App\Actions\Database;
 use App\Enums\DatabaseUserStatus;
 use App\Models\DatabaseUser;
 use App\Models\Server;
+use App\ValidationRules\AvailablePostgresNameRule;
 use Closure;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -58,6 +59,7 @@ class CreateDatabaseUser
             'username' => [
                 'required',
                 'alpha_dash',
+                new AvailablePostgresNameRule,
                 function (string $attribute, mixed $value, Closure $fail) use ($handler, $server, $host): void {
                     if ($handler->databaseUserExists($server, (string) $value, $host)) {
                         $fail('A database user with this username and host already exists.');

@@ -31,6 +31,7 @@ export default function CreateDatabaseReplica({
 }) {
   const [requirements, setRequirements] = useState<ServerRequirements | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [candidatesState, setCandidatesState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [planFit, setPlanFit] = useState<PlanFit>({ blocked: null, warnings: [] });
   const needsBackup = !cluster?.backup;
   const form = useForm<{
@@ -56,20 +57,28 @@ export default function CreateDatabaseReplica({
   });
   const errors = form.errors as Record<string, string | undefined>;
   const selected = candidates.find((candidate) => String(candidate.id) === form.data.replica_server_id);
+  const candidatesPlaceholder = {
+    loading: 'Loading the servers…',
+    failed: 'Could not load the servers',
+    ready: candidates.length === 0 ? 'No other servers in this project' : 'Select a server',
+  }[candidatesState];
   const usable = candidates.filter((candidate) => candidate.issue === null);
 
   useEffect(() => {
     if (!open) return;
 
+    setCandidatesState('loading');
     axios
       .get<{ requirements: ServerRequirements; candidates: Candidate[] }>(`/servers/${server.id}/database-replicas/requirements`)
       .then((response) => {
         setRequirements(response.data.requirements);
         setCandidates(response.data.candidates);
+        setCandidatesState('ready');
       })
       .catch(() => {
         setRequirements(null);
         setCandidates([]);
+        setCandidatesState('failed');
       });
   }, [open, server.id]);
 
@@ -147,7 +156,7 @@ export default function CreateDatabaseReplica({
                   <Label htmlFor="replica_server_id">Server</Label>
                   <Select value={form.data.replica_server_id} onValueChange={(value) => form.setData((data) => ({ ...data, replica_server_id: value, confirmation: '' }))}>
                     <SelectTrigger id="replica_server_id">
-                      <SelectValue placeholder={candidates.length === 0 ? "Loading the servers…" : "Select a server"} />
+                      <SelectValue placeholder={candidatesPlaceholder} />
                     </SelectTrigger>
                     <SelectContent>
                       {candidates.map((candidate) => (

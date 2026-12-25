@@ -17,6 +17,7 @@ use App\Services\SupportsNetworking;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -46,6 +47,7 @@ class ManageStorageMigrationDatabase
 
         $server = Server::query()->where('project_id', $project->id)->findOrFail((int) $input['server_id']);
         $database = Database::query()->where('server_id', $server->id)->findOrFail((int) $input['database_id']);
+        Gate::authorize('update', $database);
         $service = $server->database();
         $handler = $service?->handler();
 

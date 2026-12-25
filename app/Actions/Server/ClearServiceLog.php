@@ -2,6 +2,7 @@
 
 namespace App\Actions\Server;
 
+use App\Actions\Monitoring\GetLogRotationData;
 use App\Actions\Monitoring\ScanServerCleanup;
 use App\DTOs\ServiceLog;
 use App\Models\Server;
@@ -32,5 +33,14 @@ class ClearServiceLog
         }
 
         $server->os()->clearFile($log->target);
+    }
+
+    public function clearAll(Server $server): void
+    {
+        foreach (app(GetLogRotationData::class)->handle($server) as $log) {
+            if ($log['clearable']) {
+                $server->os()->clearFile($log['path']);
+            }
+        }
     }
 }

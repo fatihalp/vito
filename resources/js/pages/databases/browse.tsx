@@ -1,5 +1,7 @@
 import Container from '@/components/container';
 import Heading from '@/components/heading';
+import { LinesSkeleton } from '@/components/lines-skeleton';
+import { TableSkeleton } from '@/components/table-skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,7 +11,7 @@ import { requestErrorMessage } from '@/lib/request-error';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-import { ArrowLeftIcon, LoaderCircleIcon, RefreshCwIcon } from 'lucide-react';
+import { ArrowLeftIcon, RefreshCwIcon } from 'lucide-react';
 import { useState } from 'react';
 
 type BrowserProps = { databaseName: string; dataUrl: string; backUrl: string };
@@ -57,7 +59,7 @@ function Browser({ databaseName, dataUrl, backUrl }: BrowserProps) {
           </div>
           <Input aria-label="Filter tables" placeholder="Search tables…" value={filter} onChange={(event) => setFilter(event.target.value)} />
           <div className="mt-3 flex max-h-[65vh] flex-col gap-1 overflow-y-auto">
-            {tables.isPending && <p className="text-muted-foreground p-2 text-sm">Loading tables…</p>}
+            {tables.isPending && <LinesSkeleton label="Loading tables" lines={8} className="p-2" />}
             {tables.isSuccess && visibleTables.length === 0 && <p className="text-muted-foreground p-2 text-sm">No matching tables.</p>}
             {visibleTables.map((table) => (
               <Button key={`${table.schema}.${table.name}`} variant={selected?.name === table.name && selected.schema === table.schema ? 'secondary' : 'ghost'} className="h-auto justify-start py-2 text-left" onClick={() => { setSelected(table); setPage(1); }}>
@@ -73,7 +75,7 @@ function Browser({ databaseName, dataUrl, backUrl }: BrowserProps) {
                 <span className="font-mono text-sm">{selected.schema}.{selected.name}</span>
                 <Button variant="outline" size="sm" disabled={records.isFetching} onClick={() => void records.refetch()}><RefreshCwIcon className={records.isFetching ? 'animate-spin' : ''} />Refresh records</Button>
               </div>
-              {records.isFetching && <p role="status" className="text-muted-foreground flex items-center gap-2 p-4 text-sm"><LoaderCircleIcon className="size-4 animate-spin" />Loading records…</p>}
+              {records.isFetching && <TableSkeleton cells={4} rows={8} />}
               {records.data && !records.isFetching && (
                 <>
                   <div className="overflow-auto rounded-md border">

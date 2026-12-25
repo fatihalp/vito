@@ -1,0 +1,1 @@
+printf '\n%s\n[%s] >>> %s <<<\n%s\n\n' '======================================================' "$(date '+%Y-%m-%d %H:%M:%S')" {!! escapeshellarg($event.(empty($initiatedBy) ? '' : ' (by '.$initiatedBy.')')) !!} '======================================================' | sudo tee -a {!! escapeshellarg($logFile) !!} > /dev/null 2>&1 || true

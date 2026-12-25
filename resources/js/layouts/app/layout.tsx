@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { RequestFeedback } from '@/components/request-feedback';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppHeader } from '@/components/app-header';
@@ -140,7 +141,9 @@ export default function Layout({
                   {children}
                   <DialogHost />
                 </>
-              ) : null}
+              ) : (
+                <LinesSkeleton label="Loading application data" lines={8} className="p-6" />
+              )}
             </div>
           </SidebarInset>
         </SidebarProvider>

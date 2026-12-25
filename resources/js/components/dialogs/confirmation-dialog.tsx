@@ -13,8 +13,9 @@ export type ConfirmationDialogProps = {
   description?: string;
   confirmLabel?: string;
   variant?: 'default' | 'destructive';
-  method: 'delete' | 'post' | 'patch' | 'put';
-  url: string;
+  method?: 'delete' | 'post' | 'patch' | 'put';
+  url?: string;
+  onConfirm?: () => void;
   data?: Record<string, string | number | boolean | null>;
   options?: VisitOptions;
   onSuccess?: () => void;
@@ -31,11 +32,19 @@ export default function ConfirmationDialog({
   url,
   data,
   options,
+  onConfirm,
   onSuccess,
 }: ConfirmationDialogProps) {
   const form = useForm<Record<string, string | number | boolean | null>>(data ?? {});
 
   const submit = () => {
+    if (onConfirm) {
+      onOpenChange(false);
+      onConfirm();
+      return;
+    }
+    if (!method || !url) return;
+
     const visitOptions: VisitOptions = {
       preserveScroll: true,
       ...options,

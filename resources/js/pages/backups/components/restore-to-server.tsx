@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { FormEvent, useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import axios from 'axios';
@@ -71,7 +72,7 @@ export default function RestoreToServer({
             <div className="flex flex-col gap-1 rounded-md border p-3 text-sm">
               <p className="font-medium">The new server needs</p>
               {requirements === null ? (
-                <p className="text-muted-foreground">Loading the requirements…</p>
+                <LinesSkeleton label="Loading the requirements" lines={3} />
               ) : (
                 <>
                   <p>

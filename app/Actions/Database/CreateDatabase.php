@@ -6,6 +6,7 @@ use App\Enums\DatabaseStatus;
 use App\Enums\DatabaseUserPermission;
 use App\Models\Database;
 use App\Models\Server;
+use App\ValidationRules\AvailablePostgresNameRule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -59,6 +60,7 @@ class CreateDatabase
             'name' => [
                 'required',
                 'alpha_dash',
+                new AvailablePostgresNameRule,
                 Rule::unique('databases', 'name')->where('server_id', $server->id)->whereNull('deleted_at'),
             ],
             'charset' => [
@@ -74,6 +76,7 @@ class CreateDatabase
             'username' => [
                 'nullable',
                 'alpha_dash',
+                new AvailablePostgresNameRule,
                 Rule::unique('database_users', 'username')->where('server_id', $server->id)->whereNull('deleted_at'),
             ],
             'password' => [

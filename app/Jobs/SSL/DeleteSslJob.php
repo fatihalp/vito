@@ -26,29 +26,16 @@ class DeleteSslJob implements ShouldQueue
     public function handle(): void
     {
         $this->run("server-{$this->server->id}", function () {
-            $isServerSsl = $this->ssl->site_id === null;
+            $result = $this->server->ssh()->setLog($this->ssl->log)->exec(view('ssh.ssl.delete-ssl', [
+                'sslId' => $this->ssl->id,
+                'isWildcard' => $this->ssl->is_wildcard,
+            ]));
 
-            if ($isServerSsl) {
-                $ssh = $this->server->ssh()->setLog($this->ssl->log);
-                $result = $ssh->exec(view('ssh.ssl.delete-ssl', [
-                    'sslId' => $this->ssl->id,
-                    'isWildcard' => $this->ssl->is_wildcard,
-                ]));
-
-                if (! Str::contains($result, 'SSL DELETED SUCCESSFULLY')) {
-                    throw new Exception('SSL deletion failed: '.$result);
-                }
-
-                $this->broadcastSslUpdate('ssl.deleted');
-            } else {
-                $this->server->ssh()->exec(
-                    view('ssh.ssl.delete-ssl', [
-                        'sslId' => $this->ssl->id,
-                        'isWildcard' => $this->ssl->is_wildcard,
-                    ]),
-                    'delete-site-ssl',
-                );
+            if (! Str::contains($result, 'SSL DELETED SUCCESSFULLY')) {
+                throw new Exception('SSL deletion failed: '.$result);
             }
+
+            $this->broadcastSslUpdate('ssl.deleted');
 
             $this->ssl->delete();
         });
@@ -56,21 +43,15 @@ class DeleteSslJob implements ShouldQueue
 
     public function failed(Throwable $e): void
     {
-        $isServerSsl = $this->ssl->site_id === null;
+        $this->ssl->status = SslStatus::FAILED;
+        $this->ssl->save();
+        $this->broadcastSslUpdate();
 
-        if ($isServerSsl) {
-            $this->ssl->status = SslStatus::FAILED;
-            $this->ssl->save();
-            $this->broadcastSslUpdate();
-
-            ServerLog::log(
-                $this->server,
-                'delete-server-ssl-failed',
-                $e->getMessage(),
-            );
-        } else {
-            $this->ssl->delete();
-        }
+        ServerLog::log(
+            $this->server,
+            'delete-server-ssl-failed',
+            $e->getMessage(),
+        );
     }
 
     private function broadcastSslUpdate(string $type = 'ssl.updated'): void

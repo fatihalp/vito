@@ -1,6 +1,8 @@
 import { withQuery } from '@/lib/url';
 import Container from '@/components/container';
 import Heading from '@/components/heading';
+import { ResourceListSkeleton } from '@/components/page-skeleton';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import siteHelper from '@/lib/site-helper';
@@ -172,8 +174,10 @@ function QuickAccessCard({
           All <ArrowRightIcon className="size-4" />
         </Link>
       </div>
-      {loading || count === 0 ? (
-        <p className="py-8 text-sm text-muted-foreground">{loading ? "Loading…" : emptyText}</p>
+      {loading ? (
+        <ResourceListSkeleton rows={6} />
+      ) : count === 0 ? (
+        <p className="py-8 text-sm text-muted-foreground">{emptyText}</p>
       ) : (
         <div className="flex flex-col divide-y divide-border/50">{children}</div>
       )}
@@ -202,7 +206,7 @@ export default function Overview() {
   }, [userId]);
 
   const resources = useOverviewResources(undefined, recentServerIds, recentSiteIds, historyLoaded);
-  const { isLoading } = resources;
+  const isLoading = !historyLoaded || resources.isLoading;
   const data = resources.data;
 
   const query = search.trim().toLowerCase();
@@ -227,6 +231,12 @@ export default function Overview() {
           />
         </div>
 
+        {resources.isError ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 text-sm">
+            <span>Unable to load your servers and sites.</span>
+            <Button variant="outline" size="sm" onClick={() => void resources.refetch()}>Try again</Button>
+          </div>
+        ) : (
         <div className="grid items-start gap-3 md:grid-cols-2">
               <QuickAccessCard
                 title={'Servers'}
@@ -279,10 +289,8 @@ export default function Overview() {
                   />
                 ))}
               </QuickAccessCard>
-
-
-
         </div>
+        )}
       </Container>
     </Layout>
   );

@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import React, { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useQueryFlag, useQueryState } from '@/hooks/use-query-state';
@@ -110,7 +111,9 @@ function EnvironmentEditorContent() {
       return response.data;
     },
     retry: false,
+    gcTime: 0,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   useEffect(() => {
@@ -141,7 +144,7 @@ function EnvironmentEditorContent() {
 
   const duplicateKeys = useMemo(() => new Set(duplicateDetails.keys()), [duplicateDetails]);
   const hasDuplicates = duplicateKeys.size > 0;
-  const busy = query.isFetching || isSwitching;
+  const busy = query.isPending || query.isFetching || isSwitching;
   const isDirty = mode === 'classic' ? rawDirty : variablesDirty;
 
   useEffect(() => {
@@ -500,9 +503,7 @@ function EnvironmentEditorContent() {
 
               <div className="w-full flex-1" style={{ minHeight: 550 }}>
                 {query.isPending ? (
-                  <div className="flex items-center justify-center" style={{ height: 'calc(100vh - 240px)', minHeight: 550 }}>
-                    <LoaderCircleIcon className="size-8 animate-spin text-muted-foreground" />
-                  </div>
+                  <LinesSkeleton label="Loading the .env file" lines={16} className="p-4" />
                 ) : (
                   <Editor
                     height="calc(100vh - 240px)"
@@ -546,13 +547,11 @@ function EnvironmentEditorContent() {
                     className="h-9"
                   />
                   {filterDuplicatesOnly && (
-                    <Badge
-                      variant="warning"
-                      className="gap-1 text-xs shrink-0 cursor-pointer"
-                      onClick={() => setFilterDuplicatesOnly(false)}
-                    >
-                      <span>Duplicates only</span>
-                      <XIcon className="size-3" />
+                    <Badge asChild variant="warning" className="shrink-0 cursor-pointer gap-1 text-xs">
+                      <button type="button" onClick={() => setFilterDuplicatesOnly(false)} aria-label="Show all variables">
+                        <span>Duplicates only</span>
+                        <XIcon className="size-3" />
+                      </button>
                     </Badge>
                   )}
                 </div>

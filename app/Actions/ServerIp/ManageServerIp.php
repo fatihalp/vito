@@ -3,6 +3,7 @@
 namespace App\Actions\ServerIp;
 
 use App\Actions\Network\ResyncServerEndpoint;
+use App\Actions\SiteResource\RefreshServerResourceConnections;
 use App\DTOs\SocketEventDTO;
 use App\Enums\IpAddressFamily;
 use App\Enums\IpAddressStatus;
@@ -83,6 +84,10 @@ class ManageServerIp
             $server->ipAddresses()->update(['is_primary' => false]);
             $server->ipAddresses()->whereIn('ip', $primaryIps)->update(['is_primary' => true]);
         });
+
+        if ($server->wasChanged(['ip', 'local_ip'])) {
+            app(RefreshServerResourceConnections::class)->refresh($server);
+        }
 
         if ($endpointChanged) {
             app(ResyncServerEndpoint::class)->handle($server);

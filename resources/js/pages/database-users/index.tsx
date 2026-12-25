@@ -47,7 +47,7 @@ export default function DatabaseUsers() {
                 dialog.confirm.open({
                   title: 'Sync users',
                   description:
-                    'This action will connect to your server and perform a two-way synchronization of database users. Pure will fetch any database users created manually on the server, and verify the existence of users managed by Pure. If a user tracked by Pure no longer exists on the server, it will be removed from Pure. Are you sure you want to proceed?',
+                    'Pure will read the database users and their database access from your server, add the ones it does not track yet and update the ones it does. Nothing is removed.',
                   confirmLabel: 'Sync users',
                   url: `/servers/${page.props.server.id}/database/users/sync`,
                   method: 'post',

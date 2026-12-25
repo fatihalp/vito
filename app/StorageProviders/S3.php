@@ -175,7 +175,7 @@ class S3 extends AbstractStorageProvider implements ReportsConnectionErrors
 
     public static function connectionErrorMessage(Throwable $e): string
     {
-        return match (static::awsErrorCode($e)) {
+        return match (self::awsErrorCode($e)) {
             'NoSuchBucket' => 'Bucket not found. Check the bucket name.',
             'AccessDenied',
             'AllAccessDisabled' => 'Access was denied. Check the storage token permissions.',
@@ -277,7 +277,7 @@ class S3 extends AbstractStorageProvider implements ReportsConnectionErrors
 
         Log::error($message, [
             'exception' => get_class($e),
-            'code' => static::awsErrorCode($e),
+            'code' => self::awsErrorCode($e),
         ]);
     }
 

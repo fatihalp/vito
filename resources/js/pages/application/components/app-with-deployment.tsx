@@ -129,7 +129,7 @@ export default function AppWithDeployment() {
     ),
   );
 
-  const { content, step, isLoading } = useLogContent({
+  const { content, step, isLoading, error } = useLogContent({
     serverId: page.props.server.id,
     logId: activeDeployment?.log?.id ?? activeDeployment?.log_id ?? 0,
     enabled: !!activeDeployment && !dismissed,
@@ -296,9 +296,8 @@ export default function AppWithDeployment() {
 
                       {showLog && (
                         <Card className="overflow-hidden border">
-                          <LogOutput className="h-64 w-full rounded-none border-0 p-4 font-mono text-xs">
-                            {isLoading && "Loading deployment output..."}
-                            {!isLoading && (content || (activeDeployment.status === 'deploying' ? "Waiting for output..." : "No output was recorded."))}
+                          <LogOutput className="h-64 w-full rounded-none border-0 p-4 font-mono text-xs" isLoading={isLoading} error={content ? null : error}>
+                            {content || (activeDeployment.status === 'deploying' ? "Waiting for output..." : "No output was recorded.")}
                           </LogOutput>
                         </Card>
                       )}

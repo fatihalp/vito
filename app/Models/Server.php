@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Actions\User\SyncProjectAccess;
-use App\Traits\HasFeatures;
 
 use App\Actions\Network\ResyncNetworkSiblings;
 use App\Actions\Server\CheckConnection;
@@ -33,7 +32,6 @@ use Throwable;
 
 class Server extends AbstractModel
 {
-    use HasFeatures;
 
     use HasFactory;
 
@@ -562,11 +560,6 @@ class Server extends AbstractModel
         $this->kernel_updates = $result['kernel'];
         $this->last_update_check = now();
         $this->save();
-    }
-
-    public function featuresConfig(): array
-    {
-        return config('server.features', []);
     }
 
     public function getWarnings(): array

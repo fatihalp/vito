@@ -12,7 +12,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { ExternalLinkIcon, GlobeIcon, PlusIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { type OverviewSite, useOverviewResources } from '@/hooks/use-overview-resources';
-import { RecentSitesSkeleton } from '@/components/page-skeleton';
+import { ResourceListSkeleton } from '@/components/page-skeleton';
 
 export default function ServerOverview() {
   const page = usePage<SharedData & { server: Server }>();
@@ -57,7 +57,7 @@ export default function ServerOverview() {
               </Button>
             </div>
           ) : resources.isLoading ? (
-            <RecentSitesSkeleton />
+            <ResourceListSkeleton />
           ) : recentSites.length > 0 ? (
             <div className="divide-y">
               {recentSites.map((site) => (

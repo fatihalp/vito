@@ -191,15 +191,19 @@ export default function InstallService({ name, children }: { name?: string; chil
                 return (
                   <div
                     key={service.key}
-                    onClick={() => handleSelectService(service.key)}
                     className={cn(
-                      'group relative rounded-lg border p-2.5 transition-all cursor-pointer flex flex-col gap-1.5 text-left select-none',
+                      'group relative rounded-lg border p-2.5 transition-all flex flex-col gap-1.5 text-left select-none',
                       isSelected
                         ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-xs'
                         : 'hover:border-border/80 hover:bg-muted/40'
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelectService(service.key)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 text-left after:absolute after:inset-0"
+                    >
                       <div className="flex items-center gap-2 min-w-0">
                         <div
                           className={cn(
@@ -226,12 +230,11 @@ export default function InstallService({ name, children }: { name?: string; chil
                       ) : (
                         <div className="size-4 rounded-full border border-muted-foreground/30 shrink-0" />
                       )}
-                    </div>
+                    </button>
 
                     {isSelected && hasMultipleVersions && (
                       <div
-                        className="pt-1.5 mt-0.5 border-t flex flex-wrap gap-1 items-center"
-                        onClick={(e) => e.stopPropagation()}
+                        className="relative z-10 pt-1.5 mt-0.5 border-t flex flex-wrap gap-1 items-center"
                       >
                         <span className="text-[10px] font-medium text-muted-foreground mr-1">Version:</span>
                         {service.versions.map((ver: string) => {

@@ -1,8 +1,9 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { DiffEditor } from '@/components/ui/code-editor';
-import { HistoryIcon, LoaderCircleIcon, RotateCcwIcon } from 'lucide-react';
+import { HistoryIcon, RotateCcwIcon } from 'lucide-react';
 import { Server } from '@/types/server';
 import { Site } from '@/types/site';
 import { EnvVersion } from '@/types/env';
@@ -153,9 +154,7 @@ export default function EnvHistory({
               <AlertDescription>{errorMessage(content.error, 'Failed to load this version')}</AlertDescription>
             </Alert>
           ) : content.isFetching ? (
-            <div className="flex h-full items-center justify-center">
-              <LoaderCircleIcon className="size-8 animate-spin text-muted-foreground" />
-            </div>
+            <LinesSkeleton label="Loading this version" lines={14} className="p-4" />
           ) : (
             content.data !== undefined && (
               <DiffEditor
