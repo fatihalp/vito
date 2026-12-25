@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
+import { useLatestRequest } from '@/hooks/use-latest-request';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { RefreshCw } from 'lucide-react';
@@ -15,6 +16,7 @@ interface SelectRepoProps {
 
 export default function SelectRepo({ sourceControlId, value, onValueChange, placeholder = 'Enter repository' }: SelectRepoProps) {
   const [repos, setRepos] = useState<string[]>([]);
+  const beginRequest = useLatestRequest();
   const [gettingRepos, setGettingRepos] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
 
@@ -23,8 +25,10 @@ export default function SelectRepo({ sourceControlId, value, onValueChange, plac
   };
 
   const fetchRepos = async (useCache: boolean = true) => {
+    const isLatest = beginRequest();
     setRepos([]);
     setError(undefined);
+    setGettingRepos(false);
 
     if (!sourceControlId) {
       return;
@@ -38,6 +42,7 @@ export default function SelectRepo({ sourceControlId, value, onValueChange, plac
         headers: { Accept: 'application/json' },
       });
       const data = await response.json();
+      if (!isLatest()) return;
 
       if (!response.ok) {
         throw new Error(data?.message || 'Failed to fetch repositories.');
@@ -49,10 +54,11 @@ export default function SelectRepo({ sourceControlId, value, onValueChange, plac
         onValueChange('');
       }
     } catch (error) {
+      if (!isLatest()) return;
       setError(error instanceof Error ? error.message : 'Failed to fetch repositories.');
       setRepos([]);
     } finally {
-      setGettingRepos(false);
+      if (isLatest()) setGettingRepos(false);
     }
   };
 
@@ -81,7 +87,7 @@ export default function SelectRepo({ sourceControlId, value, onValueChange, plac
             onValueChange={onValueChange}
           />
         )}
-        <Button variant="outline" type="button" disabled={gettingRepos || !sourceControlId} onClick={refresh}>
+        <Button variant="outline" type="button" disabled={gettingRepos || !sourceControlId} onClick={refresh} aria-label="Refresh repositories">
           <RefreshCw className={gettingRepos ? 'animate-spin' : ''} />
         </Button>
       </div>

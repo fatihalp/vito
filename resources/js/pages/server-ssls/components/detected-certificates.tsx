@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ export default function DetectedCertificates({ serverId }: { serverId: number })
   return <section className="flex flex-col gap-3">
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">Detected server certificates</h3><Button variant="outline" size="sm" disabled={inventory.isFetching} onClick={() => void inventory.refetch()}>Refresh</Button></div>
     <p className="text-muted-foreground text-sm">Read-only certificate expiry from the current Nginx configuration. Existing renewal services stay responsible; this view does not install or renew certificates. Results are cached for ten minutes.</p>
-    {inventory.isPending && <p role="status">Inspecting existing certificates...</p>}
+    {inventory.isPending && <LinesSkeleton label="Inspecting existing certificates" lines={4} />}
     {inventory.isError && <p role="alert">Certificate inspection failed. Check SSH access and Nginx or Mailcow configuration, then retry.</p>}
     {inventory.data && <>
       <p className="text-muted-foreground text-xs">Last status check: <DateTime date={inventory.data.checked_at} /></p>

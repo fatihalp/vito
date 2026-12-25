@@ -15,9 +15,9 @@ class InstallPHPExtension
     public function install(Server $server, array $input): Service
     {
         
-        $service = $server->php($input['version']);
+        $this->validate($server, $input);
 
-        $this->validate($server, $service, $input);
+        $service = $server->php($input['version']);
 
         if (in_array($input['extension'], $service->type_data['extensions'] ?? [])) {
             throw ValidationException::withMessages([
@@ -36,18 +36,12 @@ class InstallPHPExtension
         return $service;
     }
 
-    private function validate(Server $server, Service $service, array $input): void
+    private function validate(Server $server, array $input): void
     {
-        $extensions = event('php.extensions.list', [
-            'service' => $service,
-            'available_extensions' => [],
-        ]);
-        $extensions = array_shift($extensions);
-
         $rules = [
             'extension' => [
                 'required',
-                Rule::in($extensions['available_extensions'] ?? config('service.services.php.data.extensions', [])),
+                Rule::in(config('service.services.php.data.extensions', [])),
             ],
             'version' => [
                 'required',

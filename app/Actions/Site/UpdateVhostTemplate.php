@@ -4,6 +4,7 @@ namespace App\Actions\Site;
 
 use App\Models\Site;
 use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class UpdateVhostTemplate
 {
@@ -23,9 +24,15 @@ class UpdateVhostTemplate
 
     private function apply(Site $site, ?string $template): void
     {
-        $site->vhost_template = $template;
-        $site->save();
+        $previousTemplate = $site->vhost_template;
+        $site->update(['vhost_template' => $template]);
 
-        $site->webserver()->updateVHost($site);
+        try {
+            $site->webserver()->updateVHost($site);
+        } catch (Throwable $e) {
+            $site->update(['vhost_template' => $previousTemplate]);
+
+            throw $e;
+        }
     }
 }

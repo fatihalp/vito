@@ -7,8 +7,6 @@ use App\DTOs\PrivateNetworkMemberDTO;
 use App\Enums\OperatingSystem;
 use App\Exceptions\CouldNotConnectToProvider;
 use App\Exceptions\ServerProviderError;
-use App\Facades\Notifier;
-use App\Notifications\FailedToDeleteServerFromProvider;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -355,8 +353,8 @@ class DigitalOcean extends AbstractProvider implements ProvidesPrivateNetworks
             $delete = Http::withToken($this->server->serverProvider->credentials['token'])
                 ->delete($this->apiUrl.'/droplets/'.$this->server->provider_data['droplet_id']);
 
-            if (! $delete->successful()) {
-                Notifier::send($this->server, new FailedToDeleteServerFromProvider($this->server));
+            if (! $delete->successful() && ! $delete->notFound()) {
+                throw new ServerProviderError($delete->json('message') ?? 'DigitalOcean could not delete the server, status '.$delete->status());
             }
         }
     }

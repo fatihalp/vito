@@ -18,7 +18,6 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import siteHelper from '@/lib/site-helper';
-import { isPendingLog } from '@/lib/log';
 import { cn } from '@/lib/utils';
 import {
   CheckCircle2,
@@ -569,16 +568,8 @@ export default function SiteInstallationProgress({ server, site: initialSite }: 
 
           <CardContent className="p-0 flex-1 flex flex-col">
             {activeLogId ? (
-              <LogOutput className="h-[460px] w-full rounded-none border-0 font-mono text-xs">
-                {logError ? (
-                  <span className="text-destructive">{logError}</span>
-                ) : (isLogLoading && !liveLogContent) || isPendingLog(liveLogContent) ? (
-                  <div className="flex h-full min-h-[220px] w-full items-center justify-center py-10">
-                    <Loader2 className="size-6 animate-spin text-muted-foreground" />
-                  </div>
-                ) : (
-                  liveLogContent || "No output recorded yet."
-                )}
+              <LogOutput className="h-[460px] w-full rounded-none border-0 font-mono text-xs" isLoading={isLogLoading && !liveLogContent} error={logError}>
+                {liveLogContent || 'No output recorded yet.'}
               </LogOutput>
             ) : (
               <div className="text-muted-foreground flex h-[460px] items-center justify-center p-6 text-sm">

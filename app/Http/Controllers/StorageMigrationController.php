@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Projects\GetProjectScope;
-
 use App\Actions\StorageMigration\ManageStorageMigration;
 use App\Actions\StorageMigration\ManageStorageMigrationSettings;
+use App\Actions\StorageMigration\PreviewStorageMigrationItem;
 use App\Http\Resources\StorageMigrationItemResource;
 use App\Http\Resources\StorageMigrationResource;
 use App\Http\Resources\StorageMigrationSettingResource;
@@ -16,7 +16,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\RouteAttributes\Attributes\Delete;
@@ -89,8 +88,6 @@ class StorageMigrationController extends Controller
     #[Get('/{storageMigration}', name: 'storage-migrations.show')]
     public function show(StorageMigration $storageMigration): Response
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
-
         $this->authorize('view', $storageMigration);
 
         $storageMigration->load('source', 'target', 'database.server')->withProcessingCount();
@@ -113,31 +110,16 @@ class StorageMigrationController extends Controller
     #[WhereNumber('item')]
     public function previewItem(Request $request, StorageMigration $storageMigration, int $item): JsonResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
         $this->authorize('preview', $storageMigration);
 
-        $this->authorize('view', $storageMigration);
-
-        $request->validate([
-            'side' => ['required', Rule::in(['source', 'target'])],
-        ]);
-
-        $migrationItem = $storageMigration->items()->findOrFail($item);
-        $storage = $request->query('side') === 'source' ? $storageMigration->source : $storageMigration->target;
-        $key = $request->query('side') === 'source' ? $migrationItem->source_key : $migrationItem->target_key;
-
-        abort_if($storage === null, 404);
-
         return response()->json([
-            'url' => $storage->provider()->presignedUrl($storage->credentials, $key),
+            'url' => app(PreviewStorageMigrationItem::class)->url($storageMigration, $item, $request->only('side')),
         ]);
     }
 
     #[Patch('/{storageMigration}', name: 'storage-migrations.update')]
     public function update(Request $request, StorageMigration $storageMigration): RedirectResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
-
         $this->authorize('update', $storageMigration);
 
         app(ManageStorageMigration::class)->update($storageMigration, $request->only('name'));
@@ -148,7 +130,6 @@ class StorageMigrationController extends Controller
     #[Post('/{storageMigration}/workers', name: 'storage-migrations.workers')]
     public function workers(Request $request, StorageMigration $storageMigration): RedirectResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
         $this->authorize('update', $storageMigration);
 
         app(ManageStorageMigration::class)->updateWorkers($storageMigration, $request->only('worker_count'));
@@ -159,8 +140,6 @@ class StorageMigrationController extends Controller
     #[Post('/{storageMigration}/pause', name: 'storage-migrations.pause')]
     public function pause(Request $request, StorageMigration $storageMigration): RedirectResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
-
         $this->authorize('update', $storageMigration);
 
         app(ManageStorageMigration::class)->pause($storageMigration, $request->only('phase'));
@@ -171,8 +150,6 @@ class StorageMigrationController extends Controller
     #[Post('/{storageMigration}/resume', name: 'storage-migrations.resume')]
     public function resume(Request $request, StorageMigration $storageMigration): RedirectResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
-
         $this->authorize('update', $storageMigration);
 
         app(ManageStorageMigration::class)->resume($storageMigration, $request->only('phase'));
@@ -183,8 +160,6 @@ class StorageMigrationController extends Controller
     #[Post('/{storageMigration}/cancel', name: 'storage-migrations.cancel')]
     public function cancel(StorageMigration $storageMigration): RedirectResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
-
         $this->authorize('update', $storageMigration);
 
         app(ManageStorageMigration::class)->cancel($storageMigration);
@@ -195,8 +170,6 @@ class StorageMigrationController extends Controller
     #[Post('/{storageMigration}/retry-failed', name: 'storage-migrations.retry-failed')]
     public function retryFailed(StorageMigration $storageMigration): RedirectResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
-
         $this->authorize('update', $storageMigration);
 
         app(ManageStorageMigration::class)->retryFailed($storageMigration);
@@ -207,8 +180,6 @@ class StorageMigrationController extends Controller
     #[Delete('/{storageMigration}', name: 'storage-migrations.destroy')]
     public function destroy(StorageMigration $storageMigration): RedirectResponse
     {
-        abort_unless($storageMigration->project_id === user()->currentProject->id, 404);
-
         $this->authorize('delete', $storageMigration);
 
         app(ManageStorageMigration::class)->delete($storageMigration);

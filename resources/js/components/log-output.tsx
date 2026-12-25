@@ -1,65 +1,27 @@
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
-import React, { ReactNode, useRef, useEffect, useState, useMemo } from 'react';
+import { ReactNode, useRef, useEffect, useState, useMemo } from 'react';
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { Button } from '@/components/ui/button';
-import { ArrowDown, Loader2 } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { parseAnsi } from '@/lib/ansi';
 import { isPendingLog } from '@/lib/log';
 
-function formatLogNode(node: ReactNode): ReactNode {
-  if (node === null || node === undefined || typeof node === 'boolean') {
-    return null;
-  }
-  if (typeof node === 'string') {
-    const trimmed = node.trim();
-    if (isPendingLog(trimmed) || trimmed === 'Loading...') {
-      return (
-        <div className="flex h-full min-h-[200px] w-full items-center justify-center py-12">
-          <Loader2 className="size-6 animate-spin text-muted-foreground" />
-        </div>
-      );
-    }
-    return parseAnsi(node);
-  }
-  if (typeof node === 'number') {
-    return node;
-  }
-  if (Array.isArray(node)) {
-    return node.map((child, index) => (
-      <React.Fragment key={index}>{formatLogNode(child)}</React.Fragment>
-    ));
-  }
-  if (React.isValidElement(node)) {
-    const props = node.props as { children?: ReactNode };
-    if (props && 'children' in props) {
-      return React.cloneElement(node, undefined, formatLogNode(props.children));
-    }
-  }
-  return node;
-}
+type LogOutputProps = {
+  className?: string;
+  isLoading?: boolean;
+  error?: string | null;
+  children: ReactNode;
+};
 
-export default function LogOutput({ className, children }: { className?: string; children: ReactNode }) {
+export default function LogOutput({ className, isLoading = false, error, children }: LogOutputProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const [autoScroll, setAutoScroll] = useState(true);
 
-  const formattedContent = useMemo(() => {
-    return formatLogNode(children);
-  }, [children]);
-
-  const isPending = useMemo(() => {
-    const checkPending = (n: ReactNode): boolean => {
-      if (typeof n === 'string') return isPendingLog(n) || n.trim() === 'Loading...';
-      if (Array.isArray(n)) return n.some(checkPending);
-      if (React.isValidElement(n)) {
-        const props = n.props as { children?: ReactNode };
-        return props?.children !== undefined ? checkPending(props.children) : false;
-      }
-      return false;
-    };
-    return checkPending(children);
-  }, [children]);
+  const isPending = isLoading || isPendingLog(children);
+  const formattedContent = useMemo(() => (typeof children === 'string' ? parseAnsi(children) : children), [children]);
 
   useEffect(() => {
     if (!autoScroll || !endRef.current) return;
@@ -97,11 +59,17 @@ export default function LogOutput({ className, children }: { className?: string;
           className,
         )}
       >
-        <div>{formattedContent}</div>
+        {error ? (
+          <p role="alert" className="text-destructive">{error}</p>
+        ) : isPending ? (
+          <LinesSkeleton label={isLoading ? 'Loading log' : 'Waiting for the job to start'} />
+        ) : (
+          <div>{formattedContent}</div>
+        )}
         <div ref={endRef} />
         <ScrollBar orientation="vertical" />
       </ScrollArea>
-      {!isPending && (
+      {!isPending && !error && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

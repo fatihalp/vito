@@ -36,4 +36,14 @@ class FirewallRule extends AbstractModel
     {
         return $this->belongsTo(Server::class)->withTrashed();
     }
+
+    public function allowsTcpPort(int $port): bool
+    {
+        [$from, $to] = array_pad(explode(':', (string) $this->port, 2), 2, $this->port);
+
+        return $this->type === 'allow'
+            && $this->protocol === 'tcp'
+            && $port >= (int) $from
+            && $port <= (int) $to;
+    }
 }

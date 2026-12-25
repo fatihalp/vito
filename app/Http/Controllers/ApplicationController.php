@@ -85,16 +85,7 @@ class ApplicationController extends Controller
     {
         $this->authorize('update', [$site, $server]);
 
-        $request->validate([
-            'domain' => ['required', 'string'],
-            'proxied' => ['nullable', 'boolean'],
-        ]);
-
-        app(ToggleDomainProxy::class)->toggle(
-            $site,
-            $request->input('domain'),
-            $request->has('proxied') ? $request->boolean('proxied') : null
-        );
+        app(ToggleDomainProxy::class)->toggle($site, $request->only('domain', 'proxied'));
 
         return back()->with('success', 'Domain Cloudflare proxy status updated.');
     }

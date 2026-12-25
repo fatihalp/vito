@@ -2,6 +2,7 @@ import { Server } from '@/types/server';
 import { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRightIcon, GlobeIcon } from 'lucide-react';
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { Badge } from '@/components/ui/badge';
 import siteHelper from '@/lib/site-helper';
 import { useOverviewResources, type OverviewSite } from '@/hooks/use-overview-resources';
@@ -50,9 +51,9 @@ export default function RecentSitesFlyout({ server }: { server: Server }) {
       </div>
 
       {resources.isLoading && displaySites.length === 0 ? (
-        <div className="py-4 text-center text-xs text-muted-foreground">
-          Loading recent sites...
-        </div>
+        <LinesSkeleton label="Loading recent sites" className="px-2.5 py-3" />
+      ) : resources.isError ? (
+        <p role="alert" className="py-4 text-center text-xs text-destructive">Unable to load recent sites.</p>
       ) : displaySites.length > 0 ? (
         <div className="space-y-0.5 max-h-[300px] overflow-y-auto">
           {(displaySites ?? []).map((site) => (

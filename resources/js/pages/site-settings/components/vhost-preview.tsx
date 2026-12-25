@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Editor, useMonaco } from '@/components/ui/code-editor';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import QueryError from '@/components/query-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { registerNginxLanguage } from '@/lib/editor';
@@ -52,6 +53,8 @@ export default function VHostPreview({ site, children }: { site: Site; children:
                 domReadOnly: true,
               }}
             />
+          ) : query.isError && !query.isFetching ? (
+            <QueryError message="Failed to load the vhost." onRetry={() => void query.refetch()} />
           ) : (
             <Skeleton className="h-full w-full rounded-none" />
           )}

@@ -76,9 +76,9 @@ class BackupFileController extends Controller
 
         $this->authorize('delete', $backupFile);
 
-        $backupFile->deleteFile();
+        app(ManageBackupFile::class)->delete($backupFile);
 
         return back()
-            ->with('success', 'File deleted successfully.');
+            ->with('info', 'Backup file is being deleted...');
     }
 }

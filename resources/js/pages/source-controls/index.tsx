@@ -129,6 +129,7 @@ export default function SourceControls() {
             <SearchIcon className="text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 size-4" />
             <Input
               type="search"
+              aria-label="Search source controls"
               placeholder="Search source controls..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}

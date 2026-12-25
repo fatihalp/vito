@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { router } from '@inertiajs/react';
 import { CheckIcon, CopyIcon, DownloadIcon, LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import axios from 'axios';
@@ -118,12 +119,7 @@ export default function PeerConfigDialog({
         </DialogHeader>
 
         <div className="max-h-[65vh] space-y-6 overflow-y-auto p-4">
-          {loading && (
-            <div className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
-              <LoaderCircleIcon className="size-4 animate-spin" />
-              Loading configuration…
-            </div>
-          )}
+          {loading && <LinesSkeleton label="Loading configuration" className="py-2" />}
 
           {!loading && error && (
             <Alert variant="destructive">

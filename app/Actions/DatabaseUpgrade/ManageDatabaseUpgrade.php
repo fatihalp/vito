@@ -332,7 +332,7 @@ class ManageDatabaseUpgrade
 
         $replication = $upgrade->replication();
 
-        if ($upgrade->status === DatabaseUpgradeStatus::SEEDING) {
+        if ($upgrade->status === DatabaseUpgradeStatus::SEEDING && ! ($upgrade->configuration['seed_restored'] ?? false)) {
             $unit = $replication->seedUnit();
             $state = $unit->state();
 
@@ -354,9 +354,12 @@ class ManageDatabaseUpgrade
                 return true;
             }
 
+            $upgrade->update(['configuration' => [...($upgrade->configuration ?? []), 'seed_restored' => true]]);
             $unit->cleanup();
             $upgrade->record('The backup is restored and upgraded to PostgreSQL '.$upgrade->target_version.'.');
+        }
 
+        if ($upgrade->status === DatabaseUpgradeStatus::SEEDING) {
             $this->step($upgrade, 'Preparing PostgreSQL on the new server');
             $settings = $replication->prepareTargetSettings();
 
@@ -570,9 +573,13 @@ class ManageDatabaseUpgrade
         $replication = $upgrade->replication();
 
         rescue(fn () => $replication->prepareUnit()->cleanup());
+        rescue(fn () => $replication->seedUnit()->cleanup());
 
         if ($upgrade->target?->status === ServerStatus::READY) {
-            $replication->finish(false);
+            rescue(
+                fn () => $replication->finish(false),
+                fn () => $upgrade->record('The copy could not be removed from '.$upgrade->target->name.'; the old server is cleaned up anyway.', 'error'),
+            );
         }
 
         $replication->cleanupSource(true);

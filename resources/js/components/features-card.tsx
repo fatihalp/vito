@@ -1,4 +1,3 @@
-import { ServerFeature, ServerFeatureAction } from '@/types/server';
 import { SiteFeature, SiteFeatureAction } from '@/types/site';
 import { Button } from '@/components/ui/button';
 import { MoreVerticalIcon } from 'lucide-react';
@@ -10,9 +9,9 @@ interface FeaturesCardProps {
   title?: string;
   description?: string;
   features: {
-    [key: string]: ServerFeature | SiteFeature;
+    [key: string]: SiteFeature;
   };
-  onActionSelect: (featureId: string, actionId: string, action: ServerFeatureAction | SiteFeatureAction) => void;
+  onActionSelect: (featureId: string, actionId: string, action: SiteFeatureAction) => void;
 }
 
 export default function FeaturesCard({ 

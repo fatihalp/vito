@@ -17,6 +17,7 @@ import FormSuccessful from '@/components/form-successful';
 import { useSslMatching } from '@/pages/hosted-domains/hooks/use-ssl-matching';
 import ConnectDNSProvider from '@/pages/dns-providers/components/connect-dns-provider';
 import axios from 'axios';
+import { useProviderDomains } from '@/hooks/use-provider-domains';
 import { errorMessage } from '@/lib/errors';
 import { toast } from 'sonner';
 
@@ -29,12 +30,6 @@ type CreateForm = {
   provider_domain_id: string;
   create_dns_record: boolean;
   dns_record_proxied: boolean;
-};
-
-type ProviderDomain = {
-  id: string;
-  name: string;
-  status: string;
 };
 
 const SSL_METHOD_OPTIONS: { value: string; label: string }[] = [
@@ -50,8 +45,7 @@ export default function CreateHostedDomain({ open, onOpenChange, site }: { open:
   const [mode, setMode] = useState<'provider' | 'manual'>('provider');
   const [dnsProviders, setDnsProviders] = useState<DNSProvider[]>([]);
   const [loadingProviders, setLoadingProviders] = useState(false);
-  const [availableDomains, setAvailableDomains] = useState<ProviderDomain[]>([]);
-  const [loadingDomains, setLoadingDomains] = useState(false);
+  const { domains: availableDomains, loading: loadingDomains, load: loadDomains } = useProviderDomains({ includeExisting: true });
   const [selectedZoneId, setSelectedZoneId] = useState<string>('');
   const [subdomain, setSubdomain] = useState<string>('');
   const [manualDomain, setManualDomain] = useState<string>('');
@@ -111,26 +105,11 @@ export default function CreateHostedDomain({ open, onOpenChange, site }: { open:
   });
 
   const fetchDomainsForProvider = async (providerId: string, refresh = false) => {
-    if (!providerId) {
-      setAvailableDomains([]);
-      return;
-    }
-
-    setLoadingDomains(true);
-    try {
-      const response = await axios.get(`/domains/${providerId}/${refresh ? 'refresh' : 'available'}?all=1`);
-      const domains = (response.data || []) as ProviderDomain[];
-      setAvailableDomains(domains);
-
-      if (domains.length > 0 && !selectedZoneId) {
-        setSelectedZoneId(domains[0].id);
-        form.setData('provider_domain_id', domains[0].id);
-      }
-    } catch (error) {
-      toast.error(errorMessage(error, 'Failed to fetch provider domains.'));
-      setAvailableDomains([]);
-    } finally {
-      setLoadingDomains(false);
+    const domains = await loadDomains(providerId, refresh);
+    const zone = domains.find((domain) => domain.id === selectedZoneId) ?? domains[0];
+    if (zone) {
+      setSelectedZoneId(zone.id);
+      form.setData('provider_domain_id', zone.id);
     }
   };
 

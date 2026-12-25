@@ -16,40 +16,12 @@ class DeleteSsl
         $this->ensureNotInUse($ssl);
 
         $ssl->status = SslStatus::DELETING;
+        $ssl->log_id = ServerLog::log($ssl->server, 'delete-server-ssl', '')->id;
         $ssl->save();
 
-        if ($ssl->site_id === null) {
-            $this->deleteServerSsl($ssl);
-
-            return;
-        }
-
-        
-        $service = $ssl->site->server->webserver();
-        
-        $webserver = $service->handler();
-        $webserver->removeSSL($ssl);
-        $ssl->delete();
-        $ssl->site->webserver()->updateVHost($ssl->site);
+        dispatch(new DeleteSslJob($ssl->server, $ssl))->onQueue('ssh');
     }
 
-    private function deleteServerSsl(Ssl $ssl): void
-    {
-        $server = $ssl->server;
-
-        if (! $server) {
-            $ssl->delete();
-
-            return;
-        }
-
-        $ssl->log_id = ServerLog::log($server, 'delete-server-ssl', '')->id;
-        $ssl->save();
-
-        dispatch(new DeleteSslJob($server, $ssl))->onQueue('ssh');
-    }
-
-    
     private function ensureNotInUse(Ssl $ssl): void
     {
         $hostedDomains = $ssl->hostedDomains()->with('site')->get();

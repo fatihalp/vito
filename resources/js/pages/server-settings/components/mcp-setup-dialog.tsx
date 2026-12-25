@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import CopyableField from '@/components/copyable-field';
 import type { DialogControlProps } from '@/components/dialogs/registry';
 import { Button } from '@/components/ui/button';
@@ -121,10 +122,10 @@ export default function McpSetupDialog({ serverId, url, tokenId, toolCategories,
             </>
           ) : current?.error ? (
             <p role="alert" className="text-destructive text-sm">{current.error}</p>
+          ) : endpoint === null ? (
+            <p role="status" className="text-muted-foreground text-sm">Generate a token in MCP Access.</p>
           ) : (
-            <p role="status" className="text-muted-foreground text-sm">
-              {endpoint === null ? 'Generate a token in MCP Access.' : 'Loading token…'}
-            </p>
+            <LinesSkeleton label="Loading token" lines={4} />
           )}
 
           <section aria-labelledby="mcp-tools-heading" className="flex min-w-0 flex-col gap-2">

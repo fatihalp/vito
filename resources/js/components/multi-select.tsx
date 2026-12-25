@@ -37,9 +37,6 @@ interface MultiSelectProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
   modalPopover?: boolean;
 
   
-  asChild?: boolean;
-
-  
   className?: string;
 }
 

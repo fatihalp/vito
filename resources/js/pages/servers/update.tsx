@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/lines-skeleton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
@@ -299,10 +300,7 @@ export default function ServerUpdate() {
 
           <div className="h-[480px] overflow-y-auto p-4 font-mono text-xs leading-relaxed select-text">
             {isLoading && (
-              <div className="flex items-center gap-2 text-neutral-400">
-                <LoaderCircleIcon className="size-3.5 animate-spin shrink-0" />
-                <span>Loading logs...</span>
-              </div>
+              <LinesSkeleton label="Loading log" lines={12} />
             )}
 
             {logError && (

@@ -123,7 +123,9 @@ export default function HetznerPlanSelect({ value, onChange }: { value: string; 
                               <TableCell>
                                 <div className="grid gap-1">
                                   <div className="flex items-center gap-2">
-                                    <span className="font-medium">{plan.name}</span>
+                                    <button type="button" className="cursor-pointer font-medium" aria-pressed={selected}>
+                                      {plan.name}
+                                    </button>
                                     {plan.deprecated && (
                                       <Badge variant="outline" className="text-[10px] text-neutral-600 dark:text-neutral-400 border-neutral-500/30">
                                         Deprecated

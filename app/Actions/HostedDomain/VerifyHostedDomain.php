@@ -222,21 +222,12 @@ class VerifyHostedDomain
         }
 
         $webserver = $site->webserver();
-        $current = $webserver->getVHost($site);
 
-        if (trim($current) === trim($webserver->generateVhost($site))) {
+        if (trim($webserver->getVHost($site)) === trim($webserver->generateVhost($site))) {
             return;
         }
 
-        try {
-            $webserver->updateVHost($site);
-        } catch (Throwable $e) {
-            if (trim($current) !== '') {
-                rescue(fn () => $webserver->updateVHost($site, $current), report: false);
-            }
-
-            throw $e;
-        }
+        $webserver->updateVHost($site);
     }
 
     private function publishChallengeRoute(HostedDomain $hostedDomain, Site $site): bool

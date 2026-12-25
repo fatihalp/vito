@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useProviderDomains } from '@/hooks/use-provider-domains';
 import { DNSProvider } from '@/types/dns-provider';
 import ConnectDNSProvider from '@/pages/dns-providers/components/connect-dns-provider';
 
@@ -28,12 +29,6 @@ export type DomainPickerValue = {
   provider_domain_id: string;
   create_dns_record: boolean;
   dns_record_proxied: boolean;
-};
-
-type ProviderDomain = {
-  id: string;
-  name: string;
-  status: string;
 };
 
 export function emptyDomainPickerValue(): DomainPickerValue {
@@ -62,8 +57,7 @@ export default function DomainPicker({
   const [dnsDialogOpen, setDnsDialogOpen] = useState(false);
   const [dnsProviders, setDnsProviders] = useState<DNSProvider[]>([]);
   const [loadingProviders, setLoadingProviders] = useState(false);
-  const [availableDomains, setAvailableDomains] = useState<ProviderDomain[]>([]);
-  const [loadingDomains, setLoadingDomains] = useState(false);
+  const { domains: availableDomains, loading: loadingDomains, load: loadDomains } = useProviderDomains({ includeExisting: true });
   const [zoneSelectOpen, setZoneSelectOpen] = useState(false);
 
   const [tempProviderId, setTempProviderId] = useState('');
@@ -93,26 +87,10 @@ export default function DomainPicker({
     return `${clean}.${selectedZone.name.toLowerCase()}`;
   }, [selectedZone, tempSubdomain]);
 
-  const fetchDomainsForProvider = async (providerId: string, refresh = false) => {
-    if (!providerId) {
-      setAvailableDomains([]);
-      return;
-    }
-
-    setLoadingDomains(true);
-    try {
-      const response = await axios.get(`/domains/${providerId}/${refresh ? 'refresh' : 'available'}?all=1`);
-      const domains = (response.data || []) as ProviderDomain[];
-      setAvailableDomains(domains);
-
-      if (domains.length > 0 && !tempZoneId) {
-        setTempZoneId(domains[0].id);
-      }
-    } catch {
-      setAvailableDomains([]);
-    } finally {
-      setLoadingDomains(false);
-    }
+  const fetchDomainsForProvider = async (providerId: string, zoneId: string, refresh = false) => {
+    const domains = await loadDomains(providerId, refresh);
+    const zone = domains.find((domain) => domain.id === zoneId) ?? domains[0];
+    if (zone) setTempZoneId(zone.id);
   };
 
   const fetchProviders = async () => {
@@ -145,7 +123,7 @@ export default function DomainPicker({
     setTempDnsRecordProxied(value.dns_record_proxied);
     setZoneSelectOpen(false);
     if (providerId) {
-      fetchDomainsForProvider(providerId);
+      fetchDomainsForProvider(providerId, value.provider_domain_id);
     }
     setDnsDialogOpen(true);
   };
@@ -154,7 +132,7 @@ export default function DomainPicker({
     setTempProviderId(providerId);
     setTempZoneId('');
     setZoneSelectOpen(false);
-    fetchDomainsForProvider(providerId);
+    fetchDomainsForProvider(providerId, '');
   };
 
   const handleApplyDns = () => {
@@ -378,7 +356,7 @@ export default function DomainPicker({
                       type="button"
                       className="h-9 w-9 shrink-0"
                       disabled={loadingDomains || !tempProviderId}
-                      onClick={() => fetchDomainsForProvider(tempProviderId, true)}
+                      onClick={() => fetchDomainsForProvider(tempProviderId, tempZoneId, true)}
                       title="Refresh domain list"
                     >
                       <RefreshCwIcon className={cn('size-3.5', loadingDomains && 'animate-spin')} />

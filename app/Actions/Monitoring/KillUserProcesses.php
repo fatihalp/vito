@@ -3,7 +3,8 @@
 namespace App\Actions\Monitoring;
 
 use App\Models\Server;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class KillUserProcesses
 {
@@ -14,21 +15,18 @@ class KillUserProcesses
         'sshd', 'vito',
     ];
 
-    public function handle(Server $server, string $user): bool
+    public function handle(Server $server, array $input): string
     {
-        $user = trim($user);
+        $validated = Validator::make($input, [
+            'user' => ['required', 'string', 'max:64', 'regex:/\A[a-zA-Z0-9_.-]+\z/', Rule::notIn([...self::PROTECTED_USERS, $server->getSshUser()])],
+        ], [
+            'user.regex' => 'Invalid username provided.',
+            'user.not_in' => 'Cannot kill processes for a system user.',
+        ])->validate();
 
-        if ($user === '' || ! preg_match('/^[a-zA-Z0-9_\-\.]+$/', $user)) {
-            throw ValidationException::withMessages(['user' => 'Invalid username provided.']);
-        }
-
-        if (in_array($user, self::PROTECTED_USERS, true)) {
-            throw ValidationException::withMessages(['user' => 'Cannot kill processes for system user: ' . $user]);
-        }
-
-        $escapedUser = escapeshellarg($user);
+        $escapedUser = escapeshellarg($validated['user']);
         $server->ssh()->exec("sudo pkill -9 -u {$escapedUser} 2>/dev/null || sudo killall -9 -u {$escapedUser} 2>/dev/null || true");
 
-        return true;
+        return $validated['user'];
     }
 }

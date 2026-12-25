@@ -13,6 +13,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class ManageRule
 {
@@ -78,7 +79,9 @@ class ManageRule
         $input = $this->normalizePort($input);
         $this->validate($input);
 
-        $rule->update($this->attributesFromInput($input, FirewallRuleStatus::UPDATING));
+        $attributes = $this->attributesFromInput($input, FirewallRuleStatus::UPDATING);
+        $this->ensureSshStaysOpen($rule, new FirewallRule($attributes));
+        $rule->update($attributes);
 
         $this->queueApply($rule);
 
@@ -108,10 +111,33 @@ class ManageRule
 
     public function delete(FirewallRule $rule): void
     {
+        $this->ensureSshStaysOpen($rule);
+
         $rule->status = FirewallRuleStatus::DELETING;
         $rule->save();
 
         $this->queueApply($rule);
+    }
+
+    private function ensureSshStaysOpen(FirewallRule $rule, ?FirewallRule $replacement = null): void
+    {
+        $port = (int) $rule->server->port;
+
+        if (! $rule->allowsTcpPort($port) || $replacement?->allowsTcpPort($port)) {
+            return;
+        }
+
+        $remains = $rule->server->firewallRules()
+            ->whereKeyNot($rule->id)
+            ->where('status', FirewallRuleStatus::READY)
+            ->get()
+            ->contains(fn (FirewallRule $other): bool => $other->allowsTcpPort($port));
+
+        if (! $remains) {
+            throw ValidationException::withMessages([
+                'port' => "This is the last rule that allows SSH on port {$port}. Without it the panel loses access to the server.",
+            ]);
+        }
     }
 
     private function persist(Server $server, array $input): FirewallRule

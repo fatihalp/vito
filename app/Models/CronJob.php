@@ -141,14 +141,4 @@ class CronJob extends AbstractModel
 
         return str_replace("'\\''", "'", substr($argument, 1, -1));
     }
-
-    public function isEnabled(): bool
-    {
-        return $this->status === CronjobStatus::READY;
-    }
-
-    public function isDisabled(): bool
-    {
-        return $this->status === CronjobStatus::DISABLED;
-    }
 }

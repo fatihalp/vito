@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { useCallback, useEffect, useState } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { CircleIcon, PlusIcon, RefreshCwIcon } from 'lucide-react';
@@ -44,14 +45,15 @@ const COLOR_CLASSES: Record<string, string> = {
   gray: 'text-neutral-400',
 };
 
-function LiveStatusBadge({ serviceId, liveStatuses }: { serviceId: number; liveStatuses: Record<number, LiveStatus> }) {
-  const status = liveStatuses[serviceId];
+function LiveStatusBadge({ status, unavailable }: { status?: LiveStatus; unavailable: boolean }) {
+  if (!status && unavailable) {
+    return <span className="text-muted-foreground text-xs">Status unavailable</span>;
+  }
 
   if (!status) {
     return (
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <CircleIcon className="size-2 animate-pulse fill-neutral-400 text-neutral-400" />
-        <span>…</span>
+      <span role="status" aria-label="Loading live status">
+        <Skeleton className="h-3 w-16" />
       </span>
     );
   }
@@ -83,6 +85,7 @@ export default function ServicesIndex() {
   const isOffline = server.status === 'disconnected';
 
   const form = useForm({});
+  const [statusUnavailable, setStatusUnavailable] = useState(false);
   const [liveStatuses, setLiveStatuses] = useState<Record<number, LiveStatus>>({});
 
   const fetchLiveStatuses = useCallback(async () => {
@@ -90,12 +93,10 @@ export default function ServicesIndex() {
       const res = await fetch(`/servers/${server.id}/services/live-statuses`, {
         headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
       });
-      if (res.ok) {
-        const data = await res.json();
-        setLiveStatuses(data);
-      }
+      setStatusUnavailable(!res.ok);
+      if (res.ok) setLiveStatuses(await res.json());
     } catch {
-      return;
+      setStatusUnavailable(true);
     }
   }, [server.id]);
 
@@ -146,7 +147,7 @@ export default function ServicesIndex() {
                 {isOffline ? (
                   <span className="text-muted-foreground text-xs">Live status unavailable</span>
                 ) : (
-                  <LiveStatusBadge serviceId={service.id} liveStatuses={liveStatuses} />
+                  <LiveStatusBadge status={liveStatuses[service.id]} unavailable={statusUnavailable} />
                 )}
               </div>
             );

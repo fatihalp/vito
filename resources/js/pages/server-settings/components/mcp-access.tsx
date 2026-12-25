@@ -55,6 +55,16 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
     }
   };
 
+  const confirmTokenChange = (method: 'put' | 'delete') => {
+    dialog.confirm.open({
+      title: method === 'put' ? 'Rotate MCP token' : 'Revoke MCP token',
+      description: 'Every client that uses your current token loses access immediately.',
+      variant: 'destructive',
+      confirmLabel: method === 'put' ? 'Rotate Token' : 'Revoke Token',
+      onConfirm: () => void updateToken(method),
+    });
+  };
+
   return (
     <Card>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
@@ -82,7 +92,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
             size="sm"
             disabled={processing}
             title={tokenId === null ? undefined : 'Rotating your token disconnects clients that use it.'}
-            onClick={() => void updateToken('put')}
+            onClick={() => (tokenId === null ? void updateToken('put') : confirmTokenChange('put'))}
           >
             {tokenId === null ? 'Generate Token' : 'Rotate Token'}
           </Button>
@@ -93,7 +103,7 @@ export default function McpAccess({ serverId, access }: { serverId: number; acce
               size="sm"
               disabled={processing}
               title="Revoking your token disconnects clients that use it."
-              onClick={() => void updateToken('delete')}
+              onClick={() => confirmTokenChange('delete')}
             >
               Revoke Token
             </Button>

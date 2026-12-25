@@ -8,8 +8,6 @@ use App\Enums\OperatingSystem;
 use App\Exceptions\CouldNotConnectToProvider;
 use App\Exceptions\PrivateNetworkSyncError;
 use App\Exceptions\ServerProviderError;
-use App\Facades\Notifier;
-use App\Notifications\FailedToDeleteServerFromProvider;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -321,17 +319,11 @@ class Vultr extends AbstractProvider implements ProvidesPrivateNetworks
     public function delete(): void
     {
         if (isset($this->server->provider_data['instance_id'])) {
-            try {
-                $delete = Http::withToken($this->server->serverProvider->credentials['token'])
-                    ->delete($this->apiUrl.'/instances/'.$this->server->provider_data['instance_id']);
-            } catch (Exception) {
-                Notifier::send($this->server, new FailedToDeleteServerFromProvider($this->server));
+            $delete = Http::withToken($this->server->serverProvider->credentials['token'])
+                ->delete($this->apiUrl.'/instances/'.$this->server->provider_data['instance_id']);
 
-                return;
-            }
-
-            if (! $delete->successful()) {
-                Notifier::send($this->server, new FailedToDeleteServerFromProvider($this->server));
+            if (! $delete->successful() && ! $delete->notFound()) {
+                throw new ServerProviderError($delete->json('error') ?? 'Vultr could not delete the server, status '.$delete->status());
             }
         }
     }

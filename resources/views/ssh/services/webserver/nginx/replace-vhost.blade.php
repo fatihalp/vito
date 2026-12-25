@@ -1,11 +1,15 @@
 vhost={!! escapeshellarg($path) !!}
 staged={!! escapeshellarg($stagedPath) !!}
 nginx_status=''
+@if ($currentHash === null)
+sudo touch -- "$vhost"
+@else
 if [ "$(sudo sha256sum "$vhost" | cut -d ' ' -f 1)" != {!! escapeshellarg($currentHash) !!} ]; then
     sudo rm -f -- "$staged"
     echo {{ \App\Services\Webserver\Nginx::VHOST_CHANGED }}
     exit 0
 fi
+@endif
 backup="$(sudo mktemp /etc/nginx/.vito-vhost-backup-XXXXXXXX)"
 sudo cp -- "$vhost" "$backup"
 finish() {

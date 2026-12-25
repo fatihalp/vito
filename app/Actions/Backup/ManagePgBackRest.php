@@ -25,6 +25,7 @@ use App\StorageProviders\S3;
 use App\ValidationRules\CronRule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -77,19 +78,24 @@ class ManagePgBackRest
             ],
         ]);
         $backup->enabled = true;
-        $backup->save();
 
-        if ($cluster === null) {
+        DB::transaction(function () use ($backup, $cluster, $server): void {
+            $backup->save();
+
+            if ($cluster !== null) {
+                $cluster->update(['backup_id' => $backup->id]);
+
+                return;
+            }
+
             PostgresCluster::query()->create([
                 'project_id' => $server->project_id,
                 'primary_server_id' => $server->id,
                 'backup_id' => $backup->id,
-                'stanza' => (Str::slug($server->name) ?: 'server').'-'.$server->id,
+                'stanza' => (Str::slug($server->name) ?: 'server').'-'.$server->id.'-'.$backup->id,
                 'status' => PostgresClusterStatus::ACTIVE,
             ]);
-        } else {
-            $cluster->update(['backup_id' => $backup->id]);
-        }
+        });
 
         dispatch(new SetupPgBackRestJob($backup))->onQueue('ssh');
 

@@ -6,6 +6,7 @@ use App\Models\Server;
 use App\Models\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\RouteAttributes\Attributes\Get;
@@ -37,6 +38,11 @@ class SiteFeatureController extends Controller
         if ($handler && class_exists($handler)) {
             
             $actionHandler = new $handler($site);
+
+            if (! $actionHandler->active()) {
+                throw ValidationException::withMessages(['action' => 'This action is not available in the current state of the site.']);
+            }
+
             $actionHandler->handle($request);
         }
 

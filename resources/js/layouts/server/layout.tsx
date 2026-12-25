@@ -2,7 +2,6 @@ import { type NavItem } from '@/types';
 import {
   ArrowUpCircleIcon,
   CopyIcon,
-  BoxIcon,
   ChartLineIcon,
   ClockIcon,
   CloudIcon,
@@ -212,12 +211,6 @@ export default function ServerLayout({ children }: { children: ReactNode }) {
           href: `/servers/${serverId}/network`,
           onlyActivePath: `/servers/${serverId}/network`,
           icon: NetworkIcon,
-        },
-        {
-          title: 'Features',
-          href: `/servers/${serverId}/features`,
-          onlyActivePath: `/servers/${serverId}/features`,
-          icon: BoxIcon,
         },
         {
           title: 'Limits',

@@ -115,18 +115,19 @@ export default function BasicAuth({ site, children }: { site: Site; children: Re
                 {form.data.users.map((u, i) => (
                   <div key={u.id} className="flex items-start gap-2">
                     <div className="flex-1">
-                      <Input placeholder="username" value={u.username} onChange={(e) => setUser(i, { username: e.target.value })} />
+                      <Input aria-label={`Username ${i + 1}`} placeholder="username" value={u.username} onChange={(e) => setUser(i, { username: e.target.value })} />
                       <InputError message={(form.errors as Record<string, string>)[`users.${i}.username`]} />
                     </div>
                     <div className="flex-1">
                       <PasswordInput
+                        aria-label={`Password for ${u.username || `user ${i + 1}`}`}
                         placeholder={u.existing ? "Leave blank to keep current" : "password"}
                         value={u.password}
                         onChange={(e) => setUser(i, { password: e.target.value })}
                       />
                       <InputError message={(form.errors as Record<string, string>)[`users.${i}.password`]} />
                     </div>
-                    <Button type="button" variant="outline" size="icon" onClick={() => removeUser(i)}>
+                    <Button type="button" variant="outline" size="icon" onClick={() => removeUser(i)} aria-label={`Remove ${u.username || `user ${i + 1}`}`}>
                       <TrashIcon className="size-4" />
                     </Button>
                   </div>

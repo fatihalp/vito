@@ -37,7 +37,6 @@ class Ssl extends AbstractModel
         'has_csr',
         'certificate_path',
         'pk_path',
-        'ca_path',
     ];
 
     protected $casts = [
@@ -92,6 +91,14 @@ class Ssl extends AbstractModel
             ->whereNot('type', SslType::CSR)
             ->whereNotNull('certificate_path')
             ->whereNotNull('pk_path');
+    }
+
+    public function certificateChain(): string
+    {
+        return collect([$this->certificate, $this->ca])
+            ->filter()
+            ->map(fn (string $pem): string => trim($pem)."\n")
+            ->implode('');
     }
 
     public function validateSetup(string $result): bool

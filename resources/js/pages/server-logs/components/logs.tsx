@@ -51,7 +51,6 @@ export default function Logs({ server, site }: { server: Server; site?: Site }) 
           paginatedData={query.data}
           onPageChange={setCurrentPage}
           isFetching={query.isFetching}
-          isLoading={query.isLoading}
         />
       )}
     </>

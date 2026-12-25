@@ -1,6 +1,5 @@
 import {
   ArrowUpCircleIcon,
-  BoxIcon,
   ChartLineIcon,
   ClockIcon,
   CloudIcon,
@@ -44,7 +43,6 @@ export const SERVER_NAV_PAGES: ServerNavPage[] = [
   { key: 'SSH Keys', label: 'SSH Keys', path: '/ssh-keys', icon: KeyIcon },
   { key: 'SSL', label: 'SSL', path: '/ssl', icon: LockIcon },
   { key: 'Network', label: 'Network', path: '/network', icon: NetworkIcon },
-  { key: 'Features', label: 'Features', path: '/features', icon: BoxIcon },
   { key: 'Limits', label: 'Limits', path: '/limits', icon: SlidersIcon },
   { key: 'Metrics', label: 'Metrics', path: '/monitoring', icon: ChartLineIcon },
   { key: 'Server logs', label: 'Pure Events', path: '/logs', icon: LogsIcon },

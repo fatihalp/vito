@@ -38,8 +38,15 @@ class UpdateHostedDomain
             $hostedDomain->type = $validated['type'];
         }
 
-        $hostedDomain->ssl_method = SslMethod::from($validated['ssl_method']);
-        $hostedDomain->ssl_id = $validated['ssl_method'] === SslMethod::CUSTOM->value ? (int) $validated['ssl_id'] : null;
+        $sslMethod = SslMethod::from($validated['ssl_method']);
+        $keepsCertificate = $sslMethod === SslMethod::LETSENCRYPT && ! $sslMethodChangedToLE && ! $domainChanged;
+
+        $hostedDomain->ssl_method = $sslMethod;
+        $hostedDomain->ssl_id = match (true) {
+            $sslMethod === SslMethod::CUSTOM => (int) $validated['ssl_id'],
+            $keepsCertificate => $hostedDomain->ssl_id,
+            default => null,
+        };
         $hostedDomain->error = null;
 
         $needsDnsRecheck = $domainChanged
