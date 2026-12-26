@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -22,6 +22,8 @@ import { DynamicFieldConfig, DynamicFieldValue } from '@/types/dynamic-field-con
 import DynamicField from '@/components/ui/dynamic-field';
 import { useConfigs } from '@/stores/bootstrap-store';
 import { cn } from '@/lib/utils';
+import { SharedData } from '@/types';
+import { toast } from 'sonner';
 
 type StorageProviderForm = {
   provider: string;
@@ -89,11 +91,12 @@ export default function ConnectStorageProvider({
   const [activePreset, setActivePreset] = useState<string | null>(null);
 
   const configs = useConfigs()!;
+  const { auth } = usePage<SharedData>().props;
 
   const form = useForm<Required<StorageProviderForm>>({
     provider: defaultProvider || 's3',
     name: '',
-    global: false,
+    global: auth.projectScope === 'all',
     api_url: '',
     key: '',
     secret: '',
@@ -126,6 +129,7 @@ export default function ConnectStorageProvider({
           onProviderAdded();
         }
       },
+      onError: (errors) => toast.error(Object.values(errors)[0]),
     });
   };
 
@@ -141,7 +145,7 @@ export default function ConnectStorageProvider({
   }, [form.data.provider, configs]);
 
   useEffect(() => {
-    const hasOptionalError = Object.keys(form.errors).some((key) => OPTIONAL_FIELD_NAMES.includes(key) || key === 'global' || key === 'project');
+    const hasOptionalError = Object.keys(form.errors).some((key) => OPTIONAL_FIELD_NAMES.includes(key));
     if (hasOptionalError) {
       setShowOptional(true);
     }
@@ -254,6 +258,21 @@ export default function ConnectStorageProvider({
               />
             ))}
 
+            <FormField>
+              <div className="flex items-center space-x-3">
+                <Checkbox
+                  id="global"
+                  name="global"
+                  checked={form.data.global}
+                  onClick={() => form.setData('global', !form.data.global)}
+                />
+                <Label htmlFor="global" className="text-xs font-normal">
+                  Is global (accessible in all projects)
+                </Label>
+              </div>
+              <InputError message={form.errors.global || form.errors.project} />
+            </FormField>
+
             <div className="pt-1">
               <button
                 type="button"
@@ -261,7 +280,7 @@ export default function ConnectStorageProvider({
                 className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium py-1.5 transition-colors cursor-pointer"
               >
                 <ChevronDownIcon className={cn('size-3.5 transition-transform duration-200', showOptional && 'rotate-180')} />
-                <span>{showOptional ? "Hide optional fields" : "Show optional fields (Path, Global)"}</span>
+                <span>{showOptional ? "Hide optional fields" : "Show optional fields"}</span>
               </button>
 
               {showOptional && (
@@ -275,20 +294,6 @@ export default function ConnectStorageProvider({
                       error={form.errors[field.name]}
                     />
                   ))}
-                  <FormField>
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id="global"
-                        name="global"
-                        checked={form.data.global}
-                        onClick={() => form.setData('global', !form.data.global)}
-                      />
-                      <Label htmlFor="global" className="text-xs font-normal">
-                        Is global (accessible in all projects)
-                      </Label>
-                    </div>
-                    <InputError message={form.errors.global || form.errors.project} />
-                  </FormField>
                 </div>
               )}
             </div>

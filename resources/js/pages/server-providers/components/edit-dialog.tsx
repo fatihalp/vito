@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ServerProvider } from '@/types/server-provider';
+import { toast } from 'sonner';
 
 export default function ServerProviderEditDialog({
   open,
@@ -29,6 +30,7 @@ export default function ServerProviderEditDialog({
     e.preventDefault();
     form.patch(`/settings/server-providers/${serverProvider.id}`, {
       onSuccess: () => onOpenChange(false),
+      onError: (errors) => toast.error(Object.values(errors)[0]),
     });
   };
 
@@ -56,7 +58,7 @@ export default function ServerProviderEditDialog({
                 />
                 <Label htmlFor="global">Is global (accessible in all projects)</Label>
               </div>
-              <InputError message={form.errors.global} />
+              <InputError message={form.errors.global || (form.errors as Record<string, string>).project} />
             </FormField>
           </FormFields>
         </Form>
