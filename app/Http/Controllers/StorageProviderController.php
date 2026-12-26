@@ -32,12 +32,8 @@ class StorageProviderController extends Controller
     {
         $this->authorize('viewAny', StorageProvider::class);
 
-        $user = user();
-
         return Inertia::render('storage-providers/index', [
-            'storageProviders' => StorageProviderTable::make(
-                StorageProvider::forCurrentScope($user)
-            )->simplePaginate(),
+            'storageProviders' => StorageProviderTable::make(StorageProvider::query())->simplePaginate(),
         ]);
     }
 

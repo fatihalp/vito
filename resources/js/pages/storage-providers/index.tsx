@@ -40,7 +40,9 @@ export default function StorageProviders() {
         <VitoTable
           tableData={page.props.storageProviders}
           actions={(row: Row) => {
-            const storageProvider = asRow<StorageProvider>(row, ['id', 'name', 'global', 'provider', 'editable_data']);
+            const storageProvider = asRow<StorageProvider & { can_manage: boolean }>(row, ['id', 'name', 'global', 'provider', 'editable_data', 'can_manage']);
+            if (!storageProvider.can_manage) return null;
+
             return (
               <div className="flex items-center gap-2">
                 <DropdownMenu modal={false}>
