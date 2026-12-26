@@ -45,7 +45,7 @@ export default function StorageProviderEditDialog({
   };
 
   useEffect(() => {
-    const hasOptionalError = Object.keys(form.errors).some((key) => OPTIONAL_FIELD_NAMES.includes(key) || key === 'global');
+    const hasOptionalError = Object.keys(form.errors).some((key) => OPTIONAL_FIELD_NAMES.includes(key) || key === 'global' || key === 'project');
     if (hasOptionalError) {
       setShowOptional(true);
     }
@@ -132,7 +132,7 @@ export default function StorageProviderEditDialog({
                         Is global (accessible in all projects)
                       </Label>
                     </div>
-                    <InputError message={form.errors.global} />
+                    <InputError message={form.errors.global || form.errors.project} />
                   </FormField>
                 </div>
               )}
