@@ -8,6 +8,7 @@ use App\Enums\DatabaseStatus;
 use App\Jobs\Backup\DeleteJob;
 use App\Models\Backup;
 use App\Models\Server;
+use App\Models\StorageProvider;
 use App\ValidationRules\CronRule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -102,8 +103,7 @@ class ManageBackup
             ],
             'storage' => [
                 'required',
-                Rule::exists('storage_providers', 'id')
-                    ->where(fn ($query) => $query->where('project_id', $server->project_id)->orWhereNull('project_id')),
+                Rule::in(StorageProvider::getByProjectId($server->project_id, user())->pluck('id')),
             ],
             ...$this->scheduleRules($input),
         ];

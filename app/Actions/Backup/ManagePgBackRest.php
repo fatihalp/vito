@@ -504,8 +504,7 @@ class ManagePgBackRest
         if ($creating) {
             $rules['storage'] = [
                 'required',
-                Rule::exists('storage_providers', 'id')->where('provider', S3::id())
-                    ->where(fn ($query) => $query->where('project_id', $server->project_id)->orWhereNull('project_id')),
+                Rule::in(StorageProvider::getByProjectId($server->project_id, user())->where('provider', S3::id())->pluck('id')),
             ];
         }
 
@@ -518,7 +517,7 @@ class ManagePgBackRest
         }
 
         Validator::make($input, $rules, [
-            'storage.exists' => 'pgBackRest backups need an S3 storage provider.',
+            'storage.in' => 'pgBackRest backups need an S3 storage provider that you own and that is available in this project.',
         ])->validate();
     }
 
