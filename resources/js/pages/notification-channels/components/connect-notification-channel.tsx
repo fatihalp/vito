@@ -21,6 +21,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { DynamicFieldConfig, DynamicFieldValue } from '@/types/dynamic-field-config';
 import DynamicField from '@/components/ui/dynamic-field';
 import { useConfigs } from '@/stores/bootstrap-store';
+import { toast } from 'sonner';
 
 type NotificationChannelForm = {
   provider: string;
@@ -57,6 +58,7 @@ export default function ConnectNotificationChannel({
           onProviderAdded();
         }
       },
+      onError: (errors) => toast.error(Object.values(errors)[0]),
     });
   };
 
@@ -123,7 +125,7 @@ export default function ConnectNotificationChannel({
                 <Checkbox id="global" name="global" checked={form.data.global} onClick={() => form.setData('global', !form.data.global)} />
                 <Label htmlFor="global">Is global (accessible in all projects)</Label>
               </div>
-              <InputError message={form.errors.global} />
+              <InputError message={form.errors.global || form.errors.project} />
             </FormField>
           </FormFields>
         </Form>

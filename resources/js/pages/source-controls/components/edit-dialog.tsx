@@ -13,6 +13,7 @@ import { DynamicFieldConfig } from '@/types/dynamic-field-config';
 import DynamicField from '@/components/ui/dynamic-field';
 import { useConfigs } from '@/stores/bootstrap-store';
 import { SourceControl } from '@/types/source-control';
+import { toast } from 'sonner';
 
 type SourceControlFieldValue = string | number | boolean | string[] | null | undefined;
 
@@ -44,6 +45,7 @@ export default function SourceControlEditDialog({
     e.preventDefault();
     form.patch(`/settings/source-controls/${sourceControl.id}`, {
       onSuccess: () => onOpenChange(false),
+      onError: (errors) => toast.error(Object.values(errors)[0]),
     });
   };
 
@@ -89,7 +91,7 @@ export default function SourceControlEditDialog({
                 />
                 <Label htmlFor="global">Is global (accessible in all projects)</Label>
               </div>
-              <InputError message={form.errors.global as string | undefined} />
+              <InputError message={(form.errors.global || form.errors.project) as string | undefined} />
             </FormField>
           </FormFields>
         </Form>

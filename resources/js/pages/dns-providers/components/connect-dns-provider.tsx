@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,6 +21,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { DynamicFieldConfig, DynamicFieldValue } from '@/types/dynamic-field-config';
 import DynamicField from '@/components/ui/dynamic-field';
 import { useConfigs } from '@/stores/bootstrap-store';
+import { SharedData } from '@/types';
+import { toast } from 'sonner';
 
 type DNSProviderForm = {
   provider: string;
@@ -41,11 +43,12 @@ export default function ConnectDNSProvider({
   const [open, setOpen] = useState(false);
 
   const configs = useConfigs()!;
+  const { auth } = usePage<SharedData>().props;
 
   const form = useForm<Required<DNSProviderForm>>({
     provider: defaultProvider || 'cloudflare',
     name: '',
-    global: false,
+    global: auth.projectScope === 'all',
   });
 
   const submit: FormEventHandler = (e) => {
@@ -57,6 +60,7 @@ export default function ConnectDNSProvider({
           onProviderAdded();
         }
       },
+      onError: (errors) => toast.error(Object.values(errors)[0]),
     });
   };
 
@@ -132,7 +136,7 @@ export default function ConnectDNSProvider({
                 <Checkbox id="global" name="global" checked={form.data.global} onClick={() => form.setData('global', !form.data.global)} />
                 <Label htmlFor="global">Is global (accessible in all projects)</Label>
               </div>
-              <InputError message={form.errors.global} />
+              <InputError message={form.errors.global || form.errors.project} />
             </FormField>
           </FormFields>
         </Form>

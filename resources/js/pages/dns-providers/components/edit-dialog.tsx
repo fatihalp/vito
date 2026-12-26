@@ -13,6 +13,7 @@ import { DNSProvider } from '@/types/dns-provider';
 import DynamicField from '@/components/ui/dynamic-field';
 import { DynamicFieldConfig, DynamicFieldValue } from '@/types/dynamic-field-config';
 import { useConfigs } from '@/stores/bootstrap-store';
+import { toast } from 'sonner';
 
 export default function DnsProviderEditDialog({
   open,
@@ -35,6 +36,7 @@ export default function DnsProviderEditDialog({
     e.preventDefault();
     form.patch(`/settings/dns-providers/${dnsProvider.id}`, {
       onSuccess: () => onOpenChange(false),
+      onError: (errors) => toast.error(Object.values(errors)[0]),
     });
   };
 
@@ -74,7 +76,7 @@ export default function DnsProviderEditDialog({
                 />
                 <Label htmlFor="global">Is global (accessible in all projects)</Label>
               </div>
-              <InputError message={form.errors.global} />
+              <InputError message={form.errors.global || form.errors.project} />
             </FormField>
           </FormFields>
         </Form>

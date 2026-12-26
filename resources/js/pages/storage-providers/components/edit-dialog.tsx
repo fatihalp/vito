@@ -14,6 +14,7 @@ import DynamicField from '@/components/ui/dynamic-field';
 import { DynamicFieldConfig, DynamicFieldValue } from '@/types/dynamic-field-config';
 import { useConfigs } from '@/stores/bootstrap-store';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const OPTIONAL_FIELD_NAMES = ['path', 'port', 'ssl', 'passive'];
 
@@ -41,6 +42,7 @@ export default function StorageProviderEditDialog({
     e.preventDefault();
     form.patch(`/settings/storage-providers/${storageProvider.id}`, {
       onSuccess: () => onOpenChange(false),
+      onError: (errors) => toast.error(Object.values(errors)[0]),
     });
   };
 
