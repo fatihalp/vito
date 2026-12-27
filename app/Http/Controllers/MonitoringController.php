@@ -230,7 +230,7 @@ class MonitoringController extends Controller
         $path = (string) $request->input('path', '/');
         $limit = (int) $request->input('limit', 10);
 
-        $data = app(GetDiskUsage::class)->handle($server, $path, $limit);
+        $data = app(GetDiskUsage::class)->get($server, $path, $limit, $request->boolean('refresh'));
 
         return response()->json($data);
     }

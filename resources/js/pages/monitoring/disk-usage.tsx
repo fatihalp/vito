@@ -60,6 +60,7 @@ export type DiskUsageData = {
   target_size: string | null;
   target_size_bytes: number;
   error: string | null;
+  pending: boolean;
 };
 
 type PageProps = {
@@ -76,6 +77,8 @@ const LIMIT_OPTIONS = [
   { value: '20', label: '20' },
   { value: '50', label: '50' },
 ];
+
+const POLL_INTERVAL = 2000;
 
 const PRESETS = ['/', '/var', '/home', '/tmp'];
 
@@ -156,7 +159,7 @@ export default function DiskUsage() {
   }, [data?.parent_path, initialParentPath, currentPath]);
 
   const fetchDiskUsage = useCallback(
-    async (scanPath: string, scanLimit: string) => {
+    async (scanPath: string, scanLimit: string, refresh = false) => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -172,16 +175,30 @@ export default function DiskUsage() {
         jsonUrl.searchParams.set('path', scanPath);
         jsonUrl.searchParams.set('limit', scanLimit);
 
-        const res = await fetch(jsonUrl.toString(), {
-          signal: controller.signal,
-          headers: {
-            Accept: 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-          },
-        });
+        const request = (url: URL) =>
+          fetch(url.toString(), {
+            signal: controller.signal,
+            headers: {
+              Accept: 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+          });
 
-        if (res.ok) {
-          const json: DiskUsageData = await res.json();
+        const firstUrl = new URL(jsonUrl);
+        if (refresh) {
+          firstUrl.searchParams.set('refresh', '1');
+        }
+
+        let res = await request(firstUrl);
+        let json: DiskUsageData | null = res.ok ? await res.json() : null;
+
+        while (json?.pending) {
+          await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL));
+          res = await request(jsonUrl);
+          json = res.ok ? await res.json() : null;
+        }
+
+        if (json) {
           setData(json);
           setCurrentPath(json.path);
           setPathInput(json.path);
@@ -202,6 +219,7 @@ export default function DiskUsage() {
             target_size: prev?.target_size ?? null,
             target_size_bytes: prev?.target_size_bytes ?? 0,
             error: `Failed to load disk usage (HTTP ${res.status}).`,
+            pending: false,
           }));
         }
       } catch (err: unknown) {
@@ -217,9 +235,12 @@ export default function DiskUsage() {
           target_size: prev?.target_size ?? null,
           target_size_bytes: prev?.target_size_bytes ?? 0,
           error: err instanceof Error ? err.message : 'Unknown error occurred.',
+          pending: false,
         }));
       } finally {
-        setLoading(false);
+        if (abortControllerRef.current === controller) {
+          setLoading(false);
+        }
       }
     },
     [server.id]
@@ -308,7 +329,7 @@ export default function DiskUsage() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => fetchDiskUsage(currentPath, limit)}
+                    onClick={() => fetchDiskUsage(currentPath, limit, true)}
                     className="size-7 text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-50"
                     disabled={loading}
                     aria-label={'Refresh'}
@@ -428,14 +449,14 @@ export default function DiskUsage() {
               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                 <span className="font-medium">Analyzing disk usage...</span>
                 <span className="text-muted-foreground hidden sm:inline truncate">
-                  Scanning <code className="font-mono text-foreground text-[11px] px-1 py-0.5 bg-muted/60 rounded">{currentPath}</code> on {server.name}. This may take a moment on large disks.
+                  Scanning <code className="font-mono text-foreground text-[11px] px-1 py-0.5 bg-muted/60 rounded">{currentPath}</code> on {server.name}. This may take several minutes on large disks.
                 </span>
               </div>
             </div>
           </div>
         )}
 
-        {data?.error && (
+        {!loading && data?.error && (
           <div className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive">
             <div className="flex items-center gap-2">
               <AlertCircleIcon className="size-4 shrink-0" />
@@ -445,7 +466,7 @@ export default function DiskUsage() {
               variant="outline"
               size="sm"
               className="h-6 text-xs cursor-pointer"
-              onClick={() => fetchDiskUsage(currentPath, limit)}
+              onClick={() => fetchDiskUsage(currentPath, limit, true)}
               disabled={loading}
             >
               Retry

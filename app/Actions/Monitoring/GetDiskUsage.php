@@ -2,60 +2,97 @@
 
 namespace App\Actions\Monitoring;
 
+use App\Jobs\Server\MeasureDiskUsageJob;
 use App\Models\Server;
-use Throwable;
+use Illuminate\Support\Facades\Cache;
+use RuntimeException;
 
 class GetDiskUsage
 {
-    public function handle(Server $server, string $path = '/', int $limit = 10): array
+    private const int MAX_LIMIT = 100;
+
+    public function get(Server $server, string $path = '/', int $limit = 10, bool $refresh = false): array
     {
-        $normalizedPath = $this->sanitizePath($path);
-        $limit = max(5, min(100, $limit));
-        $breadcrumbs = $this->buildBreadcrumbs($normalizedPath);
-        $parentPath = $this->resolveParentPath($normalizedPath);
+        $path = $this->sanitizePath($path);
 
         if (! $server->isReady()) {
-            return [
-                'folders' => [],
-                'files' => [],
-                'path' => $normalizedPath,
-                'parent_path' => $parentPath,
-                'breadcrumbs' => $breadcrumbs,
-                'target_size' => null,
-                'target_size_bytes' => 0,
-                'error' => 'Disk usage analysis is unavailable while the server is offline. Reconnect the server to refresh live data.',
-            ];
+            return $this->emptyResult($path, 'Disk usage analysis is unavailable while the server is offline. Reconnect the server to refresh live data.');
         }
 
-        try {
-            $escapedPath = escapeshellarg($normalizedPath);
-            $folderLimit = $limit + 1;
+        $key = $this->key($server, $path);
 
-            $command = sprintf(
-                'echo "===FOLDERS===" && sudo du -xhd 1 --exclude=/proc --exclude=/sys --exclude=/dev --exclude=/run %s 2>/dev/null | sort -rh | head -n %d && echo "===FILES===" && files=$(sudo find %s -xdev -type f -size +10M -exec du -h {} + 2>/dev/null | sort -rh | head -n %d); if [ -z "$files" ]; then files=$(sudo find %s -xdev -type f -exec du -h {} + 2>/dev/null | sort -rh | head -n %d); fi; echo "$files"',
-                $escapedPath,
-                $folderLimit,
-                $escapedPath,
-                $limit,
-                $escapedPath,
-                $limit
-            );
-
-            $output = $server->ssh()->exec($command, timeout: 60);
-
-            return $this->parseOutput($output, $normalizedPath, $parentPath, $breadcrumbs, $limit);
-        } catch (Throwable $e) {
-            return [
-                'folders' => [],
-                'files' => [],
-                'path' => $normalizedPath,
-                'parent_path' => $parentPath,
-                'breadcrumbs' => $breadcrumbs,
-                'target_size' => null,
-                'target_size_bytes' => 0,
-                'error' => $e->getMessage(),
-            ];
+        if ($refresh && is_array(Cache::get($key))) {
+            Cache::forget($key);
         }
+
+        if (Cache::add($key, 'pending', now()->addMinutes(30))) {
+            MeasureDiskUsageJob::dispatch($server, $path);
+        }
+
+        $usage = Cache::get($key);
+
+        if (! is_array($usage)) {
+            return [...$this->emptyResult($path), 'pending' => true];
+        }
+
+        $limit = max(5, min(self::MAX_LIMIT, $limit));
+
+        return [
+            ...$usage,
+            'folders' => array_slice($usage['folders'], 0, $limit),
+            'files' => array_slice($usage['files'], 0, $limit),
+        ];
+    }
+
+    public function measure(Server $server, string $path): void
+    {
+        $key = $this->key($server, $path);
+
+        if (is_array(Cache::get($key))) {
+            return;
+        }
+
+        $output = $server->ssh()->exec(
+            view('ssh.os.disk-usage', ['path' => $path, 'limit' => self::MAX_LIMIT]),
+            timeout: 750,
+        );
+
+        $usage = $this->parseOutput($output, $path, $this->resolveParentPath($path), $this->buildBreadcrumbs($path), self::MAX_LIMIT);
+
+        if ($usage['target_size'] === null) {
+            throw new RuntimeException('Invalid disk usage output.');
+        }
+
+        Cache::put($key, $usage, now()->addMinutes(10));
+    }
+
+    public function markFailed(Server $server, string $path): void
+    {
+        Cache::put(
+            $this->key($server, $path),
+            $this->emptyResult($path, 'Disk usage could not be read. The folder may not exist, the server may be unreachable, or the scan took too long. Retry or open a smaller folder.'),
+            now()->addMinute(),
+        );
+    }
+
+    private function key(Server $server, string $path): string
+    {
+        return "disk-usage:{$server->id}:".hash('sha256', $path);
+    }
+
+    private function emptyResult(string $path, ?string $error = null): array
+    {
+        return [
+            'folders' => [],
+            'files' => [],
+            'path' => $path,
+            'parent_path' => $this->resolveParentPath($path),
+            'breadcrumbs' => $this->buildBreadcrumbs($path),
+            'target_size' => null,
+            'target_size_bytes' => 0,
+            'error' => $error,
+            'pending' => false,
+        ];
     }
 
     public function sanitizePath(string $path): string
@@ -265,6 +302,7 @@ class GetDiskUsage
             'target_size' => $targetSize,
             'target_size_bytes' => $targetSizeBytes,
             'error' => null,
+            'pending' => false,
         ];
     }
 }
