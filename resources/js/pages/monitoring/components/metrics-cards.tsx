@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMetrics } from '@/pages/monitoring/components/use-metrics';
 import { WifiOffIcon } from 'lucide-react';
+import { kbToGb, mbToGb } from '@/lib/utils';
 
 export default function MetricsCards({ server, filter, metric }: { server: Server; filter?: MetricsFilter; metric?: string }) {
   const query = useMetrics(server, filter);
   const history = query.data?.history ?? [];
+  const current = query.data?.current;
 
   if (server.status === 'disconnected') {
     return (
@@ -48,6 +50,7 @@ export default function MetricsCards({ server, filter, metric }: { server: Serve
             <ResourceUsageChart
               title={'CPU load'}
               label="CPU load"
+              capacity={current?.cpu_cores ? `${current.cpu_cores} ${current.cpu_cores === 1 ? 'core' : 'cores'}` : undefined}
               dataKey="load"
               color="var(--color-chart-1)"
               chartData={history}
@@ -59,6 +62,7 @@ export default function MetricsCards({ server, filter, metric }: { server: Serve
             <ResourceUsageChart
               title={'Memory usage'}
               label="Memory usage"
+              capacity={current?.memory_total ? `${kbToGb(current.memory_total)} GB total` : undefined}
               dataKey="memory_used_percent"
               color="var(--color-chart-2)"
               chartData={history}
@@ -72,6 +76,7 @@ export default function MetricsCards({ server, filter, metric }: { server: Serve
             <ResourceUsageChart
               title={'Disk usage'}
               label="Disk usage"
+              capacity={current?.disk_total ? `${mbToGb(current.disk_total)} GB total` : undefined}
               dataKey="disk_used_percent"
               color="var(--color-chart-3)"
               chartData={history}
