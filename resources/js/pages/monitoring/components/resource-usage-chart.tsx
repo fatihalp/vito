@@ -13,6 +13,7 @@ interface Props<T extends object> {
   color: string;
   dataKey: keyof T & string;
   label: string;
+  capacity?: string;
   chartData: T[];
   link?: string;
   formatter?: (value: unknown, name: unknown) => string | number;
@@ -22,7 +23,7 @@ interface Props<T extends object> {
   valueFormatter?: (value: unknown) => string | number;
 }
 
-export function ResourceUsageChart<T extends object>({ title, color, dataKey, label, chartData, link, formatter, single, height, showXAxis, valueFormatter }: Props<T>) {
+export function ResourceUsageChart<T extends object>({ title, color, dataKey, label, capacity, chartData, link, formatter, single, height, showXAxis, valueFormatter }: Props<T>) {
   const gradientId = useId();
   const resolvedHeight = height ?? (single ? 'large' : 'small');
   const heightClass = resolvedHeight === 'large' ? 'h-[400px]' : resolvedHeight === 'medium' ? 'h-[200px]' : 'h-[100px]';
@@ -43,15 +44,18 @@ export function ResourceUsageChart<T extends object>({ title, color, dataKey, la
         <div className="flex items-start justify-between p-4">
           <div className="flex flex-col gap-1.5 py-1">
             <h2 className="text-muted-foreground text-sm">{title}</h2>
-            <span className="text-3xl font-semibold tracking-tight tabular-nums">
-              {latest != null
-                ? valueFormatter
-                  ? valueFormatter(latest)
-                  : formatter
-                    ? formatter(latest, dataKey)
-                    : (latest as number | string).toLocaleString('en-US')
-                : 'N/A'}
-            </span>
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-3xl font-semibold tracking-tight tabular-nums">
+                {latest != null
+                  ? valueFormatter
+                    ? valueFormatter(latest)
+                    : formatter
+                      ? formatter(latest, dataKey)
+                      : (latest as number | string).toLocaleString('en-US')
+                  : 'N/A'}
+              </span>
+              {capacity && <span className="text-muted-foreground text-sm tabular-nums">{capacity}</span>}
+            </div>
           </div>
           {!single && link && (
             <Button variant="ghost" size="sm" className="text-brand" asChild>

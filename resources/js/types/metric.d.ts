@@ -25,8 +25,10 @@ export interface CurrentMetric {
   cpu_cores: number | null;
   cpu_physical_cores: number | null;
   cpu_usage_percent: number | null;
+  memory_total: number | null;
   memory_used_percent: number | null;
   swap_used_percent: number | null;
+  disk_total: number | null;
   disk_used_percent: number | null;
   uptime_seconds: number | null;
   reboot_required: boolean | null;
