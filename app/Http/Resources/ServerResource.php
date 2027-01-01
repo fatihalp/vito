@@ -38,6 +38,7 @@ class ServerResource extends JsonResource
             'public_key' => $this->public_key,
             'status' => $this->status->getText(),
             'is_self' => (bool) $this->is_self,
+            'is_monitored' => $this->is_monitored,
             'auto_update' => $this->auto_update,
             'auto_update_schedule' => $this->auto_update_schedule,
             'progress' => $this->progress,

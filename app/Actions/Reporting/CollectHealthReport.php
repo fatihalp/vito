@@ -19,7 +19,7 @@ class CollectHealthReport
         $appUrl = rtrim((string) config('app.url'), '/');
         $hour = now()->startOfHour();
 
-        Project::query()->with(['servers.latestMetric', 'servers.services', 'servers.workers', 'servers.sites.resources'])
+        Project::query()->with(['servers' => fn ($query) => $query->where('is_monitored', true), 'servers.latestMetric', 'servers.services', 'servers.workers', 'servers.sites.resources'])
             ->chunkById(25, function ($projects) use ($appUrl, $hour): void {
                 foreach ($projects as $project) {
                     $issues = [];

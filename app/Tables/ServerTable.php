@@ -134,6 +134,7 @@ class ServerTable extends Table
             Column::data('is_disconnected', fn (Server $server) => $server->status === ServerStatus::DISCONNECTED),
             Column::data('is_ready', fn (Server $server) => $server->isReady()),
             Column::data('is_self', fn (Server $server) => (bool) $server->is_self),
+            Column::data('is_monitored', fn (Server $server) => $server->is_monitored),
         ];
     }
 

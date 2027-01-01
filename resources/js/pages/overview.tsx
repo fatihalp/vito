@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import siteHelper from '@/lib/site-helper';
 import serverHelper from '@/lib/server-helper';
+import { cn } from '@/lib/utils';
 import { SERVER_NAV_PAGES } from '@/lib/server-nav-pages';
 import Layout from '@/layouts/app/layout';
 import { SharedData } from '@/types';
@@ -33,7 +34,7 @@ function issueCount(status: string, statusColor: string, warnings: unknown[] | u
   return warningCount > 0 || statusColor === 'danger' || status === 'disconnected' ? Math.max(warningCount, 1) : 0;
 }
 
-function IssueIndicator({ count, status }: { count: number; status: string }) {
+function IssueIndicator({ count, status, muted = false }: { count: number; status: string; muted?: boolean }) {
   if (count === 0) {
     return null;
   }
@@ -44,7 +45,7 @@ function IssueIndicator({ count, status }: { count: number; status: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span tabIndex={0} role="img" aria-label={label} className="relative z-10 flex size-7 items-center justify-center rounded-md text-warning focus-visible:outline-2 focus-visible:outline-ring">
+        <span tabIndex={0} role="img" aria-label={label} className={cn('relative z-10 flex size-7 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-ring', muted ? 'text-muted-foreground' : 'text-warning')}>
           <StatusIcon className="size-4" />
         </span>
       </TooltipTrigger>
@@ -254,7 +255,7 @@ export default function Overview() {
                     quickLinks={serverQuickLinks(server, userId)}
                     right={
                       <>
-                        <IssueIndicator status={server.status} count={issueCount(server.status, server.status_color, server.warnings)} />
+                        <IssueIndicator muted={!server.is_monitored && server.status === 'disconnected'} status={server.status} count={issueCount(server.status, server.status_color, server.warnings)} />
                       </>
                     }
                   />

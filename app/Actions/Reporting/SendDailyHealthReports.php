@@ -68,7 +68,7 @@ class SendDailyHealthReports
     public function report(User $user, string $date): array
     {
         $projects = Project::query()
-            ->with('servers.latestMetric')
+            ->with(['servers' => fn ($query) => $query->where('is_monitored', true), 'servers.latestMetric'])
             ->whereHas('users', fn ($query) => $query->where('user_id', $user->id)->whereIn('role', [UserRole::ADMIN, UserRole::OWNER]))
             ->get();
 
@@ -109,7 +109,7 @@ class SendDailyHealthReports
                 }
             }
 
-            if (! $hasIssues) {
+            if (! $hasIssues && $project->servers->isNotEmpty()) {
                 $report['clear'][] = $project->name;
             }
         }

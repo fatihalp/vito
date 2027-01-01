@@ -39,6 +39,7 @@ class Server extends AbstractModel
 
     protected $attributes = [
         'role' => ServerRole::APP->value,
+        'is_monitored' => true,
     ];
 
     protected $fillable = [
@@ -67,6 +68,7 @@ class Server extends AbstractModel
         'last_update_check',
         'feature_data',
         'is_self',
+        'is_monitored',
     ];
 
     protected $casts = [
@@ -78,6 +80,7 @@ class Server extends AbstractModel
         'authentication' => 'encrypted:json',
         'auto_update' => 'boolean',
         'is_self' => 'boolean',
+        'is_monitored' => 'boolean',
         'progress' => 'float',
         'updates' => 'integer',
         'kernel_updates' => 'integer',
