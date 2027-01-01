@@ -2,6 +2,7 @@
 
 namespace App\Actions\Database;
 
+use App\Actions\SiteResource\GuardProvisionedDatabase;
 use App\Enums\DatabaseStatus;
 use App\Enums\DatabaseUserPermission;
 use App\Models\Database;
@@ -12,10 +13,19 @@ use Illuminate\Validation\Rule;
 
 class CreateDatabase
 {
-    
+    public function __construct(private GuardProvisionedDatabase $guard) {}
+
     public function create(Server $server, array $input): Database
     {
         $this->validate($server, $input);
+
+        $existingUser = ! empty($input['user'])
+            ? $server->databaseUsers()->findOrFail($input['existing_user_id'])
+            : null;
+
+        if ($existingUser) {
+            $this->guard->user($existingUser, 'existing_user_id');
+        }
 
         $database = new Database([
             'server_id' => $server->id,
@@ -33,17 +43,12 @@ class CreateDatabase
         $database->status = DatabaseStatus::READY;
         $database->save();
 
-        $hasCreatedUser = false;
-        if (isset($input['user']) && $input['user'] && isset($input['existing_user_id']) && $input['existing_user_id']) {
-            
-            $databaseUser = $server->databaseUsers()->findOrFail($input['existing_user_id']);
-            $databases = $databaseUser->databases ?? [];
-            $databases[] = $database->name;
-            app(LinkUser::class)->link($databaseUser, ['databases' => $databases]);
-            $hasCreatedUser = true;
-        }
-
-        if (! $hasCreatedUser && (isset($input['username']) && $input['username'])) {
+        if ($existingUser) {
+            $existingUser->refresh();
+            $existingUser->databases = array_values(array_unique([...$existingUser->databases ?? [], $database->name]));
+            $existingUser->save();
+            $databaseHandler->link($existingUser->username, $existingUser->host, [$database->name], $existingUser->permission->value);
+        } elseif (! empty($input['username'])) {
             app(CreateDatabaseUser::class)->create($server, [
                 'username' => $input['username'],
                 'password' => $input['password'],

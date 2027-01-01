@@ -9,11 +9,11 @@ use Illuminate\Validation\ValidationException;
 
 class GuardProvisionedDatabase
 {
-    public function user(DatabaseUser $user): void
+    public function user(DatabaseUser $user, string $field = 'database_user'): void
     {
         if ($this->isReferenced($user->server_id, 'database_user_id', $user->id)) {
             throw ValidationException::withMessages([
-                'database_user' => 'Disconnect the site resource before changing its Vito-managed database user.',
+                $field => 'Disconnect the site resource before changing its Vito-managed database user.',
             ]);
         }
     }
