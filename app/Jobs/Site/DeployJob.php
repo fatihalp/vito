@@ -311,6 +311,8 @@ class DeployJob implements ShouldQueue
         );
 
         $this->abortIfCancelled();
+        $this->carryPreviousAssets($site);
+        $this->abortIfCancelled();
 
         $this->released = true;
 
@@ -332,5 +334,29 @@ class DeployJob implements ShouldQueue
         if ($site->deploymentScriptFor(true)?->shouldRestartWorkers()) {
             app(RestartSiteWorkers::class)->restart($site, $log);
         }
+    }
+
+    private function carryPreviousAssets(Site $site): void
+    {
+        $previousPaths = $site->deployments()
+            ->whereNotNull('release')
+            ->where('status', DeploymentStatus::FINISHED)
+            ->whereKeyNot($this->deployment->id)
+            ->orderByDesc('id')
+            ->pluck('release')
+            ->push('initial')
+            ->unique()
+            ->map(fn (string $release): string => $site->basePath().'/releases/'.$release)
+            ->values()
+            ->all();
+
+        $site->server->ssh($site->user)->exec(
+            view('ssh.modern-deployment.carry-assets', [
+                'releasePath' => $this->deployment->path(),
+                'previousPaths' => $previousPaths,
+            ]),
+            'carry-assets',
+            $site->id
+        );
     }
 }
