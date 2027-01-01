@@ -1,7 +1,15 @@
 if command -v mise &> /dev/null; then
+@if ($minimumVersion !== null)
+    MISE_VERSION=$(dpkg-query -W -f='${Version}' mise 2>/dev/null || true)
+    if [ -z "$MISE_VERSION" ] || dpkg --compare-versions "$MISE_VERSION" ge {!! escapeshellarg($minimumVersion) !!} || [ -n "$(apt-mark showhold mise 2>/dev/null)" ]; then
+@endif
     echo "Mise is already installed"
     mise --version
     exit 0
+@if ($minimumVersion !== null)
+    fi
+    echo "Mise $MISE_VERSION is older than "{!! escapeshellarg($minimumVersion) !!}", upgrading it"
+@endif
 fi
 
 sudo apt update -y && sudo DEBIAN_FRONTEND=noninteractive apt -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y curl gpg
