@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Tooling\BunTooling;
 use App\Tooling\ComposerTooling;
 use App\Tooling\DotnetTooling;
+use App\Tooling\GoTooling;
 use App\Tooling\NodeTooling;
 use App\Tooling\PnpmTooling;
 use App\Tooling\PythonTooling;
@@ -25,6 +26,7 @@ class ToolingServiceProvider extends ServiceProvider
                 PythonTooling::class,
                 DotnetTooling::class,
                 RustTooling::class,
+                GoTooling::class,
                 ComposerTooling::class,
             ],
         ]);
