@@ -13,5 +13,10 @@ fi
 if [ -d /var/lib/docker/volumes ]; then
     find /var/lib/docker/volumes -xdev -maxdepth 4 -type f -size +1M \( -name '*[A-Za-z]*.log' -o -name '*[A-Za-z]*.log.*' -o -name 'security' -o -name 'security.*' -o -name 'messages' -o -name 'messages.*' -o -name 'full' -o -name 'full.*' -o -name 'queue_log' -o -name 'queue_log.*' -o -name 'syslog' -o -name 'syslog.*' -o -name 'btmp' -o -name 'wtmp' -o -name 'debug' -o -path '*/cdr-csv/*.csv' -o -path '*/cel-custom/*.csv' \) -printf 'file\t%s\t%p\n' 2>/dev/null
 fi
+@verbatim
+if command -v docker >/dev/null 2>&1; then
+    timeout 60 docker system df --verbose --format '{{range .BuildCache}}{{if and (eq .InUse "false") (eq .Shared "false")}}docker_build_cache\t{{.Size}}\t{{.ID}}\n{{end}}{{end}}{{range .Images}}{{if eq .Containers "0"}}{{if ne .Tag "<none>"}}docker_unused_images\t{{.UniqueSize}}\t{{.Repository}}:{{.Tag}}\n{{else if eq .Repository "<none>"}}docker_untagged_images\t{{.UniqueSize}}\t{{.ID}}\n{{else}}docker_unused_images\t{{.UniqueSize}}\t{{.ID}}\n{{end}}{{end}}{{end}}{{range .Containers}}{{if eq .State "exited" "created" "dead"}}docker_stopped_containers\t{{.Size}}\t{{.Names}}\n{{end}}{{end}}{{range .Volumes}}{{if eq .Links "0"}}docker_unused_volumes\t{{.Size}}\t{{.Name}}\n{{end}}{{end}}' 2>/dev/null
+fi
+@endverbatim
 true
 VITO_SCAN
