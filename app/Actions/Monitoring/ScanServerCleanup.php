@@ -22,6 +22,31 @@ class ScanServerCleanup
             'description' => 'Container logs and log files inside Docker volumes. Emptied in place so running containers keep working.',
             'risk' => 'safe',
         ],
+        'docker_build_cache' => [
+            'label' => 'Docker build cache',
+            'description' => 'Layers kept from earlier image builds. Running containers do not use them; the next build of each image takes longer.',
+            'risk' => 'safe',
+        ],
+        'docker_untagged_images' => [
+            'label' => 'Untagged Docker images',
+            'description' => 'Older image versions replaced by a newer build or pull. No container uses them.',
+            'risk' => 'safe',
+        ],
+        'docker_unused_images' => [
+            'label' => 'Unused Docker images',
+            'description' => 'Tagged images without a container. Apps that start containers on demand may still need them, and locally built images must be rebuilt.',
+            'risk' => 'caution',
+        ],
+        'docker_stopped_containers' => [
+            'label' => 'Stopped Docker containers',
+            'description' => 'Containers that are not running. Files written inside them and not stored in a volume are lost.',
+            'risk' => 'caution',
+        ],
+        'docker_unused_volumes' => [
+            'label' => 'Unused Docker volumes',
+            'description' => 'Volumes without a container. They can hold databases and uploads, which are lost permanently.',
+            'risk' => 'caution',
+        ],
         'journal' => [
             'label' => 'System journal',
             'description' => 'Trims the systemd journal down to 200 MB, oldest entries first.',
@@ -50,6 +75,8 @@ class ScanServerCleanup
 
     private const int SAMPLES = 5;
 
+    private const array DOCKER_SIZE_UNITS = ['B' => 1, 'kB' => 1e3, 'MB' => 1e6, 'GB' => 1e9, 'TB' => 1e12];
+
     public function handle(Server $server): array
     {
         $groups = [];
@@ -64,6 +91,7 @@ class ScanServerCleanup
             $categories[] = [
                 'key' => $key,
                 ...self::CATEGORIES[$key],
+                'group' => str_starts_with($key, 'docker_') ? 'docker' : 'system',
                 'size_bytes' => array_sum(array_column($items, 'size')),
                 'count' => count($items),
                 'command' => $this->command($key, array_column($items, 'path')),
@@ -90,11 +118,25 @@ class ScanServerCleanup
         $items = [];
         foreach (preg_split('/\r\n|\r|\n/', trim($output)) as $line) {
             $parts = explode("\t", $line);
-            if (count($parts) !== 3 || ! ctype_digit($parts[1])) {
+            if (count($parts) !== 3) {
                 continue;
             }
 
             [$kind, $size, $path] = $parts;
+
+            if (str_starts_with($kind, 'docker_')) {
+                $bytes = $this->dockerSizeInBytes($size);
+                if ($bytes > 0 && isset(self::CATEGORIES[$kind]) && preg_match('#^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$#', $path) === 1) {
+                    $items[] = ['category' => $kind, 'path' => $path, 'size' => $bytes];
+                }
+
+                continue;
+            }
+
+            if (! ctype_digit($size)) {
+                continue;
+            }
+
             $size = (int) $size;
             $category = $this->categorize($kind, $path, $size);
 
@@ -119,10 +161,23 @@ class ScanServerCleanup
         return match ($category) {
             'large_logs', 'docker_logs' => "sudo truncate -s 0 -- {$arguments}",
             'rotated_logs' => "sudo rm -f -- {$arguments}",
+            'docker_build_cache' => 'sudo docker builder prune --all --force',
+            'docker_untagged_images', 'docker_unused_images' => "sudo docker image rm {$arguments}",
+            'docker_stopped_containers' => "sudo docker container rm {$arguments}",
+            'docker_unused_volumes' => "sudo docker volume rm {$arguments}",
             'journal' => 'sudo journalctl --vacuum-size=200M',
             'apt_cache' => 'sudo apt-get clean',
             default => "sudo rm -rf -- {$arguments}",
         };
+    }
+
+    private function dockerSizeInBytes(string $size): int
+    {
+        if (preg_match('/^([\d.]+)(B|kB|MB|GB|TB)\b/', $size, $matches) !== 1) {
+            return 0;
+        }
+
+        return (int) round((float) $matches[1] * self::DOCKER_SIZE_UNITS[$matches[2]]);
     }
 
     public static function isDockerLogPath(string $path): bool

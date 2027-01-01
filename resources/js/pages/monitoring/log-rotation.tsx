@@ -48,6 +48,7 @@ type LogEntry = {
 
 type CleanupCategory = {
   key: string;
+  group: 'docker' | 'system';
   label: string;
   description: string;
   risk: 'safe' | 'caution';
@@ -61,6 +62,11 @@ type Page = {
   server: Server;
   logs: LogEntry[];
 };
+
+const CLEANUP_GROUPS = [
+  { key: 'docker', label: 'Docker' },
+  { key: 'system', label: 'System and logs' },
+] as const;
 
 function formatBytes(b: number): string {
   if (b <= 0) return '0 B';
@@ -162,7 +168,7 @@ function CleanupSuggestions({ serverId, logsTotalSize }: { serverId: number; log
 
   const commands = (categories ?? [])
     .filter((category) => selected.includes(category.key))
-    .map((category) => `# ${category.label}\n${category.command}`)
+    .map((category) => `# ${category.label}${category.risk === 'caution' ? `: ${category.description}` : ''}\n${category.command}`)
     .join('\n\n');
 
   const openCommandsModal = () => {
@@ -219,94 +225,111 @@ function CleanupSuggestions({ serverId, logsTotalSize }: { serverId: number; log
           <Skeleton className="h-20 w-full" />
         </div>
       ) : categories && categories.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 p-3">
-          {categories.map((category) => {
-            const isChecked = selected.includes(category.key);
+        <div className="flex flex-col gap-4 p-3">
+          {CLEANUP_GROUPS.map((group) => {
+            const items = categories.filter((category) => category.group === group.key);
+            if (items.length === 0) return null;
 
             return (
-              <div
-                key={category.key}
-                onClick={() => toggle(category.key, !isChecked)}
-                className={cn(
-                  'flex cursor-pointer flex-col justify-between rounded-lg border p-3 transition-colors min-w-0',
-                  isChecked
-                    ? 'border-border bg-muted/40 shadow-xs'
-                    : 'border-border/60 bg-card hover:bg-muted/20 opacity-70',
-                )}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Checkbox
-                        id={`cleanup-${category.key}`}
-                        checked={isChecked}
-                        onCheckedChange={(checked) => toggle(category.key, checked === true)}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                      <label
-                        htmlFor={`cleanup-${category.key}`}
-                        className="truncate text-xs font-medium cursor-pointer"
-                        title={category.label}
-                      >
-                        {category.label}
-                      </label>
-                    </div>
-                    <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-foreground">
-                      {formatBytes(category.size_bytes)}
-                    </span>
-                  </div>
-                  <p className="text-muted-foreground mt-1 text-[11px] line-clamp-1" title={category.description}>
-                    {category.description}
-                  </p>
+              <section key={group.key} className="flex flex-col gap-2">
+                <div className="flex items-baseline gap-2">
+                  <h3 className="text-xs font-semibold">{group.label}</h3>
+                  <span className="text-muted-foreground font-mono text-xs tabular-nums">
+                    {formatBytes(items.reduce((sum, category) => sum + category.size_bytes, 0))}
+                  </span>
                 </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {items.map((category) => {
+                  const isChecked = selected.includes(category.key);
 
-                <div className="mt-2.5 flex items-center justify-between border-t pt-2 text-[11px]">
-                  {category.risk === 'caution' ? (
-                    <Badge variant="outline" className="text-[10px] text-muted-foreground font-normal border-border">
-                      Review first
-                    </Badge>
-                  ) : (
-                    <span className="text-muted-foreground text-[10px]">
-                      {category.count === 1 ? `${category.count} file` : `${category.count} files`}
-                    </span>
-                  )}
+                  return (
+                    <div
+                      key={category.key}
+                      onClick={() => toggle(category.key, !isChecked)}
+                      className={cn(
+                        'flex cursor-pointer flex-col justify-between rounded-lg border p-3 transition-colors min-w-0',
+                        isChecked
+                          ? 'border-border bg-muted/40 shadow-xs'
+                          : 'border-border/60 bg-card hover:bg-muted/20 opacity-70',
+                      )}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Checkbox
+                              id={`cleanup-${category.key}`}
+                              checked={isChecked}
+                              onCheckedChange={(checked) => toggle(category.key, checked === true)}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            <label
+                              htmlFor={`cleanup-${category.key}`}
+                              className="truncate text-xs font-medium cursor-pointer"
+                              title={category.label}
+                            >
+                              {category.label}
+                            </label>
+                          </div>
+                          <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-foreground">
+                            {formatBytes(category.size_bytes)}
+                          </span>
+                        </div>
+                        <p className={cn('text-muted-foreground mt-1 text-[11px]', category.risk === 'safe' && 'line-clamp-1')} title={category.description}>
+                          {category.description}
+                        </p>
+                      </div>
 
-                  {category.samples.length > 0 && (
-                    <Popover>
-                      <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          className="text-muted-foreground hover:text-foreground text-[11px] font-medium flex items-center gap-1 cursor-pointer"
-                        >
-                          <InfoIcon className="size-3" />
-                          <span>Sample files ({category.samples.length})</span>
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent align="end" className="w-80 p-3 text-xs" onClick={(e) => e.stopPropagation()}>
-                        <p className="font-semibold text-xs mb-1.5">{category.label} samples</p>
-                        <ul className="space-y-1.5 font-mono text-[11px] max-h-48 overflow-auto">
-                          {category.samples.map((sample) => (
-                            <li key={sample.path} className="flex justify-between gap-2 border-b pb-1 last:border-0">
-                              <span className="truncate text-muted-foreground" title={sample.path}>{sample.path}</span>
-                              <span className="shrink-0 font-medium">{formatBytes(sample.size_bytes)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        {category.count > category.samples.length && (
-                          <p className="text-[10px] text-muted-foreground mt-1.5 pt-1 border-t">
-                            and {category.count - category.samples.length} more files
-                          </p>
+                      <div className="mt-2.5 flex items-center justify-between border-t pt-2 text-[11px]">
+                        {category.risk === 'caution' ? (
+                          <Badge variant="outline" className="text-[10px] text-muted-foreground font-normal border-border">
+                            Review first
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground text-[10px]">
+                            {category.count === 1 ? '1 item' : `${category.count} items`}
+                          </span>
                         )}
-                      </PopoverContent>
-                    </Popover>
-                  )}
-                </div>
+
+                        {category.samples.length > 0 && (
+                          <Popover>
+                            <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                className="text-muted-foreground hover:text-foreground text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+                              >
+                                <InfoIcon className="size-3" />
+                                <span>Samples ({category.samples.length})</span>
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent align="end" className="w-80 p-3 text-xs" onClick={(e) => e.stopPropagation()}>
+                              <p className="font-semibold text-xs mb-1.5">{category.label} samples</p>
+                              <ul className="space-y-1.5 font-mono text-[11px] max-h-48 overflow-auto">
+                                {category.samples.map((sample) => (
+                                  <li key={sample.path} className="flex justify-between gap-2 border-b pb-1 last:border-0">
+                                    <span className="truncate text-muted-foreground" title={sample.path}>{sample.path}</span>
+                                    <span className="shrink-0 font-medium">{formatBytes(sample.size_bytes)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                              {category.count > category.samples.length && (
+                                <p className="text-[10px] text-muted-foreground mt-1.5 pt-1 border-t">
+                                  and {category.count - category.samples.length} more
+                                </p>
+                              )}
+                            </PopoverContent>
+                          </Popover>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
+              </section>
             );
           })}
         </div>
       ) : (
-        <p className="text-muted-foreground p-6 text-center text-sm">Nothing to clean up. No large or rotated logs and no caches were found.</p>
+        <p className="text-muted-foreground p-6 text-center text-sm">Nothing to clean up. No large or rotated logs, caches or unused Docker data were found.</p>
       )}
     </div>
   );
