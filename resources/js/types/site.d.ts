@@ -100,6 +100,7 @@ export type SiteWarning =
   | { key: 'pending_domains'; count: number; domains: string[] }
   | { key: 'suspended' }
   | { key: 'ssl_disabled' }
+  | { key: 'domains_without_ssl'; domains: string[] }
   | { key: 'vhost_generation_disabled' }
   | { key: 'php_settings_ignored' }
   | { key: 'ssl_expiring'; count: number; domains: string[]; earliest_expiry: string }

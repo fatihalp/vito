@@ -41,6 +41,14 @@ class GetSiteWarnings
             $warnings[] = ['key' => 'ssl_disabled'];
         }
 
+        $domainsWithoutSsl = $hostedDomains->where('status', HostedDomainStatus::ACTIVE)->whereNull('ssl_id');
+        if (! $site->isSelf() && $site->vhost_generation_enabled && $site->ssl_enabled && $domainsWithoutSsl->isNotEmpty()) {
+            $warnings[] = [
+                'key' => 'domains_without_ssl',
+                'domains' => $domainsWithoutSsl->pluck('domain')->all(),
+            ];
+        }
+
         if (! $site->isSelf() && ! $site->vhost_generation_enabled) {
             $warnings[] = ['key' => 'vhost_generation_disabled'];
         }

@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive(false)]
 class CreateSite extends ServerTool
 {
-    protected string $description = 'Create a site from a Git repository and queue its installation. Get valid values from list-site-options, then follow the progress with site-status. DNS records are not configured; enable HTTPS with enable-ssl after the domain points to the server.';
+    protected string $description = 'Create a site from a Git repository and queue its installation. Get valid values from list-site-options, then follow the progress with site-status. DNS records are not configured. A Let’s Encrypt certificate is requested automatically once the domain points to the server; use enable-ssl to check a pending domain again.';
 
     public function schema(JsonSchema $schema): array
     {
