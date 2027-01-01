@@ -65,6 +65,11 @@ BEGIN
             sequence_privileges := 'USAGE, SELECT, UPDATE';
             function_privileges := 'EXECUTE';
             database_privileges := 'CONNECT';
+        ELSIF permission = 'protected' THEN
+            table_privileges := 'SELECT, INSERT, UPDATE, REFERENCES, TRIGGER';
+            sequence_privileges := 'ALL PRIVILEGES';
+            function_privileges := 'ALL PRIVILEGES';
+            database_privileges := 'ALL PRIVILEGES';
         ELSE
             table_privileges := 'ALL PRIVILEGES';
             sequence_privileges := 'ALL PRIVILEGES';
@@ -112,5 +117,7 @@ EOSQL
 then
     echo 'VITO_SSH_ERROR' && exit 1
 fi
+
+@include('ssh.services.database.postgresql.guard')
 
 echo "Privileges synced for $DB_NAME"
