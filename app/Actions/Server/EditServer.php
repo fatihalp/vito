@@ -54,6 +54,9 @@ class EditServer
         if (isset($input['stage'])) {
             $server->stage = $input['stage'];
         }
+        if (isset($input['is_monitored'])) {
+            $server->is_monitored = $input['is_monitored'];
+        }
         $server->save();
 
         if ($ipChanged) {
@@ -89,6 +92,11 @@ class EditServer
                 'sometimes',
                 'required',
                 Rule::in(['prod', 'beta', 'alfa']),
+            ],
+            'is_monitored' => [
+                'sometimes',
+                'required',
+                'boolean',
             ],
             'ip' => [
                 'string',

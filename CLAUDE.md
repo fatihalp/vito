@@ -150,6 +150,7 @@ Example deploy prompt
 ### Daily Health Reports
 
 - `reports:health` runs hourly and stores snapshots, kept for 32 days. The 09:00 run (`config('app.timezone')`), or `reports:health --send`, queues one email per project owner/admin covering the last 24 hours. Regular members get none.
+- Servers with `is_monitored` off (**Settings → Monitoring**, on by default) are left out of the report and send no connection lost/restored notifications. Their status is still checked and shown; backup, SSL and deployment notifications are unaffected.
 - Snapshots cover pending updates, disconnected servers, failed/stopped services and workers, failed site installs/resources, stale monitoring, and RAM/disk above 90%.
 - A unique constraint and an atomic state change allow one delivery per user per day. Failed sends are not retried that day.
 

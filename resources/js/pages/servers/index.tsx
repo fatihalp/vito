@@ -36,6 +36,7 @@ const NameCell = ({ row, value }: CellRenderProps) => {
   const isInstalling = status === 'installing';
   const isFailed = status === 'installation_failed';
   const isSelf = Boolean(row.is_self);
+  const isMonitored = row.is_monitored !== false;
   const id = row.id as number;
   const name = String(value || row.name || '');
   const sitesCount = typeof row.sites_count === 'number' ? row.sites_count : 0;
@@ -55,12 +56,17 @@ const NameCell = ({ row, value }: CellRenderProps) => {
         <TooltipProvider delayDuration={0}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="inline-flex items-center gap-1 rounded bg-destructive/10 px-1.5 py-0.5 text-[11px] font-medium text-destructive">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium',
+                  isMonitored ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground',
+                )}
+              >
                 <WifiOffIcon className="size-3 shrink-0" />
                 Unreachable
               </span>
             </TooltipTrigger>
-            <TooltipContent>Server connection lost / unreachable</TooltipContent>
+            <TooltipContent>{isMonitored ? 'Server connection lost / unreachable' : 'Server unreachable, monitoring is off'}</TooltipContent>
           </Tooltip>
         </TooltipProvider>
       )}

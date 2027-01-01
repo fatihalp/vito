@@ -25,6 +25,7 @@ export interface Server {
   public_key: string;
   status: string;
   is_self?: boolean;
+  is_monitored: boolean;
   auto_update: boolean;
   auto_update_schedule?: string | null;
   progress?: string;

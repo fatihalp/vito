@@ -43,6 +43,7 @@ import { useDialog } from '@/hooks/use-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
 import McpAccess, { type McpAccessSettings } from './components/mcp-access';
 import McpActivity from './components/mcp-activity';
 
@@ -102,6 +103,7 @@ export default function ServerSettings() {
     local_ip?: string;
     role: ServerRole;
     stage: 'prod' | 'beta' | 'alfa';
+    is_monitored: boolean;
   }>({
     name: server.name,
     ip: server.ip,
@@ -109,6 +111,7 @@ export default function ServerSettings() {
     local_ip: server.local_ip,
     role: server.role_value,
     stage: server.stage || 'prod',
+    is_monitored: server.is_monitored,
   });
 
   const submit = (e?: FormEvent) => {
@@ -276,6 +279,25 @@ export default function ServerSettings() {
                       </Select>
                       <InputError message={form.errors.role} />
                     </div>
+                  </div>
+
+                  <div className="grid gap-2">
+                    <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+                      <div className="grid gap-1">
+                        <Label htmlFor="is_monitored">Monitoring</Label>
+                        <p id="is_monitored_description" className="text-xs text-muted-foreground">
+                          Include this server in daily health reports and send connection alerts. Turn off for test servers that may go offline.
+                          Backup, SSL and deployment notifications are not affected.
+                        </p>
+                      </div>
+                      <Switch
+                        id="is_monitored"
+                        aria-describedby="is_monitored_description"
+                        checked={form.data.is_monitored}
+                        onCheckedChange={(checked) => form.setData('is_monitored', checked)}
+                      />
+                    </div>
+                    <InputError message={form.errors.is_monitored} />
                   </div>
 
                   <Separator className="my-1" />

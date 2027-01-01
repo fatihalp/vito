@@ -17,6 +17,7 @@ class ProjectOverviewServerResource extends JsonResource
             'ip' => $this->ip,
             'status' => $this->status->getText(),
             'status_color' => $this->status->getColor(),
+            'is_monitored' => $this->is_monitored,
             'warnings' => $this->getWarnings(),
         ];
     }
