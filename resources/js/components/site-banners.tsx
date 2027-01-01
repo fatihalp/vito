@@ -154,6 +154,7 @@ export function getSiteWarningItems(site: Site, includeAppDebug = false): Banner
 
   const pendingDomainsWarning = warnings.find((w) => w.key === 'pending_domains');
   const sslDisabledWarning = warnings.find((w) => w.key === 'ssl_disabled');
+  const domainsWithoutSslWarning = warnings.find((w) => w.key === 'domains_without_ssl');
   const vhostWarning = warnings.find((w) => w.key === 'vhost_generation_disabled');
   const phpSettingsIgnoredWarning = warnings.find((w) => w.key === 'php_settings_ignored');
   const sslExpiringWarning = warnings.find((w) => w.key === 'ssl_expiring');
@@ -207,6 +208,26 @@ export function getSiteWarningItems(site: Site, includeAppDebug = false): Banner
         >
           Enable SSL
         </Button>
+      ),
+    });
+  }
+
+  if (domainsWithoutSslWarning && domainsWithoutSslWarning.key === 'domains_without_ssl') {
+    items.push({
+      key: 'domains-without-ssl',
+      title: 'HTTPS is not available',
+      description: (
+        <>
+          No SSL certificate is installed for <strong>{domainsWithoutSslWarning.domains.join(', ')}</strong>. HTTPS visitors cannot open the site until
+          one is installed.
+        </>
+      ),
+      action: (
+        <Link href={`/servers/${site.server_id}/sites/${site.id}/domains`}>
+          <Button variant="outline" size="sm">
+            Manage Domains
+          </Button>
+        </Link>
       ),
     });
   }

@@ -128,7 +128,7 @@ A token reaches one server only. Every tool that changes a site needs `site_id` 
 - Commands: `run-command` and `command-output`.
 - Workers: `list-workers`, `create-worker`, `update-worker`, `manage-worker`, `worker-logs`. Editing a worker queues a restart.
 - Cron jobs: `list-cron-jobs`, `create-cron-job`, `delete-cron-job`.
-- Domains: `add-domain` and `enable-ssl`. DNS records are configured in the panel.
+- Domains: `add-domain` and `enable-ssl`. New sites request a Let's Encrypt certificate automatically once the domain points to the server; pending domains are checked every 5 minutes. DNS records are configured in the panel.
 - Nginx: `nginx-status`, `test-nginx`, `read-vhost`, `nginx-logs`, `update-vhost`, `reload-nginx`. Servers without Nginx are rejected.
   - `update-vhost` needs a site with a dedicated system user and the revision returned by `read-vhost`. It writes the file, runs `nginx -t` and reloads; if the test or the reload fails, the previous file is restored.
   - `ValidateNginxVhostChange` keeps a vhost inside its own site: headers, limits, timeouts, redirects and locations can be changed, while directives that select files, upstreams, certificates, logs or host names (`root`, `alias`, `proxy_pass`, `listen`, `server_name`, …) are only accepted as they already exist in the current vhost. Extend its allowlists only with directives that cannot reach another site.

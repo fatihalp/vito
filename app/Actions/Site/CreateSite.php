@@ -137,7 +137,7 @@ class CreateSite
             'domain' => $site->domain,
             'type' => HostedDomainType::PRIMARY,
             'status' => HostedDomainStatus::CREATING,
-            'ssl_method' => SslMethod::NONE,
+            'ssl_method' => SslMethod::LETSENCRYPT,
         ]);
 
         foreach ($input['aliases'] ?? [] as $alias) {
@@ -145,7 +145,7 @@ class CreateSite
                 'domain' => $alias,
                 'type' => HostedDomainType::ALIAS,
                 'status' => HostedDomainStatus::CREATING,
-                'ssl_method' => SslMethod::NONE,
+                'ssl_method' => SslMethod::LETSENCRYPT,
             ]);
         }
 
