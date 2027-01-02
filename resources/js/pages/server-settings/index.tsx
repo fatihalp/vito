@@ -46,6 +46,7 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import McpAccess, { type McpAccessSettings } from './components/mcp-access';
 import McpActivity from './components/mcp-activity';
+import PanelKey from './components/panel-key';
 
 const STAGE_OPTIONS = [
   {
@@ -554,6 +555,8 @@ export default function ServerSettings() {
                   </div>
                   <CopyableField value={server.public_key} mono masked className="h-9" />
                 </div>
+
+                <PanelKey server={server} />
               </CardContent>
             </Card>
 

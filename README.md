@@ -20,7 +20,8 @@ bash <(curl -Ls https://raw.githubusercontent.com/vitodeploy/vito/4.x/scripts/in
 
 ## Updating Vito
 
-Before updating, back up `/home/vito/storage` and `/home/vito/vito/.env`.
+Before updating, back up `/home/vito/vito/storage` and `/home/vito/vito/.env`. The storage folder holds the SSH keys of
+your servers in `app/key-pairs`; the database backup does not contain them.
 
 For a standard VPS installation, connect over SSH as the `vito` user, not `root`, and run the bundled updater:
 

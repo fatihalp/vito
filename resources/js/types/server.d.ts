@@ -23,6 +23,13 @@ export interface Server {
   provider_id: number;
   provider_data: string;
   public_key: string;
+  panel_key: {
+    public_key: string;
+    own: boolean;
+    rotating: boolean;
+    rotated_at: string | null;
+    error: string | null;
+  };
   status: string;
   is_self?: boolean;
   is_monitored: boolean;

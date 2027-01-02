@@ -36,6 +36,13 @@ class ServerResource extends JsonResource
             'provider' => $this->provider,
             'provider_data' => $this->provider_data,
             'public_key' => $this->public_key,
+            'panel_key' => [
+                'public_key' => $this->sshKey()['public_key'],
+                'own' => $this->hasOwnPanelKey(),
+                'rotating' => (bool) ($this->feature_data['panel_key']['rotating'] ?? false),
+                'rotated_at' => $this->feature_data['panel_key']['rotated_at'] ?? null,
+                'error' => $this->feature_data['panel_key']['error'] ?? null,
+            ],
             'status' => $this->status->getText(),
             'is_self' => (bool) $this->is_self,
             'is_monitored' => $this->is_monitored,

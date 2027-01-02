@@ -140,6 +140,12 @@ Example deploy prompt
 
 > Use the `pure-42` MCP server to find the exact domain `app.example.com` with `list-sites`. Stop if the domain does not resolve to exactly one site. Start one deployment with `start-deployment`, sending the site ID and domain. Use the returned deployment ID and the same site ID to call `deployment-logs` every 20 seconds for up to 10 minutes. Stop on `finished`, `failed`, or `cancelled`. Report the deployment ID, final status, and relevant log lines with any secrets redacted. If the wait expires, report the latest status.
 
+### Server SSH Keys
+
+- The panel logs in to a server with the key pair `storage/app/key-pairs/<server id>`. Custom and existing servers start with a copy of the panel's shared key and get their own key right after installation. Servers added before this keep the shared key until **Settings → SSH Access → Rotate** is used.
+- `RotateServerKey` adds the new key next to the old one, logs in with it, switches the key files and only then removes the old key from every user that holds it. A rotation that stops halfway leaves `.next` or `.previous.pub` files and continues on the next run.
+- The database backup does not contain these keys. Losing `storage/app/key-pairs` means losing access to servers that have their own key.
+
 ### Queue Workers
 
 - Horizon queues: `ssh` (2 workers, operations), `ssh-commands` (2 workers; site commands and manual cron runs, so they never wait behind long operations), `ssh-checks` (1 worker, lower priority; replica health, APP_DEBUG, PHP scans, service refreshes), `site-sizes` (2), `default` (1), and one each for certbot and the two storage-migration queues. Eleven workers maximum.

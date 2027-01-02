@@ -12,6 +12,8 @@ use App\Enums\ServerRole;
 use App\Enums\ServerStatus;
 use App\Enums\ServiceStatus;
 use App\Facades\SSH;
+use App\ServerProviders\Custom;
+use App\ServerProviders\Existing;
 use App\SSH\OS\Cron;
 use App\SSH\OS\OS;
 use App\SSH\OS\Security;
@@ -165,10 +167,8 @@ class Server extends AbstractModel
                 $server->sshKeys()->detach();
             });
 
-            File::delete(array_filter([
-                $server->sshKey()['public_key_path'],
-                $server->sshKey()['private_key_path'],
-            ], File::exists(...)));
+            $privateKeyPath = $server->sshKey()['private_key_path'];
+            File::delete(array_filter([$privateKeyPath, ...File::glob($privateKeyPath.'.*')], File::exists(...)));
         });
     }
 
@@ -506,6 +506,12 @@ class Server extends AbstractModel
             'public_key_path' => $publicKeyPath,
             'private_key_path' => $privateKeyPath,
         ];
+    }
+
+    public function hasOwnPanelKey(): bool
+    {
+        return isset($this->feature_data['panel_key']['rotated_at'])
+            || (! $this->is_self && ! in_array($this->provider, [Custom::id(), Existing::id()], true));
     }
 
     public function checkConnection(): self

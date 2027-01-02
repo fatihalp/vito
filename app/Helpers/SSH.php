@@ -11,7 +11,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use phpseclib3\Crypt\Common\PrivateKey;
 use phpseclib3\Crypt\PublicKeyLoader;
 use phpseclib3\Net\SFTP;
 use phpseclib3\Net\SSH2;
@@ -34,9 +33,7 @@ class SSH
 
     protected array $variables = [];
 
-    protected string $publicKey;
-
-    protected PrivateKey $privateKey;
+    protected string $privateKeyPath;
 
     public function init(Server $server, ?string $asUser = null): self
     {
@@ -49,9 +46,14 @@ class SSH
         if ($asUser && $asUser !== $server->getSshUser()) {
             $this->asUser = $asUser;
         }
-        $this->privateKey = PublicKeyLoader::loadPrivateKey(
-            (string) file_get_contents($this->server->sshKey()['private_key_path'])
-        );
+        $this->privateKeyPath = $this->server->sshKey()['private_key_path'];
+
+        return $this;
+    }
+
+    public function usingKey(string $privateKeyPath): self
+    {
+        $this->privateKeyPath = $privateKeyPath;
 
         return $this;
     }
@@ -134,7 +136,10 @@ class SSH
                 $this->connection = new SSH2($ip, $this->server->port);
             }
 
-            $login = $this->connection->login($this->user, $this->privateKey);
+            $login = $this->connection->login(
+                $this->user,
+                PublicKeyLoader::loadPrivateKey((string) file_get_contents($this->privateKeyPath))
+            );
 
             if (! $login) {
                 throw new SSHAuthenticationError('Error authenticating');

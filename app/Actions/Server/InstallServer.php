@@ -56,6 +56,9 @@ class InstallServer
             'status' => ServerStatus::READY,
         ]);
         dispatch(new RefreshServerIpsJob($this->server))->onQueue('ssh');
+        if (! $this->server->hasOwnPanelKey()) {
+            app(RotateServerKey::class)->start($this->server);
+        }
         Notifier::send($this->server, new ServerInstallationSucceed($this->server));
     }
 
