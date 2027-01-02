@@ -18,13 +18,15 @@ class GitHookController extends Controller
     #[Post('api/git-hooks', name: 'webhooks.git-hooks')]
     public function __invoke(Request $request): JsonResponse
     {
-        if (! $request->input('secret')) {
+        $secret = $request->input('secret');
+
+        if (! is_string($secret) || $secret === '') {
             abort(404);
         }
 
         
         $gitHook = GitHook::query()
-            ->where('secret', $request->input('secret'))
+            ->where('secret', $secret)
             ->firstOrFail();
 
         if (! $gitHook->site) {

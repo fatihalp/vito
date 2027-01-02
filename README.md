@@ -33,6 +33,14 @@ The updater switches to the latest stable release, installs production Composer 
 migrations, rebuilds Laravel caches, restarts the queue and WebSocket workers, and runs post-update tasks. It also
 discards local changes in the Vito directory, so preserve any intentional customization before running it.
 
+The updater also moves the panel from PHP 8.4 to 8.5. If you update the panel in another way, run this once as the
+`vito` user. It returns to PHP 8.4 by itself when a step fails:
+
+```sh
+cd /home/vito/vito
+bash scripts/upgrade-php.sh
+```
+
 ## Features
 
 - Provisions and Manages the server

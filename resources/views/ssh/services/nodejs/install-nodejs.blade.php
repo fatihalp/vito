@@ -40,7 +40,7 @@ apt_options=(--no-remove)
 if [[ "$REPLACE_SYSTEM_NODE" == yes && -n "$installed_package" ]] && dpkg --compare-versions "$installed_package" gt "$package_version"; then
   apt_options+=(--allow-downgrades)
 fi
-sudo apt-get install -y "${apt_options[@]}" "nodejs=$package_version"
+sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y "${apt_options[@]}" "nodejs=$package_version"
 
 node_version=$(/usr/bin/node -p process.versions.node)
 if [[ "$node_version" != "$NODE_VERSION".* ]]; then

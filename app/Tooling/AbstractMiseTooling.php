@@ -11,7 +11,7 @@ abstract class AbstractMiseTooling extends AbstractTooling
     public function install(Site $site, string $version): void
     {
         $mise = new Mise($site->server);
-        $mise->ensureInstalled();
+        $mise->ensureInstalled($this->minimumMiseVersion($version));
         $mise->installRuntime($site, static::id(), $version);
     }
 
@@ -24,5 +24,10 @@ abstract class AbstractMiseTooling extends AbstractTooling
     public function pathContributions(Site $site): array
     {
         return ['/home/'.$site->user.'/.local/share/mise/shims'];
+    }
+
+    protected function minimumMiseVersion(string $version): ?string
+    {
+        return null;
     }
 }

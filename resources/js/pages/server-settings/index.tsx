@@ -397,7 +397,10 @@ export default function ServerSettings() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => form.reset()}
+                        onClick={() => {
+                          form.reset();
+                          form.clearErrors();
+                        }}
                       >
                         Reset
                       </Button>

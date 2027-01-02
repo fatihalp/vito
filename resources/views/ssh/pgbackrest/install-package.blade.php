@@ -1,5 +1,5 @@
 sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y pgbackrest
+sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y pgbackrest
 
 PGBACKREST_VERSION=$(pgbackrest version | awk '{print $2}')
 if dpkg --compare-versions "$PGBACKREST_VERSION" lt 2.46; then
