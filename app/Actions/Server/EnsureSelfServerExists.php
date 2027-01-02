@@ -108,6 +108,27 @@ class EnsureSelfServerExists
         return self::$ensured[$cacheKey] = $server;
     }
 
+    public function syncPhpVersion(Server $server): void
+    {
+        $phpVersion = PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION;
+        $site = $this->ensureSelfSite($server);
+
+        if ($site->php_version === $phpVersion) {
+            return;
+        }
+
+        if (! $server->php($phpVersion)) {
+            $server->php($site->php_version)?->update([
+                'version' => $phpVersion,
+                'installed_version' => PHP_VERSION,
+                'unit' => 'php'.$phpVersion.'-fpm',
+            ]);
+        }
+
+        $site->php_version = $phpVersion;
+        $site->saveQuietly();
+    }
+
     private function ensureVitoProject(?User $user = null): ?Project
     {
         if (! $user && ! User::query()->exists()) {
