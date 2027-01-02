@@ -162,6 +162,58 @@ export function Html5Icon({ className, size = 24, ...props }: IconProps) {
   );
 }
 
+export function RustIcon({ className, size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className={cn('shrink-0 rounded-md', className)}
+      fill="none"
+      {...props}
+    >
+      <rect width="24" height="24" rx="5" fill="#B7410E" />
+      <text
+        x="12"
+        y="16"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontFamily="system-ui, sans-serif"
+        fontWeight="900"
+        fontSize="12"
+      >
+        Rs
+      </text>
+    </svg>
+  );
+}
+
+export function GoIcon({ className, size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className={cn('shrink-0 rounded-md', className)}
+      fill="none"
+      {...props}
+    >
+      <rect width="24" height="24" rx="5" fill="#00ADD8" />
+      <text
+        x="12"
+        y="16"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontFamily="system-ui, sans-serif"
+        fontWeight="900"
+        fontSize="12"
+      >
+        Go
+      </text>
+    </svg>
+  );
+}
+
 export function OtherIcon({ className, size = 24 }: IconProps) {
   return (
     <div
@@ -220,6 +272,10 @@ export function getSiteTypeIcon(typeKey: string, size = 24, className?: string) 
     case 'nodejs':
     case 'nodesite':
       return <NodejsIcon size={size} className={className} />;
+    case 'rust':
+      return <RustIcon size={size} className={className} />;
+    case 'go':
+      return <GoIcon size={size} className={className} />;
     case 'html':
     case 'static':
       return <Html5Icon size={size} className={className} />;

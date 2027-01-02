@@ -10,9 +10,11 @@ use App\Registries\RegisterSiteType;
 use App\SiteFeatures\ModernDeployment\Configuration;
 use App\SiteFeatures\ModernDeployment\Disable;
 use App\SiteFeatures\ModernDeployment\Enable;
+use App\SiteTypes\GoSite;
 use App\SiteTypes\HtmlSite;
 use App\SiteTypes\Laravel;
 use App\SiteTypes\NodeSite;
+use App\SiteTypes\RustSite;
 use App\SiteTypes\VitoSite;
 use App\Tooling\NodeTooling;
 use App\Tooling\PnpmTooling;
@@ -29,6 +31,8 @@ class SiteTypeServiceProvider extends ServiceProvider
         $this->laravel();
         $this->html();
         $this->nodeSite();
+        $this->rustSite();
+        $this->goSite();
     }
 
     private function html(): void
@@ -116,6 +120,24 @@ class SiteTypeServiceProvider extends ServiceProvider
             ->label('Node.js')
             ->handler(NodeSite::class)
             ->form(DynamicForm::make(NodeSite::formFields()))
+            ->register();
+    }
+
+    private function rustSite(): void
+    {
+        RegisterSiteType::make(RustSite::id())
+            ->label('Rust')
+            ->handler(RustSite::class)
+            ->form(DynamicForm::make(RustSite::formFields()))
+            ->register();
+    }
+
+    private function goSite(): void
+    {
+        RegisterSiteType::make(GoSite::id())
+            ->label('Go')
+            ->handler(GoSite::class)
+            ->form(DynamicForm::make(GoSite::formFields()))
             ->register();
     }
 
