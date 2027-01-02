@@ -7,6 +7,7 @@ use App\Actions\Database\CreateDatabaseUser;
 use App\Actions\Database\ResolveDefaultCharset;
 use App\Actions\FirewallRule\ManageRule;
 use App\Actions\Service\ToggleNetworking;
+use App\Enums\DatabaseUserPermission;
 use App\Enums\SiteResourceStatus;
 use App\Enums\SiteResourceType;
 use App\Helpers\EnvParser;
@@ -153,12 +154,12 @@ class ConnectSiteResource
                 ? app(CreateDatabaseUser::class)->create($server, [
                     'username' => $username,
                     'password' => $password,
-                    'permission' => 'admin',
+                    'permission' => DatabaseUserPermission::PROTECTED->value,
                 ], [$database->name])
                 : app(CreateDatabaseUser::class)->create($server, [
                     'username' => $username,
                     'password' => $password,
-                    'permission' => 'admin',
+                    'permission' => DatabaseUserPermission::PROTECTED->value,
                     'remote' => true,
                     'host' => $this->host($site->server),
                 ], [$database->name]);

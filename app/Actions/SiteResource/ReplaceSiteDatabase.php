@@ -5,6 +5,7 @@ namespace App\Actions\SiteResource;
 use App\Actions\Database\CreateDatabase;
 use App\Actions\Database\CreateDatabaseUser;
 use App\Actions\Database\ResolveDefaultCharset;
+use App\Enums\DatabaseUserPermission;
 use App\Enums\SiteResourceStatus;
 use App\Enums\SiteResourceType;
 use App\Models\Database;
@@ -40,7 +41,7 @@ class ReplaceSiteDatabase
         $databaseUser = app(CreateDatabaseUser::class)->create($server, [
             'username' => 'site_'.$site->id.'_'.Str::lower(Str::random(6)),
             'password' => $password,
-            'permission' => 'admin',
+            'permission' => DatabaseUserPermission::PROTECTED->value,
             'remote' => ! $isLocal,
             'host' => $isLocal ? null : ($site->server->local_ip ?: $site->server->ip),
         ], [$database->name]);

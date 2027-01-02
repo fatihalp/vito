@@ -47,7 +47,7 @@ class CreateDatabase
             app(CreateDatabaseUser::class)->create($server, [
                 'username' => $input['username'],
                 'password' => $input['password'],
-                'permission' => DatabaseUserPermission::ADMIN->value,
+                'permission' => DatabaseUserPermission::PROTECTED->value,
             ], [$database->name]);
         }
 

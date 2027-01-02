@@ -4,7 +4,9 @@ namespace App\Services\Database;
 
 use App\Actions\PostgresCluster\SyncPostgresListenAddresses;
 use App\DTOs\ServiceLog;
+use App\Enums\DatabaseUserPermission;
 use App\Exceptions\SSHCommandError;
+use App\Models\BackupFile;
 use App\Models\DatabaseUser;
 use App\Models\Server;
 use App\Services\HasLogs;
@@ -14,6 +16,20 @@ use Illuminate\Contracts\View\View;
 class Postgresql extends AbstractDatabase implements HasLogs, SupportsNetworking
 {
     use ManagesDatabaseNetworking;
+
+    private const TRANSIENT_TABLES = [
+        'agent_push_subscriptions',
+        'cache',
+        'cache_locks',
+        'failed_jobs',
+        'job_batches',
+        'jobs',
+        'password_reset_tokens',
+        'password_resets',
+        'passkeys',
+        'personal_access_tokens',
+        'sessions',
+    ];
 
     protected array $systemDbs = ['template0', 'template1', 'postgres'];
 
@@ -189,6 +205,13 @@ class Postgresql extends AbstractDatabase implements HasLogs, SupportsNetworking
         parent::deleteUser($username, $host);
     }
 
+    public function restoreBackup(BackupFile $backupFile, string $database): void
+    {
+        parent::restoreBackup($backupFile, $database);
+
+        $this->reconcilePrivileges($database);
+    }
+
     public function logs(): array
     {
         return [
@@ -242,7 +265,7 @@ class Postgresql extends AbstractDatabase implements HasLogs, SupportsNetworking
         $grantCreators = array_values(array_unique(array_merge(
             ['postgres'],
             array_column(
-                array_filter($roster, fn (array $user): bool => in_array($user['permission'], ['admin', 'write'], true)),
+                array_filter($roster, fn (array $user): bool => $user['permission'] !== DatabaseUserPermission::READ->value),
                 'username'
             )
         )));
@@ -259,6 +282,11 @@ class Postgresql extends AbstractDatabase implements HasLogs, SupportsNetworking
                 'grantCreators' => $grantCreators,
                 'revokeCreators' => $revokeCreators,
                 'scrubUsers' => $scrubUsers,
+                'protectedUsers' => array_column(
+                    array_filter($roster, fn (array $user): bool => $user['permission'] === DatabaseUserPermission::PROTECTED->value),
+                    'username'
+                ),
+                'transientTables' => self::TRANSIENT_TABLES,
             ]),
             'sync-database-privileges'
         );

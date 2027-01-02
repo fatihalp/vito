@@ -38,7 +38,7 @@ export default function CreateDatabaseUser({
   const form = useForm<CreateForm>({
     username: '',
     password: '',
-    permission: 'admin',
+    permission: 'protected',
   });
 
   const submit = (e: FormEvent) => {
@@ -97,6 +97,7 @@ export default function CreateDatabaseUser({
                   <SelectValue placeholder="Select permission" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="protected">Protected (No Delete/Drop)</SelectItem>
                   <SelectItem value="admin">Admin (Full Access)</SelectItem>
                   <SelectItem value="write">Write (No Drop/Truncate)</SelectItem>
                   <SelectItem value="read">Read Only</SelectItem>

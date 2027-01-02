@@ -165,6 +165,12 @@ Example deploy prompt
 - Restore to a new server: sized from backup info, same OS, PostgreSQL version and CPU architecture. Restores with `--archive-mode=off`, raises `max_*` settings to the source's values, and deletes the S3 credentials afterwards.
 - Deleting the backup stops archiving (`archive_command='/bin/true'`) and keeps the S3 repository. The encryption passphrase can be revealed by admins and is required to restore.
 
+### Protected Database Users
+
+- New database users get the `protected` permission by default: they own their tables and can run migrations, but cannot `DELETE`, `TRUNCATE` or `DROP` tables, columns or schemas. Existing users keep their permission until it is changed by hand.
+- `guard.blade.php` installs event triggers and functions in the schema `vito_guard` of the database, and `reconcile.blade.php` includes it. The guard is removed when the last protected user of a database is gone.
+- `Postgresql::TRANSIENT_TABLES` lists the tables in which deleting stays possible, such as sessions, cache and jobs. Keep business tables out of it.
+
 ### PostgreSQL Clusters and Replicas
 
 - A cluster is a primary plus async hot standbys, built on pgBackRest. Replicas restore from the backup, then stream WAL from a replication slot. Same major version only.

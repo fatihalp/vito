@@ -24,7 +24,7 @@ class CreateDatabaseUser
             'password' => $input['password'],
             'host' => $this->resolveHost($input),
             'databases' => $links,
-            'permission' => $input['permission'] ?? 'admin',
+            'permission' => $input['permission'] ?? DatabaseUserPermission::PROTECTED->value,
         ]);
 
         

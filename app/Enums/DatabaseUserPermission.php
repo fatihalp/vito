@@ -12,6 +12,7 @@ enum DatabaseUserPermission: string implements HasTableDisplay, VitoEnum
 
     case READ = 'read';
     case WRITE = 'write';
+    case PROTECTED = 'protected';
     case ADMIN = 'admin';
 
     public function getColor(): string
@@ -19,6 +20,7 @@ enum DatabaseUserPermission: string implements HasTableDisplay, VitoEnum
         return match ($this) {
             self::READ => 'default',
             self::WRITE => 'info',
+            self::PROTECTED => 'success',
             self::ADMIN => 'warning',
         };
     }
