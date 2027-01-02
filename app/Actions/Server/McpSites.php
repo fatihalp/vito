@@ -11,11 +11,15 @@ use App\Models\Site;
 use App\Models\SiteResource;
 use App\Models\SourceControl;
 use App\Models\User;
+use App\SiteTypes\GoSite;
 use App\SiteTypes\HtmlSite;
 use App\SiteTypes\Laravel;
 use App\SiteTypes\NodeSite;
+use App\SiteTypes\RustSite;
+use App\Tooling\GoTooling;
 use App\Tooling\NodeTooling;
 use App\Tooling\PnpmTooling;
+use App\Tooling\RustTooling;
 use App\Tooling\ToolingRegistry;
 use App\Tooling\YarnTooling;
 use Illuminate\Support\Facades\Cache;
@@ -33,7 +37,7 @@ class McpSites
 
     public static function creatableTypes(): array
     {
-        return [Laravel::id(), HtmlSite::id(), NodeSite::id()];
+        return [Laravel::id(), HtmlSite::id(), NodeSite::id(), RustSite::id(), GoSite::id()];
     }
 
     public static function packageManagers(): array
@@ -49,6 +53,8 @@ class McpSites
             'types' => self::creatableTypes(),
             'php_versions' => $server->installedPHPVersions(),
             'node_versions' => NodeTooling::supportedVersions(),
+            'rust_versions' => RustTooling::supportedVersions(),
+            'go_versions' => GoTooling::supportedVersions(),
             'package_managers' => self::packageManagers(),
             'source_controls' => SourceControl::usableForServer($server, $user)
                 ->orderBy('id')

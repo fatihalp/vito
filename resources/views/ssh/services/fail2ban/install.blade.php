@@ -1,8 +1,6 @@
-export DEBIAN_FRONTEND=noninteractive
-
 sudo add-apt-repository -y universe
 sudo apt-get update -y
-sudo apt-get install -y fail2ban
+sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y fail2ban
 
 @include('ssh.services.fail2ban.jail')
 

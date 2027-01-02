@@ -8,6 +8,6 @@ echo "=== [3/4] Performing distribution & kernel upgrade ==="
 sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" dist-upgrade -y
 
 echo "=== [4/4] Removing obsolete packages ==="
-sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get autoremove -y
+sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" autoremove -y
 
 echo "=== Kernel upgrade completed. Server will restart shortly. ==="

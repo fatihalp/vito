@@ -14,7 +14,7 @@ echo "=== [3/4] Upgrading packages ==="
 sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o APT::Get::Always-Include-Phased-Updates=true --with-new-pkgs -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" upgrade -y | tee "$UPGRADE_LOG"
 
 echo "=== [4/4] Removing obsolete packages ==="
-sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get autoremove -y
+sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" autoremove -y
 
 echo "=== Upgrade sequence finished ==="
 echo "Packages upgraded:$(grep -oE '^[0-9]+ upgraded' "$UPGRADE_LOG" | grep -oE '^[0-9]+' | head -1 || echo 0)"

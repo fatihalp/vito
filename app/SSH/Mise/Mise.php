@@ -10,10 +10,10 @@ class Mise
     public function __construct(protected Server $server) {}
 
     
-    public function ensureInstalled(): void
+    public function ensureInstalled(?string $minimumVersion = null): void
     {
         $this->server->ssh()->exec(
-            view('ssh.mise.ensure-installed'),
+            view('ssh.mise.ensure-installed', ['minimumVersion' => $minimumVersion]),
             'ensure-mise-installed'
         );
     }

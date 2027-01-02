@@ -5,8 +5,8 @@ export interface FirewallRule {
   type: string;
   protocol: string;
   port: string;
-  source: string;
-  mask: number;
+  source: string | null;
+  mask: string | null;
   note: string;
   status: string;
   status_color: 'gray' | 'success' | 'info' | 'warning' | 'danger';

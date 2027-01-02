@@ -3,8 +3,8 @@
 sudo systemctl stop postgresql 2>/dev/null || true
 sudo service postgresql stop 2>/dev/null || true
 
-sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y postgresql-* 2>/dev/null || true
-sudo DEBIAN_FRONTEND=noninteractive apt-get autoremove -y 2>/dev/null || true
+sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" purge -y postgresql-* 2>/dev/null || true
+sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" autoremove -y 2>/dev/null || true
 sudo DEBIAN_FRONTEND=noninteractive apt-get autoclean 2>/dev/null || true
 
 sudo rm -f /etc/apt/sources.list.d/pgdg.list
@@ -12,7 +12,7 @@ sudo rm -f /usr/share/keyrings/postgresql-archive-keyring.gpg
 sudo apt-key del ACCC4CF8 2>/dev/null || true
 
 sudo DEBIAN_FRONTEND=noninteractive apt-get update
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y wget lsb-release gnupg dirmngr ca-certificates locales
+sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y wget lsb-release gnupg dirmngr ca-certificates locales
 
 sudo locale-gen en_US.UTF-8
 sudo update-locale LANG=en_US.UTF-8
@@ -49,7 +49,7 @@ echo "deb [signed-by=${PG_KEYRING}] https://apt.postgresql.org/pub/repos/apt ${C
 
 sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
 
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-{{ $version }}
+sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y postgresql-{{ $version }}
 
 sudo pg_dropcluster --stop {{ $version }} main 2>/dev/null || true
 sudo pg_createcluster --start --locale en_US.UTF-8 {{ $version }} main -- --encoding=UTF8

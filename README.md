@@ -20,7 +20,8 @@ bash <(curl -Ls https://raw.githubusercontent.com/vitodeploy/vito/4.x/scripts/in
 
 ## Updating Vito
 
-Before updating, back up `/home/vito/storage` and `/home/vito/vito/.env`.
+Before updating, back up `/home/vito/vito/storage` and `/home/vito/vito/.env`. The storage folder holds the SSH keys of
+your servers in `app/key-pairs`; the database backup does not contain them.
 
 For a standard VPS installation, connect over SSH as the `vito` user, not `root`, and run the bundled updater:
 
@@ -32,6 +33,14 @@ bash scripts/update.sh
 The updater switches to the latest stable release, installs production Composer dependencies, runs database
 migrations, rebuilds Laravel caches, restarts the queue and WebSocket workers, and runs post-update tasks. It also
 discards local changes in the Vito directory, so preserve any intentional customization before running it.
+
+The updater also moves the panel from PHP 8.4 to 8.5. If you update the panel in another way, run this once as the
+`vito` user. It returns to PHP 8.4 by itself when a step fails:
+
+```sh
+cd /home/vito/vito
+bash scripts/upgrade-php.sh
+```
 
 ## Features
 

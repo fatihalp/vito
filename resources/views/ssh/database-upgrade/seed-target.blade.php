@@ -6,7 +6,7 @@ PGDATA="/var/lib/postgresql/$OLD/main"
 
 echo "Installing PostgreSQL $OLD so the backup can be restored in its own format"
 export DEBIAN_FRONTEND=noninteractive
-apt-get install -y "postgresql-$OLD" > /dev/null
+apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y "postgresql-$OLD" > /dev/null
 
 cluster_exists() {
     pg_lsclusters -h | awk -v v="$1" '$1 == v && $2 == "main"' | grep -q .
@@ -55,7 +55,7 @@ done
 sudo -u postgres pg_isready -q
 
 pg_dropcluster --stop "$OLD" main
-apt-get -y remove "postgresql-$OLD" > /dev/null || true
+apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" -y remove "postgresql-$OLD" > /dev/null || true
 
 echo "Removing what belonged to the old server"
 sudo -u postgres psql -X -q -c "ALTER SYSTEM RESET default_transaction_read_only" > /dev/null

@@ -19,6 +19,7 @@ import InputError from '@/components/ui/input-error';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Combobox } from '@/components/ui/combobox';
 import axios from 'axios';
+import { toast } from 'sonner';
 import DatabaseUserSelect from '@/pages/database-users/components/database-user-select';
 
 type UserMode = 'none' | 'new' | 'existing';
@@ -57,6 +58,8 @@ export default function CreateDatabase({
   const [open, setOpen] = useState(false);
   const [charsets, setCharsets] = useState<string[]>([]);
   const [collations, setCollations] = useState<string[]>([]);
+  const [loadingCharsets, setLoadingCharsets] = useState(false);
+  const [loadingCollations, setLoadingCollations] = useState(false);
   const fetchedServer = useRef<number | null>(null);
   const latestCollationRequest = useRef(0);
 
@@ -99,6 +102,7 @@ export default function CreateDatabase({
 
   const fetchCollations = async (charset: string, current: string): Promise<void> => {
     const requestId = ++latestCollationRequest.current;
+    setLoadingCollations(true);
     try {
       const response = await axios.get(`/servers/${server}/database/collations${charset ? `/${encodeURIComponent(charset)}` : ''}`);
       if (requestId !== latestCollationRequest.current) {
@@ -112,17 +116,28 @@ export default function CreateDatabase({
       }
       setCollations([]);
       form.setData('collation', '');
+    } finally {
+      if (requestId === latestCollationRequest.current) {
+        setLoadingCollations(false);
+      }
     }
   };
 
   const fetchCharsets = async () => {
     setCollations([]);
-    const response = await axios.get(`/servers/${server}/database/charsets`);
-    fetchedServer.current = server;
-    setCharsets(response.data);
+    setLoadingCharsets(true);
+    try {
+      const response = await axios.get(`/servers/${server}/database/charsets`);
+      fetchedServer.current = server;
+      setCharsets(response.data);
 
-    if (form.data.charset && response.data.includes(form.data.charset)) {
-      await fetchCollations(form.data.charset, form.data.collation);
+      if (form.data.charset && response.data.includes(form.data.charset)) {
+        await fetchCollations(form.data.charset, form.data.collation);
+      }
+    } catch {
+      toast.error('Could not load the charsets of the server.');
+    } finally {
+      setLoadingCharsets(false);
     }
   };
 
@@ -259,7 +274,7 @@ export default function CreateDatabase({
               Cancel
             </Button>
           </DialogClose>
-          <Button type="button" onClick={submit} disabled={form.processing}>
+          <Button type="button" onClick={submit} disabled={form.processing || loadingCharsets || loadingCollations}>
             {form.processing && <LoaderCircle className="animate-spin" />}
             Create
           </Button>

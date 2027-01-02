@@ -21,6 +21,8 @@ class EnsureSelfServerCommand extends Command
             return self::FAILURE;
         }
 
+        $action->syncPhpVersion($server);
+
         $this->info("Self server ensured: [ID: {$server->id}] {$server->name} ({$server->ip})");
 
         return self::SUCCESS;
